@@ -102,5 +102,5 @@ Einzelne Programme lassen sich unabhängig von den Gruppen festlegen:
 ```yaml
 program_images:
   cappuccino: /local/hc-bilder/mein-cappuccino.png
-  Sandras Cappu: /local/hc-bilder/sandra.png
+  Mein Cappuccino: /local/hc-bilder/cappuccino.png
 ```

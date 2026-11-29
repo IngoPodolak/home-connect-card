@@ -2,9 +2,9 @@
  * Home Connect Card – Home-Assistant-Dashboard-Karte für Home-Connect-Geräte im Bubble-Card-Stil.
  * Kombiniert Home Connect (offiziell), Home Connect Alt, Home Connect Local (homeconnect_ws)
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
- * https://github.com/IngoPodolak/home-connect-card-
+ * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.16.3";
+const HC_VERSION = "1.17.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -13,7 +13,7 @@ function photoBase() {
   if (_photoBase) return _photoBase;
   const sc = [...document.querySelectorAll("script[src]")].map((e) => e.src).find((u) => /home-connect-card\.js/.test(u));
   _photoBase = sc ? sc.replace(/[?#].*$/, "").replace(/\/[^/]*$/, "") + "/images"
-    : `https://cdn.jsdelivr.net/gh/IngoPodolak/home-connect-card-@main/dist/images`;
+    : `https://cdn.jsdelivr.net/gh/IngoPodolak/home-connect-card@main/dist/images`;
   return _photoBase;
 }
 
@@ -1505,7 +1505,7 @@ function demoModel(type, lang, cfg, state) {
     m.door = "closed";
   } else if (type === "coffee") {
     const drinks = ["cappuccino", "espresso", "coffee", "lattemacchiato", "caffelatte", "ristretto", "espressomacchiato", "flatwhite", "americano", "hotwater", "milkfroth"];
-    m.programs = [{ raw: "favorite_001", canon: "favorite001", cat: "fav", tail: "", label: "Sandras Cappu" }, ...progs(drinks, "drink")];
+    m.programs = [{ raw: "favorite_001", canon: "favorite001", cat: "fav", tail: "", label: lang === "de" ? "Mein Cappuccino" : "My cappuccino" }, ...progs(drinks, "drink")];
     const cur = pickSel("prog", "favorite001");
     m.program = m.programs.find((p) => p.canon === cur) || m.programs[0];
     if (m.program.canon === "favorite001") m.program = { ...m.program, tail: "cappuccino" };
@@ -2066,7 +2066,7 @@ function progGroups(m, list, lang) {
 /* ------------------------------------------------------------------ */
 /* Optionales Foto-Paket für alle Gerichte (liegt im Repo unter dishes/) */
 /* ------------------------------------------------------------------ */
-const DISH_PHOTO_URL = "https://cdn.jsdelivr.net/gh/IngoPodolak/home-connect-card-@main/dishes";
+const DISH_PHOTO_URL = "https://cdn.jsdelivr.net/gh/IngoPodolak/home-connect-card@main/dishes";
 const DISH_PHOTO_KEYS = new Set(["bakeditems", "bakedpotatoes", "bakesavouryfreshcookedingredients", "bakesweetfresh", "baklava", "basmatirice", "beefroulade", "belly", "biscuits", "boerek", "boiledpotatoes", "boiledpotatoeswskin", "bonelesslegoflambmedium", "bonelesslegofvenison", "bonelessporkneckjoint", "bonlessrolledshoulder", "bread", "breadedescalopes", "breadrolls", "breadrollsbaguette", "breastofvealstuffed", "brownrice", "cakedrydefrost", "cakesintins", "cakesonbakingtray", "cannelloni", "chickenbreastfillet", "chickendrumsticks", "chickengoujonsnuggets", "chickenlegswithvegetables", "chickenparts", "chinesecheesecake", "chips", "chipsfrozen", "chouxpastry", "ciabatta", "couscous", "croissantsdough", "croquettes", "danishpastry", "defrostcakesmoist", "defrostfishfillet", "defrostfishwhole", "defrostmeat", "defrostmultigrainbread", "defrostpoultryportions", "defrostspinach", "defrostwhitebread", "defrostwholemealbread", "defrostwholepoultry", "duckbreast", "empanada", "filletofbeefmedium", "filletofpork", "fishfilletbreaded", "fishfilletgratinated", "fishfilletstew", "fishfingers", "fishwholestew", "flantart", "flatbread", "freshsweetbreadrolls", "fruitcrumble", "fruittartorcheesecakewithpastrybase", "gammonjoint", "goosebreast", "gooselegs", "goulash", "gratinatebreadslices", "grillbread", "grilledeggplantslices", "grilledpumpkinwedges", "grilledvegetables", "halvedchicken", "hashbrowns", "jamtarts", "jointofporkwithcracklingegshoulder", "jointofvealmarbled", "knuckleofpork", "knuckleofveal", "lambkarree", "lasagneflat", "lasagneflatfrozen", "lasagnehigh", "leavenedcake", "legoflambonthebonewelldone", "loinjoint", "longgrainrice", "macaroons", "meatballs", "meatloafmadefromfreshmincedmeat", "meringue", "millet", "minipizzas", "mooncake", "muffins", "multigrainryebreadwithyeastinaloaftin", "mushroombaconroll", "ovencheese", "ovencheesebreaded", "partcookedbreadrolls", "partcookedbreadrollsfrozen", "pastadumplingspotatoesrice", "pavlova", "pearlbarley", "pierogi", "pipedcookies", "pizza", "pizzabaguettefrozen", "pizzachilled", "pizzafreshthinbaseinpizzatray", "pizzafrozen", "pizzathincrust1slice", "polenta", "porkribsjoint", "porkroast", "potatogratinrawingredients4cmdeep", "potatopocketsfilled", "potatowedges", "potroastedbeef", "poulardunstuffed", "pretzelsdough", "puffpastry", "quichetart", "reheatplatedmeal", "reheatvegetables", "richfruitcake", "risotto", "roastbeefmedium", "roastfreshoyster", "roasthalvedpotatoes", "roastjoint", "roastporkchoponthebone", "roastporkloin", "roastskewers", "roastsquid", "roastwholefish", "rolledporkjoint", "rolledturkeyjoint", "saddleofveal", "saddleofvenisononthebone", "salmonfillet", "savarinplaitedloaf", "savourycakesquiche", "scones", "shortcrustpastrydishes", "shortcrustpastryflanbase", "shortcrustpastrywithmoisttopping", "shoulderonthebone", "simplespongecake", "sirloinmedium", "slicesofmeatinsauceegschnitzelstew", "smallcakes", "smokedporkbonedrolledfry", "smokedporkonthebone", "softwheatwhole", "soufflesinindividualmolds", "spongecakewithdrytopping", "spongecakewithmoisttopping", "spongeflanbase", "spongefruitflan", "squidringsbreaded", "stewwithmeat", "stewwithvegetables", "strudelfrozen", "stuffedchicken", "stuffedpepper", "sweetstrudel", "swissroll", "tart", "tarteflambee", "tenderloinmedium", "topsideandtoprump", "turkeybreast", "turkeycrownbritishstyle", "turkeythigh", "unripespeltgraincoarseground", "unstuffedchicken", "unstuffedduck", "unstuffedgoose", "vealossobuco", "vegetablesaugratin", "vegetablesfresh", "vegetablesfrozen", "victoriaspongecake", "volauvents", "wheatbreadmultigrainwheatbreadinaloaftin", "whitebread", "whitebreadinaloaftin", "wholebakedpotatoes", "wholemealbreadonbakingtray", "wholerabbit", "wholeroastsweetpotatoes", "wildboarroast", "yeastcakewithdrytopping", "yeastcakewithmoisttopping", "yeastleavenedbundtcake", "yeaststollen", "yorkshirepudding"]);
 const DISH_PHOTO_ALIAS = {"bonelesslegoflambwelldone": "bonelesslegoflambmedium", "bonelesslegofroevenison": "bonelesslegofvenison", "freshbreadrolls": "breadrolls", "partcookedbreadrollsorbaguette": "partcookedbreadrolls", "partcookedrollsorbaguettefrozen": "partcookedbreadrollsfrozen", "breadrollsfrozen": "partcookedbreadrollsfrozen", "defrostbreadrolls": "partcookedbreadrollsfrozen", "bakedfrenchfriesfresh": "chips", "freshlasagne": "lasagneflat", "chilledlasagne": "lasagneflat", "lasagnefrozen": "lasagneflatfrozen", "pizzafreshonbakingtray": "pizza", "pizzawiththickbaseonepizza": "pizza", "pizzawiththinbaseonepizza": "pizzafreshthinbaseinpizzatray", "pizzathickcrust1slicefrozen": "pizzafrozen", "whitebreadonabakingtray": "whitebread", "jointofveallean": "jointofvealmarbled", "roastbeefenglish": "roastbeefmedium", "sirloinrare": "sirloinmedium", "porkchopfryonthebone": "roastporkchoponthebone", "wholechicken": "unstuffedchicken", "stuffedduck": "unstuffedduck", "goosestuffed": "unstuffedgoose", "slowroastjoint": "roastjoint", "parboiledrice": "longgrainrice", "cakesindeeptins": "cakesintins", "cakesinshallowtins": "spongeflanbase", "fatlessspongecake": "simplespongecake", "blindbakepastrybase": "shortcrustpastryflanbase", "scandinavianchristmasham": "gammonjoint", "norwegianchristmasbelly": "belly", "reheatsmallamounts": "reheatplatedmeal", "wheatbreadmultigrainwheatbreadonbakingtray": "wheatbreadmultigrainwheatbreadinaloaftin", "unstuffedsmallturkey": "turkeycrownbritishstyle", "chickenbreastfilletgrill": "chickenbreastfillet", "stuffedvegetables": "stuffedpepper"};
 const DISH_PHOTO_BASE = {"cup": "cup", "microwavepopcornsavoury": "popcorn", "microwavepopcornsweet": "popcorn", "odourfilter": "odourfilter"};
@@ -4407,7 +4407,7 @@ if (!window.customCards.some((c) => c.type === "home-connect-card")) {
   window.customCards.push({
     type: "home-connect-card", name: "Home Connect Card", preview: true,
     description: "Bubble-Card-Stil für Home-Connect-Geräte – kombiniert offizielle, Alt-, Local- und Oven-Private-Integration.",
-    documentationURL: "https://github.com/IngoPodolak/home-connect-card-",
+    documentationURL: "https://github.com/IngoPodolak/home-connect-card",
   });
 }
 console.info(`%c HOME-CONNECT-CARD %c ${HC_VERSION} `, "background:#ff8a3d;color:#141414;font-weight:700;border-radius:4px 0 0 4px;padding:2px 4px", "background:#26292e;color:#f2f3f5;border-radius:0 4px 4px 0;padding:2px 4px");

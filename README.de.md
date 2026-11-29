@@ -1,0 +1,156 @@
+# Home Connect Card
+
+Eine Home-Assistant-Dashboard-Karte für **Home-Connect-Geräte** (Bosch, Siemens, Neff, Gaggenau …) im Stil der [Bubble Card](https://github.com/Clooos/Bubble-Card): eine kompakte Kachel für die Übersicht und eine ausführliche Ansicht, gemacht für Bubble-Card-Pop-ups. Sie funktioniert auch mit Saugrobotern, Mährobotern, Klimaanlagen und Luftbefeuchtern anderer Integrationen.
+
+🇬🇧 [English README](README.md)
+
+<p>
+  <img src="https://raw.githubusercontent.com/IngoPodolak/home-connect-card/main/docs/images/compact-de.png" width="32%" alt="Kompakt-Kacheln">
+  <img src="https://raw.githubusercontent.com/IngoPodolak/home-connect-card/main/docs/images/oven-de.png" width="32%" alt="Backofen">
+  <img src="https://raw.githubusercontent.com/IngoPodolak/home-connect-card/main/docs/images/coffee-de.png" width="32%" alt="Kaffeevollautomat">
+</p>
+
+> **Hobbyprojekt.** An echten Geräten getestet: Backofen, Geschirrspüler und Kaffeevollautomat (Home Connect), Dreame- und Valetudo-Saugroboter, Robonect-Mähroboter, Tuya-Klimaanlagen und ein Dreo-Luftbefeuchter. Alle übrigen Gerätetypen laufen über dieselbe Logik und sind mit den eingebauten Demo-Daten getestet. Issues und Pull Requests sind willkommen, Support ist aber nicht garantiert.
+>
+> Dieses Projekt steht **in keiner Verbindung zur BSH Hausgeräte GmbH** oder zu Home Connect und wird von ihnen weder unterstützt noch empfohlen. „Home Connect“, „Bosch“, „Siemens“, „Neff“ und „Gaggenau“ sind Marken ihrer jeweiligen Inhaber.
+
+## Was die Karte kann
+
+- **Findet deine Geräte selbst.** Gerät im Editor auswählen, kein YAML nötig.
+- **Kombiniert mehrere Integrationen**, lokale Daten haben Vorrang:
+  1. Home Connect Local (`homeconnect_ws`)
+  2. Home Connect Oven Private (`homeconnect_oven_private`): Kamera, Hinweise wie „Jetzt wenden“
+  3. Home Connect Alt (`home_connect_alt`)
+  4. Home Connect (offizielle Integration, `home_connect`)
+
+  Die Geräte werden über die Seriennummer zugeordnet. Ein Badge zeigt, woher die Daten kommen (LOKAL, CLOUD, LOKAL + CLOUD, OFFLINE).
+- **Animierte Statusanzeige**: Fortschrittsring mit einer Animation je nach Programm, Phase oder Getränk (Heißluft, Ober-/Unterhitze, Grill, Mikrowelle, Dampf, Waschen, Spülen, Schleudern, Trocknen, Kaffee, Cappuccino …).
+- **Programme, Gerichte und Getränke** in Reitern (Gerichte, Heizarten, Mikrowelle, Dampf, Pflege, Getränke, Kaffeewelt …) mit **Suche**, gruppiert wie am Gerät.
+- **Vier Programm-Ansichten**: Symbole, gezeichnete Vorschaubilder, Foto-Slider und Display-Slider.
+- **Fotos**: eingebautes Foto-Paket für Getränke und Backofen-Programme sowie ein optionales Paket mit Fotos für **alle Backofen-Gerichte** (ca. 200 Fotos). Das Gerichte-Paket wird einmalig geladen (nur Administratoren, nach Bestätigung) und in Home Assistant gespeichert, damit es auf allen Geräten und für alle Nutzer da ist. Ähnliche Gerichte mit gleichem Foto bekommen ein kleines Abzeichen (Garstufe, tiefgekühlt, Dampf, 2 Ebenen …).
+- **Kamera** (Backofen, Kühlschrank) mit Bildalter und Aktualisieren-Knopf.
+- **i-DOS** bei Waschmaschinen: Füllstände plus Auto-Dosierung.
+- **Einstellungen kompakt statt als Liste**: Temperatur, Dauer, Startzeit, Bohnenmenge, Kaffee/Milch, Füllmenge, Waschtemperatur, Schleudern, Optionen als Schalter, Verbrauchsmaterial (Salz, Klarspüler, Wassertank, Auffangschale, i-DOS …). Alles Übrige steht unter „Weitere Einstellungen“, ohne doppelte Einträge aus mehreren Quellen.
+- **Günstigster Start** für Spülmaschine, Waschmaschine und Trockner, berechnet aus der Strompreis-Prognose (Tibber, EPEX Spot, Nordpool …) und der Programmdauer.
+- **Planen**: Ist ein Gerät aus, lässt sich ein Programm als Termin im Kalender planen; eine Automation sendet es zur geplanten Zeit ans Gerät.
+- **Kompakt-Ansicht** als Bubble-Button mit **Schnellwahl-Knöpfen** je Gerät (Start/Pause, Ein/Aus, Licht, Zieltemperatur bzw. Zielfeuchte, Modus, Lüfter, Station …).
+- **Demo-Modus** für alle Gerätetypen, zum Ausprobieren ohne echtes Gerät.
+- Deutsch und Englisch, richtet sich nach der HA-Sprache.
+
+## Installation
+
+### Marketplace (Home Assistant ab 2026.11)
+1. **Einstellungen → Marketplace → ⋮ → Über Link hinzufügen**
+2. `https://github.com/IngoPodolak/home-connect-card` eintragen, Typ **Dashboard**
+3. **Home Connect Card** installieren und den Browser neu laden
+
+### HACS (Home Assistant bis 2026.10)
+1. HACS → ⋮ → **Benutzerdefinierte Repositories**
+2. `IngoPodolak/home-connect-card` hinzufügen, Typ **Dashboard**
+3. **Home Connect Card** herunterladen und den Browser neu laden
+
+### Manuell
+`dist/home-connect-card.js` und den Ordner `dist/images` nach `/config/www/` kopieren und `/local/home-connect-card.js` als Dashboard-Ressource (Typ *JavaScript-Modul*) hinzufügen.
+
+## Konfiguration
+
+Die Karte lässt sich komplett im Editor einrichten. YAML-Beispiele:
+
+```yaml
+# Vollständige Ansicht (z. B. in einem Pop-up)
+type: custom:home-connect-card
+device: "384050532704003972"   # wird im Editor ausgewählt
+
+# Kompakte Kachel, öffnet ein Bubble-Card-Pop-up
+type: custom:home-connect-card
+device: "384050532704003972"
+layout: compact
+navigation_path: "#backofen"
+
+# Andere Integration: Hauptentität wählen
+type: custom:home-connect-card
+entity: humidifier.buero
+
+# Demo ohne echtes Gerät
+type: custom:home-connect-card
+demo: washer
+```
+
+Demo-Typen: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`, `coffee`, `fridge`, `freezer`, `winecooler`, `hob`, `hood`, `warmingdrawer`, `cookprocessor`, `cleaningrobot`, `lawnmower`, `aircon`, `humidifier`.
+
+| Option | Beschreibung |
+|---|---|
+| `device` | Home-Connect-Gerät (Seriennummer oder Geräte-ID) |
+| `entity` | Hauptentität eines anderen Geräts (`vacuum.*`, `lawn_mower.*`, `climate.*`, `humidifier.*`) |
+| `ha_device` | Beliebiges HA-Gerät (Geräte-ID); die Karte ordnet die Entitäten selbst zu |
+| `extra_entities` | Zusätzliche Entitäten |
+| `entities` | Einzelne Rollen überschreiben, z. B. `camera: camera.mein_ofen` |
+| `demo` | Demo-Gerätetyp statt echtem Gerät |
+| `layout` | `full` (Standard) oder `compact` |
+| `name` | Eigener Name |
+| `navigation_path` | Ziel beim Antippen der Kompakt-Ansicht, z. B. `#backofen` für ein Bubble-Card-Pop-up |
+| `color` | Akzentfarbe (`"#ff8a3d"`), Standard: eigene Farbe je Gerätetyp |
+| `device_type` | Gerätetyp erzwingen, falls falsch erkannt |
+| `hide` | Module ausblenden: `camera`, `banner`, `hero`, `programs`, `controls`, `idos`, `options`, `consumables`, `actions`, `more` |
+| `program_view` | Startansicht der Programme: `icons` (Standard), `images`, `photos` oder `display`. Lässt sich in der Karte je Reiter umschalten und wird im Browser gemerkt |
+| `image_source` | `drawn` (Standard), `photo` (eingebautes Foto-Paket) oder `custom` (eigene Bilder aus `program_image_path`) |
+| `dish_photos` | `true` schaltet das optionale Foto-Paket für alle Backofen-Gerichte ein (ca. 200 Fotos, ca. 8 MB). Die Karte fragt vor dem Herunterladen nach; ist es in einer Karte an, nutzen es alle Backofen-Karten |
+| `program_image_path` | Ordner mit eigenen Bildern, eine Datei pro Motiv (z. B. `/local/hc-bilder/cappuccino.png`). Fehlende Bilder fallen auf die Zeichnung zurück. Dateinamen und fertige KI-Prompts: [docs/bilder-prompts.md](docs/bilder-prompts.md) |
+| `program_images` | Einzelne eigene Bilder, z. B. `cappuccino: /local/cappu.jpg` |
+| `favorites` | Namen für Favoriten-Plätze, z. B. `favorite_001: Mein Cappuccino` (meist nicht nötig, die Namen kommen vom Gerät) |
+| `price_entity` | Strompreis-Sensor mit Prognose für „Günstigster Start“; wird sonst automatisch gesucht, `none` schaltet ab |
+| `cheapest_default` | Günstigste Startzeit vorauswählen (Standard `true`) |
+| `schedule_calendar` | Kalender für geplante Programme (Standard: automatisch). `schedule: false` blendet „Planen“ aus |
+| `sub_buttons` | Schnellwahl-Knöpfe in der Kompakt-Ansicht (Standard `true`) |
+| `valetudo_topic` | MQTT-Basis-Topic eines Valetudo-Roboters, falls abweichend von `valetudo/<Kennung>` |
+| `camera_max_age` | Maximales Alter des Kamerabilds in Minuten (Standard 5) |
+
+### In einem Bubble-Card-Pop-up
+
+```yaml
+type: custom:bubble-card
+card_type: pop-up
+hash: "#backofen"
+name: Backofen
+icon: mdi:stove
+cards:
+  - type: custom:home-connect-card
+    device: "384050532704003972"
+```
+
+Eine Kompakt-Karte mit `navigation_path: "#backofen"` irgendwo im Dashboard öffnet es.
+
+## Andere Geräte (nicht Home Connect)
+
+<p>
+  <img src="https://raw.githubusercontent.com/IngoPodolak/home-connect-card/main/docs/images/robot-de.png" width="32%" alt="Saugroboter">
+  <img src="https://raw.githubusercontent.com/IngoPodolak/home-connect-card/main/docs/images/humidifier-de.png" width="32%" alt="Luftbefeuchter">
+  <img src="https://raw.githubusercontent.com/IngoPodolak/home-connect-card/main/docs/images/dishwasher-de.png" width="32%" alt="Geschirrspüler">
+</p>
+
+Im Editor eine **Hauptentität** oder ein **beliebiges HA-Gerät** wählen. Alle Entitäten desselben Geräts werden automatisch einbezogen; einzelne Rollen (Kamera/Karte, Akku, Fehler, Restzeit, Start-Taste …) lassen sich von Hand festlegen.
+
+| Profil | Getestet mit | Inhalt |
+|---|---|---|
+| Saugroboter | Dreame, Valetudo (MQTT) | Akku-Ring, Fläche/Dauer/Raum, Karte mit **antippbaren Räumen** (wenn die Karte Raumkoordinaten liefert), Räume als Chips (Dreame, Xiaomi Miio, Roborock, Valetudo), Saugstufe, Wischmodus, Verschleißteile, Start/Pause/Station/Orten |
+| Mähroboter | Robonect (Husqvarna) | Akku-Ring, nächster Start, Schnitthöhe, Betriebsarten, Zeitpläne, Mähen/Pause/Station |
+| Klimaanlage | Tuya | Ist/Soll, Modus, Lüfter, Lamellen, Profile, Optionen, Farbe je Modus, Animation mit schwenkenden Lamellen |
+| Luftbefeuchter | Dreo | Ist-/Zielfeuchte, Modus, Nebelstufe, Wassertank (Füllstand bzw. Warnung „leer“, wenn das Gerät ihn meldet), Temperatur, Display, Optionen; Animation mit Nebel und Wasserstand |
+
+Weitere Marken (Ecovacs, SwitchBot, Roomba, Gardena, Bosch Indego, Worx Landroid, Daikin, Midea, Sensibo, Xiaomi/Smartmi, Dreame-Luftbefeuchter …) laufen über dieselben Profile, sofern ihre Integration die üblichen HA-Entitäten anbietet.
+
+## Bekannte Grenzen
+
+- Favoriten haben in manchen Integrationen keine Namen. Die Karte übernimmt Namen, sobald das Gerät einen meldet, oder sie werden über `favorites` vergeben.
+- Waschmaschine, Trockner, Kühlschrank und Dunstabzug sind bisher nur mit Demo-Daten getestet.
+- Raumauswahl auf der Karte braucht eine Karten-Kamera mit Raumkoordinaten (z. B. Dreame).
+- Was die Karte zeigen kann, hängt von der Integration ab: Manche Luftbefeuchter melden zum Beispiel keinen Wasserstand.
+
+## Danke
+
+- Aussehen angelehnt an die [Bubble Card](https://github.com/Clooos/Bubble-Card) von Clooos.
+- Programm- und Gerichtsfotos sind KI-generiert mit Google Gemini.
+
+## Lizenz
+
+[MIT](LICENSE)
