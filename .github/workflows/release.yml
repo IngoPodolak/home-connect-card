@@ -1,9 +1,11 @@
 name: Release
 
+# Creates a GitHub release (and tag) whenever HC_VERSION in the card changes.
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    paths: [dist/home-connect-card.js, .github/release-notes.md]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,14 +15,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check version
+      - name: Read version
+        id: v
+        run: echo "tag=v$(grep -oP 'HC_VERSION = "\K[^"]+' dist/home-connect-card.js)" >> "$GITHUB_OUTPUT"
+      - name: Check if release exists
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          v=$(grep -oP 'HC_VERSION = "\K[^"]+' dist/home-connect-card.js)
-          test "v$v" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} != HC_VERSION $v"; exit 1; }
+          if gh release view "${{ steps.v.outputs.tag }}" >/dev/null 2>&1; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "yes=false" >> "$GITHUB_OUTPUT"; fi
       - name: Create release
+        if: steps.exists.outputs.yes == 'false'
         uses: softprops/action-gh-release@v2
         with:
-          name: ${{ github.ref_name }}
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.v.outputs.tag }}
           body_path: .github/release-notes.md
-          generate_release_notes: true
           files: dist/home-connect-card.js
