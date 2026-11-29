@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card-
  */
-const HC_VERSION = "1.15.2";
+const HC_VERSION = "1.15.3";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -1970,7 +1970,7 @@ function motifKey(m, p) {
   return p.tail || p.canon;
 }
 const PROG_GROUPS = {
-  coffee: [["espresso", "Espresso", "Espresso", /^(espresso|ristretto|doppio)$/], ["milk", "Mit Milch", "With milk", /^(cappuccino|lattemacchiato|milkcoffee|flatwhite|espressomacchiato)$/], ["coffee", "Kaffee", "Coffee", /^(caffecrema|caffexl)$/], ["cold", "Kalt", "Cold", /^coldbrew$/], ["more", "Milch & Wasser", "Milk & water", /^(milkfroth|warmmilk|hotwater|chocolate)$/]],
+  coffee: [["espresso", "Espresso", "Espresso", /^(espresso|ristretto|doppio)$/], ["milk", "Mit Milch", "With milk", /^(cappuccino|lattemacchiato|milkcoffee|flatwhite|espressomacchiato|caffelatte|cafeaulait|cafeconleche|cafecortado|cortado|galao|garoto|grosserbrauner|kleinerbrauner|verlaengerterbraun|koffieverkeerd|wienermelange|kaapi)$/], ["coffee", "Kaffee", "Coffee", /^(caffecrema|caffexl|caffegrande|americano|verlaengerter|slowbrew|redeye|blackeye|deadeye)$/], ["cold", "Kalt", "Cold", /^(coldbrew|coldbrewmacchiato)$/], ["more", "Milch & Wasser", "Milk & water", /^(milkfroth|warmmilk|hotwater|chocolate)$/]],
   dish: [["meat", "Fleisch", "Meat", /^(meat|ham|meatballs|skewers|stew)$/], ["poultry", "Geflügel", "Poultry", /^poultry/], ["fish", "Fisch", "Fish", /^fish$/], ["bread", "Brot", "Bread", /^(bread|breadrolls|pretzel)$/], ["sweet", "Kuchen & Gebäck", "Cakes & pastry", /^(puffpastry|stollen|cake|muffins|fruittart|scones|cookies|meringue|crumble)$/], ["savory", "Pizza & Herzhaftes", "Pizza & savoury", /^(pizza|quiche|filledpastry|souffle|gratin)$/], ["side", "Beilagen", "Sides", /^(potatoes|sweetpotatoes|fries|hashbrowns|rice|couscous|grains|polenta)$/], ["veg", "Gemüse & Käse", "Veg & cheese", /^(vegetables|cheese)$/], ["reheat", "Aufwärmen", "Reheat", /^reheat$/]],
   mode: [["air", "Heißluft", "Hot air", /hot.?air|circulat|4d|heissluft|umluft|eco/], ["topb", "Ober-/Unterhitze", "Top/bottom", /top|bottom|conventional|ober|unter/], ["grill", "Grill", "Grill", /grill|broil/], ["steam", "Dampf", "Steam", /steam|dampf|sous|vapor|humid/], ["micro", "Mikrowelle", "Microwave", /micro/]],
 };
