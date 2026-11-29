@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card-
  */
-const HC_VERSION = "1.16.1";
+const HC_VERSION = "1.16.2";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -1397,6 +1397,13 @@ function buildProfileModel(hass, g, cfg, lang, main) {
     const dispE = (ov.display && hass.states[ov.display] ? { eid: ov.display, st: hass.states[ov.display] } : null)
       || g.entities.find((e) => e.st && ["light", "switch"].includes(e.domain) && /display|anzeige|screen|led(?!_?brightness)|panel_?light/.test(e.k) && !/sound|ton|buzzer/.test(e.k));
     if (dispE) { model.display = { entity: dispE.eid, on: dispE.st.state === "on", avail: okState(dispE.st) }; model.options = model.options.filter((o) => o.entity !== dispE.eid); }
+    if (lang === "de") {
+      const tr = [[/panel.?sound|buzzer|beep|sound|ton/i, "Tastenton"], [/ambient.?light|mood.?light|night.?light/i, "Ambiente-Licht"], [/child.?lock|kindersich/i, "Kindersicherung"], [/display|screen|led/i, "Display"], [/dry(ing)?.?mode|auto.?dry/i, "Trocknung"], [/humlight.?low/i, "Feuchte-Licht unten"], [/humlight.?high/i, "Feuchte-Licht oben"], [/mist.?level|nebel/i, "Nebelstufe"], [/fan.?level|fan.?speed/i, "Lüfterstufe"]];
+      const de = (l) => { const n = String(l || ""); for (const [re, t] of tr) if (re.test(n)) return t; return n; };
+      model.options.forEach((o) => { o.label = de(o.label); });
+      Object.values(model.controls).forEach((c) => { if (c.entity !== main.eid) c.label = de(c.label); });
+      model.humTr = de;
+    }
   }
   // Übrige Entitäten -> "Weitere Einstellungen"
   const moreSeen = new Set();
@@ -1404,7 +1411,7 @@ function buildProfileModel(hass, g, cfg, lang, main) {
     if (used.has(e.eid) || !e.st || !["select", "number", "switch", "button"].includes(e.domain)) continue;
     if (/room_?\d|raum_?\d/.test(e.k) && e.domain !== "button") continue;
     const k = canon(norm(e.name)); if (moreSeen.has(k)) continue; moreSeen.add(k);
-    model.more.push({ entity: e.eid, domain: e.domain, label: e.name, avail: e.avail, st: e.st, optionLabels: (e.st.attributes.options || []).map((o) => optionLabel(hass, e.st, o, lang)) });
+    model.more.push({ entity: e.eid, domain: e.domain, label: model.humTr ? model.humTr(e.name) : e.name, avail: e.avail, st: e.st, optionLabels: (e.st.attributes.options || []).map((o) => optionLabel(hass, e.st, o, lang)) });
   }
   if (model.consumables.length === 0 && model.battery != null && !["climate", "humidifier"].includes(main.domain)) {
     model.consumables.push({ label: T.battery, pct: model.battery, text: `${model.battery} %`, level: model.battery < 15 ? "bad" : model.battery < 30 ? "warn" : "ok" });
