@@ -69,7 +69,7 @@ const I18N = {
     t_hob: "Kochfeld", t_hood: "Dunstabzug", t_warmingdrawer: "Wärmeschublade", t_generic: "Hausgerät",
     t_winecooler: "Weinklimaschrank", t_cleaningrobot: "Saugroboter", t_cookprocessor: "Küchenmaschine", t_microwave: "Mikrowelle",
     cheapest: "Günstigster Start", off_title: "Gerät ist ausgeschaltet", off_text: "Für diese Aktion muss es zuerst eingeschaltet werden.", switch_on: "Einschalten", cancel: "Abbrechen", plan: "Planen", plan_title: "Planung", planned: "Geplant", plan_del: "Planung löschen", plan_deleted: "Planung gelöscht", days_short: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], plan_text: "Programm und Einstellungen jetzt wählen – sie werden erst zum Termin ans Gerät gesendet.", plan_when: "Start am", plan_save: "Planen", plan_saved: "Geplant für {t} – im Kalender eingetragen", plan_nocal: "Kein Planungskalender gefunden (schedule_calendar)", plan_steps: "Auswahl", plan_none: "Noch nichts gewählt", e_schedcal: "Kalender für Planungen", switching_on: "Schalte ein …", not_ready: "Gerät meldet sich nicht bereit – bitte am Gerät prüfen", preselected: "vorausgewählt – wird beim Start gesetzt", cheap_in: "+{h} h · Ø {p}", save: "spart ca. {p} %", e_type: "Gerätetyp (nur falls falsch erkannt)",
-    e_price: "Strompreis-Prognose (für günstigsten Start)", e_cheapdef: "Günstigste Startzeit vorauswählen", e_subbtn: "Schnellwahl-Knöpfe in der Kompakt-Ansicht", e_pview: "Programmansicht", pv_icons: "Symbole", pv_icons: "Symbole", pv_images: "Vorschaubilder", pv_photos: "Fotos", pv_display: "Wie am Gerätedisplay", selected: "Ausgewählt", choose: "Auswählen", e_pimg: "Ordner der eigenen Bilder (z. B. /local/hc-bilder)", e_isrc: "Bildquelle", src_drawn: "Gezeichnet (eingebaut)", src_photo: "Fotos (eingebautes Bildpaket)", src_custom: "Eigene Bilder aus Ordner", e_dishph: "Fotos für alle Gerichte (optional, wird nach Bestätigung heruntergeladen)", dp_title: "Fotos für alle Gerichte laden?", dp_text: "{n} Fotos (ca. {mb} MB) werden einmalig von GitHub heruntergeladen und in diesem Browser gespeichert.", dp_load: "Herunterladen", dp_later: "Später", dp_no: "Nein", dp_loading: "Fotos werden geladen …", dp_error: "Fotos konnten nicht geladen werden.", dp_retry: "Erneut versuchen", e_valtopic: "Valetudo MQTT-Topic (nur falls abweichend, z. B. valetudo/MeinRoboter)", auto: "automatisch", no_price: "keine Preisprognose gefunden",
+    e_price: "Strompreis-Prognose (für günstigsten Start)", e_cheapdef: "Günstigste Startzeit vorauswählen", e_subbtn: "Schnellwahl-Knöpfe in der Kompakt-Ansicht", e_pview: "Programmansicht", pv_icons: "Symbole", pv_icons: "Symbole", pv_images: "Vorschaubilder", pv_photos: "Fotos", pv_display: "Wie am Gerätedisplay", selected: "Ausgewählt", choose: "Auswählen", e_pimg: "Ordner der eigenen Bilder (z. B. /local/hc-bilder)", e_isrc: "Bildquelle", src_drawn: "Gezeichnet (eingebaut)", src_photo: "Fotos (eingebautes Bildpaket)", src_custom: "Eigene Bilder aus Ordner", e_dishph: "Fotos für alle Gerichte (optional, werden nach Bestätigung einmalig in Home Assistant geladen)", dp_title: "Fotos für alle Gerichte laden?", dp_text: "{n} Fotos (ca. {mb} MB) werden einmalig von GitHub heruntergeladen und in Home Assistant gespeichert – danach stehen sie auf allen Geräten und für alle Nutzer bereit.", dp_admin: "Ein Administrator muss das Foto-Paket einmalig in Home Assistant laden.", dp_load: "Herunterladen", dp_later: "Später", dp_no: "Nein", dp_loading: "Fotos werden geladen …", dp_error: "Nicht alle Fotos konnten geladen werden.", dp_retry: "Erneut versuchen", e_valtopic: "Valetudo MQTT-Topic (nur falls abweichend, z. B. valetudo/MeinRoboter)", auto: "automatisch", no_price: "keine Preisprognose gefunden",
     battery: "Akku", cleaning: "Reinigen", docked: "In der Station", rooms: "Räume", bottles: "Zonen", speed: "Geschwindigkeit",
     ph_prerinse: "Vorspülen", ph_mainwash: "Reinigen", ph_finalrinse: "Klarspülen", ph_drying: "Trocknen",
     ph_wash: "Waschen", ph_rinse: "Spülen", ph_spin: "Schleudern", ph_dry: "Trocknen", ph_done: "Fertig",
@@ -114,7 +114,7 @@ const I18N = {
     t_hob: "Hob", t_hood: "Hood", t_warmingdrawer: "Warming drawer", t_generic: "Appliance",
     t_winecooler: "Wine cooler", t_cleaningrobot: "Robot vacuum", t_cookprocessor: "Cook processor", t_microwave: "Microwave",
     cheapest: "Cheapest start", off_title: "Appliance is switched off", off_text: "It has to be switched on first for this action.", switch_on: "Switch on", cancel: "Cancel", plan: "Schedule", plan_title: "Schedule", planned: "Scheduled", plan_del: "Delete schedule", plan_deleted: "Schedule deleted", days_short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], plan_text: "Choose program and settings now – they are sent to the appliance at the scheduled time.", plan_when: "Start at", plan_save: "Schedule", plan_saved: "Scheduled for {t} – added to calendar", plan_nocal: "No schedule calendar found (schedule_calendar)", plan_steps: "Selection", plan_none: "Nothing selected yet", e_schedcal: "Calendar for schedules", switching_on: "Switching on …", not_ready: "Appliance did not become ready – please check it", preselected: "preselected – applied on start", cheap_in: "+{h} h · avg {p}", save: "saves approx. {p} %", e_type: "Appliance type (only if misdetected)",
-    e_price: "Electricity price forecast (for cheapest start)", e_cheapdef: "Preselect cheapest start time", e_subbtn: "Quick buttons in compact view", e_pview: "Program view", pv_icons: "Icons", pv_images: "Preview images", pv_photos: "Photos", pv_display: "Like the appliance display", selected: "Selected", choose: "Select", e_pimg: "Folder with your own images (e.g. /local/hc-images)", e_isrc: "Image source", src_drawn: "Drawn (built-in)", src_photo: "Photos (built-in image pack)", src_custom: "Own images from folder", e_dishph: "Photos for all dishes (optional, downloaded after confirmation)", dp_title: "Load photos for all dishes?", dp_text: "{n} photos (approx. {mb} MB) will be downloaded once from GitHub and stored in this browser.", dp_load: "Download", dp_later: "Later", dp_no: "No", dp_loading: "Loading photos …", dp_error: "Photos could not be loaded.", dp_retry: "Retry", e_valtopic: "Valetudo MQTT topic (only if different, e.g. valetudo/MyRobot)", auto: "automatic", no_price: "no price forecast found",
+    e_price: "Electricity price forecast (for cheapest start)", e_cheapdef: "Preselect cheapest start time", e_subbtn: "Quick buttons in compact view", e_pview: "Program view", pv_icons: "Icons", pv_images: "Preview images", pv_photos: "Photos", pv_display: "Like the appliance display", selected: "Selected", choose: "Select", e_pimg: "Folder with your own images (e.g. /local/hc-images)", e_isrc: "Image source", src_drawn: "Drawn (built-in)", src_photo: "Photos (built-in image pack)", src_custom: "Own images from folder", e_dishph: "Photos for all dishes (optional, downloaded after confirmation)", dp_title: "Load photos for all dishes?", dp_text: "{n} photos (approx. {mb} MB) will be downloaded once from GitHub and stored in Home Assistant – then they are available on all devices and for all users.", dp_admin: "An administrator has to load the photo pack into Home Assistant once.", dp_load: "Download", dp_later: "Later", dp_no: "No", dp_loading: "Loading photos …", dp_error: "Not all photos could be loaded.", dp_retry: "Retry", e_valtopic: "Valetudo MQTT topic (only if different, e.g. valetudo/MyRobot)", auto: "automatic", no_price: "no price forecast found",
     battery: "Battery", cleaning: "Cleaning", docked: "Docked", rooms: "Rooms", bottles: "Zones", speed: "Speed",
     ph_prerinse: "Pre-rinse", ph_mainwash: "Main wash", ph_finalrinse: "Final rinse", ph_drying: "Drying",
     ph_wash: "Washing", ph_rinse: "Rinsing", ph_spin: "Spinning", ph_dry: "Drying", ph_done: "Done",
@@ -1998,48 +1998,93 @@ function dishSlug(p) {
   k = k.slice(i).replace(/^(individualizer)?(dish)?(automatic|recommendation)(conv)?(microwave)?(steam)?(meatprobe|bakingsensor|browningdetection)?/, "").replace(/(on2levels|2levels|gb)$/, "");
   return k || null;
 }
+// Varianten, die sich ein Foto teilen, bekommen ein Abzeichen (Garstufe, tiefgekühlt, 2 Ebenen …)
+const DISH_VARIANT = {
+  bonelesslegoflambmedium: ["d2"], bonelesslegoflambwelldone: ["d3"], roastbeefmedium: ["d2"], roastbeefenglish: ["d1"],
+  sirloinmedium: ["d2"], sirloinrare: ["d1"], filletofbeefmedium: ["d2"], tenderloinmedium: ["d2"], legoflambonthebonewelldone: ["d3"],
+  jointofveallean: ["t", "mager", "lean"], jointofvealmarbled: ["t", "marmoriert", "marbled"],
+  bonelesslegofroevenison: ["t", "Reh", "roe deer"], bonelesslegofvenison: ["t", "Hirsch", "venison"],
+  freshbreadrolls: ["t", "frisch", "fresh"], partcookedbreadrolls: ["t", "vorgebacken", "part-baked"], partcookedbreadrollsorbaguette: ["t", "vorgebacken", "part-baked"],
+  pizzawiththickbaseonepizza: ["t", "dicker Boden", "thick base"], pizzawiththinbaseonepizza: ["t", "dünner Boden", "thin base"], pizzafreshonbakingtray: ["t", "Blech", "tray"],
+  pizzathincrust1slice: ["t", "1 Stück", "1 slice"], pizzathickcrust1slicefrozen: ["t", "1 Stück", "1 slice"],
+  freshlasagne: ["t", "frisch", "fresh"], chilledlasagne: ["t", "gekühlt", "chilled"], pizzachilled: ["t", "gekühlt", "chilled"],
+  whitebreadonabakingtray: ["t", "Blech", "tray"], whitebreadinaloaftin: ["t", "Kastenform", "loaf tin"], wheatbreadmultigrainwheatbreadonbakingtray: ["t", "Blech", "tray"], wheatbreadmultigrainwheatbreadinaloaftin: ["t", "Kastenform", "loaf tin"],
+  goosestuffed: ["t", "gefüllt", "stuffed"], stuffedduck: ["t", "gefüllt", "stuffed"], unstuffedgoose: ["t", "ungefüllt", "unstuffed"], unstuffedduck: ["t", "ungefüllt", "unstuffed"],
+  wholechicken: ["t", "ganz", "whole"], unstuffedsmallturkey: ["t", "klein", "small"], slowroastjoint: ["t", "Niedertemp.", "slow"],
+  parboiledrice: ["t", "Parboiled", "parboiled"], cakesindeeptins: ["t", "hohe Form", "deep tin"], cakesinshallowtins: ["t", "flache Form", "shallow tin"],
+  fatlessspongecake: ["t", "fettfrei", "fat-free"], blindbakepastrybase: ["t", "blind", "blind bake"], scandinavianchristmasham: ["t", "Skandinavisch", "Scandinavian"],
+  norwegianchristmasbelly: ["t", "Norwegisch", "Norwegian"], reheatsmallamounts: ["t", "kleine Menge", "small amount"], chickenbreastfilletgrill: ["t", "Grill", "grill"],
+  stuffedvegetables: ["t", "Gemüse", "vegetables"], bakedfrenchfriesfresh: ["t", "frisch", "fresh"], porkchopfryonthebone: ["t", "Kotelett", "chop"],
+};
 const DishPack = {
-  state: "off", urls: {}, done: 0, total: 0, subs: new Set(), _t: 0,
+  state: "off", urls: {}, done: 0, total: 0, subs: new Set(), _t: 0, _hass: null, _listed: false,
   pref() { try { return localStorage.getItem("hc-dishpack"); } catch (e) { return null; } },
   setPref(v) { try { if (v == null) localStorage.removeItem("hc-dishpack"); else localStorage.setItem("hc-dishpack", v); } catch (e) { /* */ } },
   notify(force) { const now = Date.now(); if (!force && now - this._t < 400) return; this._t = now; this.subs.forEach((f) => { try { f(); } catch (e) { /* */ } }); },
-  init() { if (this.state === "off" && this.pref() === "yes") this.load(); },
+  // Bereits in Home Assistant gespeicherte Fotos finden (gelten für alle Geräte und Nutzer)
+  async init(hass) {
+    if (hass) this._hass = hass;
+    if (this._listed || !this._hass) return;
+    this._listed = true; this.state = "checking";
+    try {
+      const items = await this._hass.callWS({ type: "image/list" });
+      for (const it of items || []) { const mt = /^hc-dish-([a-z0-9]+)\.jpg$/.exec(it.name || ""); if (mt && DISH_PHOTO_KEYS.has(mt[1])) this.urls[mt[1]] = `/api/image/serve/${it.id}/original`; }
+    } catch (e) { /* */ }
+    const n = Object.keys(this.urls).length;
+    this.state = n >= DISH_PHOTO_KEYS.size ? "ready" : n ? "partial" : "off";
+    if (this.state === "partial" && this.pref() === "yes" && this._hass.user?.is_admin) this.load();
+    this.notify(true);
+  },
   url(p) {
     let k = dishSlug(p); if (!k) return null;
     if (DISH_PHOTO_BASE[k]) return PHOTO_KEYS.has(DISH_PHOTO_BASE[k]) ? `${photoBase()}/${DISH_PHOTO_BASE[k]}.jpg` : null;
     k = DISH_PHOTO_ALIAS[k] || k;
     return DISH_PHOTO_KEYS.has(k) ? this.urls[k] || null : null;
   },
+  // Einmalig von GitHub laden und in Home Assistant (Bildspeicher) ablegen
   async load() {
-    if (this.state === "loading" || this.state === "ready") return;
+    if (this.state === "loading" || !this._hass) return;
     this.setPref("yes");
-    const keys = [...DISH_PHOTO_KEYS];
-    this.state = "loading"; this.done = 0; this.total = keys.length; this.notify(true);
-    let cache = null;
-    try { if (window.caches && window.isSecureContext) cache = await caches.open("hc-dishpack-v1"); } catch (e) { cache = null; }
-    if (!cache) { for (const k of keys) this.urls[k] = `${DISH_PHOTO_URL}/${k}.jpg`; this.done = this.total; this.state = "ready"; this.notify(true); return; }
+    const keys = [...DISH_PHOTO_KEYS].filter((k) => !this.urls[k]);
+    this.state = "loading"; this.done = DISH_PHOTO_KEYS.size - keys.length; this.total = DISH_PHOTO_KEYS.size; this.notify(true);
     let i = 0, failed = 0;
     const worker = async () => {
       while (i < keys.length) {
-        const k = keys[i++]; const u = `${DISH_PHOTO_URL}/${k}.jpg`;
+        const k = keys[i++];
         try {
-          let res = await cache.match(u);
-          if (!res) { const f = await fetch(u, { mode: "cors" }); if (f.ok) { await cache.put(u, f.clone()); res = f; } }
-          if (res) this.urls[k] = URL.createObjectURL(await res.blob()); else failed++;
+          const f = await fetch(`${DISH_PHOTO_URL}/${k}.jpg`, { mode: "cors" });
+          if (!f.ok) throw new Error(f.status);
+          const fd = new FormData(); fd.append("file", new File([await f.blob()], `hc-dish-${k}.jpg`, { type: "image/jpeg" }));
+          const res = await this._hass.fetchWithAuth("/api/image/upload", { method: "POST", body: fd });
+          if (!res.ok) throw new Error(res.status);
+          const j = await res.json();
+          this.urls[k] = `/api/image/serve/${j.id}/original`;
         } catch (e) { failed++; }
         this.done++; this.notify();
       }
     };
-    await Promise.all(Array.from({ length: 6 }, worker));
-    this.state = failed === keys.length ? "error" : "ready"; this.notify(true);
-  },
-  async remove() {
-    this.setPref("no");
-    try { if (window.caches) await caches.delete("hc-dishpack-v1"); } catch (e) { /* */ }
-    Object.values(this.urls).forEach((u) => { if (u.startsWith("blob:")) URL.revokeObjectURL(u); });
-    this.urls = {}; this.state = "off"; this.notify(true);
+    await Promise.all(Array.from({ length: 4 }, worker));
+    this.state = failed ? (failed === keys.length ? "error" : "partial") : "ready"; this.notify(true);
   },
 };
+function dishBadge(p, lang) {
+  const raw = dishSlug(p); if (!raw) return "";
+  const c = canon(p.tail || p.canon);
+  const de = lang === "de";
+  const icons = [];
+  if (/steam/.test(c)) icons.push("steam");
+  if (/microwave/.test(c) && !/^microwave/.test(raw)) icons.push("micro");
+  if (/frozen|defrost/.test(raw)) icons.push("snow");
+  if (/2levels$/.test(c)) icons.push("layers");
+  const v = DISH_VARIANT[raw];
+  let txt = "";
+  if (v && v[0][0] === "d") { const n = +v[0][1]; txt = `<span class="pdon" title="${de ? ["", "blutig/englisch", "medium", "durch"][n] : ["", "rare", "medium", "well done"][n]}">${[1, 2, 3].map((j) => `<i class="${j <= n ? "on" : ""}"></i>`).join("")}</span>`; }
+  else if (v) txt = `<span>${esc(de ? v[1] : v[2])}</span>`;
+  else if (/2levels$/.test(c)) txt = `<span>${de ? "2 Ebenen" : "2 levels"}</span>`;
+  else if (/gb$/.test(c)) txt = "<span>UK</span>";
+  if (!icons.length && !txt) return "";
+  return `<span class="pbadge">${icons.map((i) => ic(i, 13, 2.2)).join("")}${txt}</span>`;
+}
 function previewSvg(m, p, color) {
   const id = `pv${++_uid}`;
   const key = p.tail || p.canon;
@@ -2327,6 +2372,9 @@ button{font:inherit;color:inherit}
 .vsw{display:flex;gap:2px;padding:2px;border-radius:14px;background:var(--hc-s1)}
 .vsw button{width:32px;height:26px;border:0;border-radius:12px;background:transparent;color:var(--hc-muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .vsw button.on{background:var(--hc-s2);color:var(--hc-text)}
+.pbadge{position:absolute;left:8px;top:8px;z-index:1;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;background:rgba(12,13,15,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.1px;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden}
+.pbadge svg{flex:none}.pdon{display:inline-flex;gap:3px}.pdon i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28)}.pdon i.on{background:#e0574a}
+.tile .pv .pbadge{left:5px;top:5px;height:19px;padding:0 6px;font-size:9.5px}
 .dpk{display:flex;flex-direction:column;gap:10px;padding:12px;margin:2px 0 10px;border-radius:18px;background:var(--hc-s2)}
 .dpk-t{display:flex;gap:10px;align-items:flex-start;font-size:13px}.dpk-t > svg{color:var(--hc-accent);flex:none;margin-top:1px}
 .dpk-t b{display:block;font-size:13.5px;margin-bottom:2px}.dpk-t small{display:block;color:var(--hc-muted);font-size:12px;line-height:1.35}
@@ -2934,11 +2982,13 @@ class HomeConnectCard extends HTMLElement {
   // Hinweis/Fortschritt für das optionale Gerichte-Foto-Paket
   _dishBanner(tab, T) {
     if (!this._config.dish_photos || tab !== "dish" || this._plan) return "";
-    DishPack.init();
+    DishPack.init(this._hass);
     const st = DishPack.state;
+    const admin = !!this._hass?.user?.is_admin;
     if (st === "loading") return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<span>${esc(T.dp_loading)} ${DishPack.done}/${DishPack.total}</span></div><div class="dpk-bar"><i style="width:${Math.round((DishPack.done / Math.max(1, DishPack.total)) * 100)}%"></i></div></div>`;
-    if (st === "error") return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<span>${esc(T.dp_error)}</span></div><div class="dpk-b"><button class="sub on" data-dishpack="load">${esc(T.dp_retry)}</button></div></div>`;
+    if ((st === "error" || st === "partial") && admin) return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<span>${esc(T.dp_error)}</span></div><div class="dpk-b"><button class="sub on" data-dishpack="load">${esc(T.dp_retry)}</button></div></div>`;
     if (st !== "off" || DishPack.pref() === "no" || this._ui.dpLater) return "";
+    if (!admin) return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<div><b>${esc(T.dp_title)}</b><small>${esc(T.dp_admin)}</small></div></div></div>`;
     return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<div><b>${esc(T.dp_title)}</b><small>${esc(T.dp_text.replace("{n}", DISH_PHOTO_KEYS.size).replace("{mb}", DISH_PHOTO_MB))}</small></div></div><div class="dpk-b"><button class="sub" data-dishpack="later">${esc(T.dp_later)}</button><button class="sub" data-dishpack="no">${esc(T.dp_no)}</button><button class="sub on" data-dishpack="load">${ic("download", 16, 2)}${esc(T.dp_load)}</button></div></div>`;
   }
   // Ansicht je Unterkategorie (in der Karte umschaltbar, im Browser gemerkt)
@@ -3012,7 +3062,7 @@ class HomeConnectCard extends HTMLElement {
       if (pvMode) {
         const url = this._progImage(p);
         const art = previewSvg(m, p, color) || this._progIcon(m, p);
-        return `<button class="tile ${p.canon === m.selectedCanon ? "on" : ""}" data-prog="${esc(p.canon)}"><div class="pv">${art}${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div><span>${esc(parts[0])}</span>${parts[1] ? `<small>${esc(parts[1])}</small>` : ""}</button>`;
+        return `<button class="tile ${p.canon === m.selectedCanon ? "on" : ""}" data-prog="${esc(p.canon)}"><div class="pv">${art}${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${url && p.cat === "dish" && this._config.dish_photos ? dishBadge(p, this.lang) : ""}</div><span>${esc(parts[0])}</span>${parts[1] ? `<small>${esc(parts[1])}</small>` : ""}</button>`;
       }
       return `<button class="tile ${p.canon === m.selectedCanon ? "on" : ""}" data-prog="${esc(p.canon)}">${this._progIcon(m, p)}<span>${esc(parts[0])}</span>${parts[1] ? `<small>${esc(parts[1])}</small>` : ""}</button>`;
     }).join("") : `<div class="empty" style="grid-column:1/-1">${esc(T.no_results)}</div>`;
@@ -3042,7 +3092,8 @@ class HomeConnectCard extends HTMLElement {
       if (m.type === "coffee") { const o = drinkOrigin(`${p.tail || p.canon} ${p.label}`); if (o) meta = `${flagSvg(o)}${esc(o)}`; else meta = esc(meta); } else meta = esc(meta);
       const url = this._progImage(p);
       const art = photo && url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sfb">${displayArt(m, p, color)}</span>` : displayArt(m, p, color);
-      return `<button class="sc ${sel ? "on" : ""} ${photo && url ? "ph" : ""}" data-prog="${esc(p.canon)}" data-g="${g.id}" aria-pressed="${sel}"><div class="si">${art}</div><div class="st"><b>${esc(parts[0])}</b>${meta ? `<small>${meta}</small>` : ""}</div>${sel ? `<span class="ck">${ic("check", 14, 3)}</span>` : ""}</button>`;
+      const bdg = photo && url && p.cat === "dish" && this._config.dish_photos ? dishBadge(p, this.lang) : "";
+      return `<button class="sc ${sel ? "on" : ""} ${photo && url ? "ph" : ""}" data-prog="${esc(p.canon)}" data-g="${g.id}" aria-pressed="${sel}"><div class="si">${art}</div>${bdg}<div class="st"><b>${esc(parts[0])}</b>${meta ? `<small>${meta}</small>` : ""}</div>${sel ? `<span class="ck">${ic("check", 14, 3)}</span>` : ""}</button>`;
     }).join("")).join("");
     this._srcOverride = null;
     const chips = groups.length > 1 ? `<div class="sgrp" role="tablist">${groups.map((g, i) => `<button data-sg="${g.id}" class="${i === 0 ? "on" : ""}">${esc(g.label)}<small>${g.items.length}</small></button>`).join("")}</div>` : "";
