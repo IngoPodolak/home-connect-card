@@ -97,11 +97,12 @@ Demo types: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `dish_photos` | `true` enables the optional photo pack for all oven dishes (about 200 photos, ~8 MB). The card asks before downloading; once one card has it enabled, all oven cards use it |
 | `program_image_path` | Folder with your own images, one file per motif (e.g. `/local/hc-images/cappuccino.png`). Missing images fall back to the drawing. File names and ready-made AI prompts: [docs/bilder-prompts.md](docs/bilder-prompts.md) |
 | `program_images` | Single custom images, e.g. `cappuccino: /local/cappu.jpg` |
-| `favorites` | Names for favorite slots, e.g. `favorite_001: My cappuccino` (usually not needed, names are picked up from the appliance) |
 | `price_entity` | Electricity price sensor with forecast for "cheapest start"; found automatically otherwise, `none` disables it |
 | `cheapest_default` | Preselect the cheapest start time (default `true`) |
 | `schedule_calendar` | Calendar for planned programs (default: found automatically). `schedule: false` hides "Plan" |
 | `sub_buttons` | Quick buttons in the compact view (default `true`) |
+| `compact_progress` | Progress in the compact view: `fill` (background, default), `bar` (thin bar), `both` or `none` |
+| `power_entity` / `energy_entity` | Smart plug sensors for power and energy. Found automatically by name (e.g. "Plug dishwasher"); `power_entity: none` turns it off. While a program runs, the card shows power, energy used so far and the approximate cost |
 | `valetudo_topic` | MQTT base topic of a Valetudo robot, if it differs from `valetudo/<id>` |
 | `camera_max_age` | Maximum camera image age in minutes (default 5) |
 
@@ -120,6 +121,26 @@ cards:
 
 Put a compact card with `navigation_path: "#oven"` anywhere on the dashboard to open it.
 
+## Overview card
+
+`custom:home-connect-overview` shows only the appliances that are running right now, as compact tiles with progress, sorted by remaining time. When nothing runs, it hides itself.
+
+```yaml
+type: custom:home-connect-overview
+title: Running now
+devices:            # optional, empty = all Home Connect appliances
+  - device: "384050532704003972"
+    navigation_path: "#oven"
+  - entity: vacuum.robot
+show: active        # or: all
+```
+
+## Notifications
+
+[`blueprints/home_connect_notify.yaml`](blueprints/home_connect_notify.yaml) is an automation blueprint for "program finished" and "refill / empty" notifications.
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FIngoPodolak%2Fhome-connect-card%2Fblob%2Fmain%2Fblueprints%2Fhome_connect_notify.yaml)
+
 ## Other devices (not Home Connect)
 
 <p>
@@ -128,20 +149,21 @@ Put a compact card with `navigation_path: "#oven"` anywhere on the dashboard to 
   <img src="https://raw.githubusercontent.com/IngoPodolak/home-connect-card/main/docs/images/dishwasher.png" width="32%" alt="Dishwasher">
 </p>
 
-Pick a **main entity** or **any Home Assistant device** in the editor. All entities of the same device are included automatically; single roles (camera/map, battery, error, remaining time, start button …) can be assigned by hand.
+Pick a **main entity** (`vacuum`, `lawn_mower`, `climate`, `humidifier`, `fan`) or **any Home Assistant device** in the editor. All entities of the same device are included automatically; single roles (camera/map, battery, error, remaining time, start button …) can be assigned by hand.
 
 | Profile | Tested with | Shows |
 |---|---|---|
 | Robot vacuum | Dreame, Valetudo (MQTT) | Battery ring, area/time/room, map with **tappable rooms** (if the map provides room coordinates), rooms as chips (Dreame, Xiaomi Miio, Roborock, Valetudo), suction, mop mode, wear parts, start/pause/dock/locate |
 | Robot mower | Robonect (Husqvarna) | Battery ring, next start, cutting height, mode buttons, schedules, mow/pause/dock |
 | Air conditioner | Tuya | Current/target temperature, mode, fan, swing, presets, options, color per mode, animated louvres |
+| Air purifier / fan | demo data | PM2.5 ring colored by air quality, speed, preset modes, oscillation, filter, display, options |
 | Humidifier | Dreo | Current/target humidity, mode, mist level, water tank (level or "empty" warning, if the device reports it), temperature, display, options; animation with mist and water level |
 
 Other brands (Ecovacs, SwitchBot, Roomba, Gardena, Bosch Indego, Worx Landroid, Daikin, Midea, Sensibo, Xiaomi/Smartmi, Dreame humidifiers …) use the same profiles, as long as their integration provides the usual Home Assistant entities.
 
 ## Known limitations
 
-- Favorites have no names in some integrations. The card picks up names as soon as the appliance reports one, or you set them with `favorites`.
+- Favorite names come from the appliance. Slots the appliance reports without a name stay hidden until it reports one; no configuration needed.
 - Washer, dryer, fridge and hood are only tested with demo data so far.
 - Room selection on the map needs a map camera with room coordinates (e.g. Dreame).
 - What the card can show depends on the integration: for example, some humidifiers do not report the water tank level.

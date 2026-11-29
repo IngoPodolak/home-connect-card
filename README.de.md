@@ -97,11 +97,12 @@ Demo-Typen: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `dish_photos` | `true` schaltet das optionale Foto-Paket für alle Backofen-Gerichte ein (ca. 200 Fotos, ca. 8 MB). Die Karte fragt vor dem Herunterladen nach; ist es in einer Karte an, nutzen es alle Backofen-Karten |
 | `program_image_path` | Ordner mit eigenen Bildern, eine Datei pro Motiv (z. B. `/local/hc-bilder/cappuccino.png`). Fehlende Bilder fallen auf die Zeichnung zurück. Dateinamen und fertige KI-Prompts: [docs/bilder-prompts.md](docs/bilder-prompts.md) |
 | `program_images` | Einzelne eigene Bilder, z. B. `cappuccino: /local/cappu.jpg` |
-| `favorites` | Namen für Favoriten-Plätze, z. B. `favorite_001: Mein Cappuccino` (meist nicht nötig, die Namen kommen vom Gerät) |
 | `price_entity` | Strompreis-Sensor mit Prognose für „Günstigster Start“; wird sonst automatisch gesucht, `none` schaltet ab |
 | `cheapest_default` | Günstigste Startzeit vorauswählen (Standard `true`) |
 | `schedule_calendar` | Kalender für geplante Programme (Standard: automatisch). `schedule: false` blendet „Planen“ aus |
 | `sub_buttons` | Schnellwahl-Knöpfe in der Kompakt-Ansicht (Standard `true`) |
+| `compact_progress` | Fortschritt in der Kompakt-Ansicht: `fill` (Hintergrund, Standard), `bar` (schmaler Balken), `both` oder `none` |
+| `power_entity` / `energy_entity` | Sensoren eines Zwischensteckers für Leistung und Energie. Werden automatisch über den Namen gefunden (z. B. „Steckdose Spülmaschine“); `power_entity: none` schaltet ab. Während ein Programm läuft, zeigt die Karte Leistung, bisherigen Verbrauch und ungefähre Kosten |
 | `valetudo_topic` | MQTT-Basis-Topic eines Valetudo-Roboters, falls abweichend von `valetudo/<Kennung>` |
 | `camera_max_age` | Maximales Alter des Kamerabilds in Minuten (Standard 5) |
 
@@ -120,6 +121,26 @@ cards:
 
 Eine Kompakt-Karte mit `navigation_path: "#backofen"` irgendwo im Dashboard öffnet es.
 
+## Übersichtskarte
+
+`custom:home-connect-overview` zeigt nur die Geräte, die gerade laufen, als kompakte Kacheln mit Fortschritt, sortiert nach Restzeit. Läuft nichts, blendet sie sich aus.
+
+```yaml
+type: custom:home-connect-overview
+title: Läuft gerade
+devices:            # optional, leer = alle Home-Connect-Geräte
+  - device: "384050532704003972"
+    navigation_path: "#backofen"
+  - entity: vacuum.saugroboter
+show: active        # oder: all
+```
+
+## Benachrichtigungen
+
+[`blueprints/home_connect_notify.yaml`](blueprints/home_connect_notify.yaml) ist eine Automations-Vorlage für „Programm fertig“ und „Nachfüllen / Leeren“.
+
+[![Vorlage importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FIngoPodolak%2Fhome-connect-card%2Fblob%2Fmain%2Fblueprints%2Fhome_connect_notify.yaml)
+
 ## Andere Geräte (nicht Home Connect)
 
 <p>
@@ -128,20 +149,21 @@ Eine Kompakt-Karte mit `navigation_path: "#backofen"` irgendwo im Dashboard öff
   <img src="https://raw.githubusercontent.com/IngoPodolak/home-connect-card/main/docs/images/dishwasher-de.png" width="32%" alt="Geschirrspüler">
 </p>
 
-Im Editor eine **Hauptentität** oder ein **beliebiges HA-Gerät** wählen. Alle Entitäten desselben Geräts werden automatisch einbezogen; einzelne Rollen (Kamera/Karte, Akku, Fehler, Restzeit, Start-Taste …) lassen sich von Hand festlegen.
+Im Editor eine **Hauptentität** (`vacuum`, `lawn_mower`, `climate`, `humidifier`, `fan`) oder ein **beliebiges HA-Gerät** wählen. Alle Entitäten desselben Geräts werden automatisch einbezogen; einzelne Rollen (Kamera/Karte, Akku, Fehler, Restzeit, Start-Taste …) lassen sich von Hand festlegen.
 
 | Profil | Getestet mit | Inhalt |
 |---|---|---|
 | Saugroboter | Dreame, Valetudo (MQTT) | Akku-Ring, Fläche/Dauer/Raum, Karte mit **antippbaren Räumen** (wenn die Karte Raumkoordinaten liefert), Räume als Chips (Dreame, Xiaomi Miio, Roborock, Valetudo), Saugstufe, Wischmodus, Verschleißteile, Start/Pause/Station/Orten |
 | Mähroboter | Robonect (Husqvarna) | Akku-Ring, nächster Start, Schnitthöhe, Betriebsarten, Zeitpläne, Mähen/Pause/Station |
 | Klimaanlage | Tuya | Ist/Soll, Modus, Lüfter, Lamellen, Profile, Optionen, Farbe je Modus, Animation mit schwenkenden Lamellen |
+| Luftreiniger / Ventilator | Demo-Daten | PM2.5-Ring in der Farbe der Luftqualität, Stufe, Modi, Schwenken, Filter, Display, Optionen |
 | Luftbefeuchter | Dreo | Ist-/Zielfeuchte, Modus, Nebelstufe, Wassertank (Füllstand bzw. Warnung „leer“, wenn das Gerät ihn meldet), Temperatur, Display, Optionen; Animation mit Nebel und Wasserstand |
 
 Weitere Marken (Ecovacs, SwitchBot, Roomba, Gardena, Bosch Indego, Worx Landroid, Daikin, Midea, Sensibo, Xiaomi/Smartmi, Dreame-Luftbefeuchter …) laufen über dieselben Profile, sofern ihre Integration die üblichen HA-Entitäten anbietet.
 
 ## Bekannte Grenzen
 
-- Favoriten haben in manchen Integrationen keine Namen. Die Karte übernimmt Namen, sobald das Gerät einen meldet, oder sie werden über `favorites` vergeben.
+- Favoritennamen kommen vom Gerät. Plätze, die das Gerät ohne Namen meldet, bleiben ausgeblendet, bis es einen Namen meldet; dafür ist keine Einstellung nötig.
 - Waschmaschine, Trockner, Kühlschrank und Dunstabzug sind bisher nur mit Demo-Daten getestet.
 - Raumauswahl auf der Karte braucht eine Karten-Kamera mit Raumkoordinaten (z. B. Dreame).
 - Was die Karte zeigen kann, hängt von der Integration ab: Manche Luftbefeuchter melden zum Beispiel keinen Wasserstand.

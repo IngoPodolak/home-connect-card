@@ -1,0 +1,94 @@
+blueprint:
+  name: Home Connect – Benachrichtigungen / notifications
+  description: >
+    Sends a push notification when an appliance finishes its program, and
+    optionally when something needs attention (salt, rinse aid, water tank,
+    drip tray, door open …). Works with the official Home Connect integration,
+    Home Connect Alt and Home Connect Local.
+
+    Schickt eine Benachrichtigung, wenn ein Gerät fertig ist, und optional, wenn
+    etwas zu tun ist (Salz, Klarspüler, Wassertank, Auffangschale, Tür offen …).
+  domain: automation
+  source_url: https://github.com/IngoPodolak/home-connect-card/blob/main/blueprints/home_connect_notify.yaml
+  author: Ingo Podolak
+  input:
+    appliance:
+      name: Appliance name / Gerätename
+      description: Used in the notification text, e.g. "Geschirrspüler".
+      default: ""
+      selector:
+        text: {}
+    operation_state:
+      name: Operation state sensor / Betriebszustand
+      description: The appliance's operation state sensor.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    alerts:
+      name: Attention sensors / Hinweis-Sensoren (optional)
+      description: >
+        Sensors or binary sensors that report something to do, e.g. salt
+        nearly empty, rinse aid, water tank empty, drip tray full.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: [sensor, binary_sensor, event]
+    notify_device:
+      name: Phone / Handy
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    finished_title:
+      name: Title when finished / Titel bei „fertig“
+      default: "✅ Fertig"
+      selector:
+        text: {}
+
+mode: queued
+max: 10
+
+trigger:
+  - trigger: state
+    entity_id: !input operation_state
+    to:
+      - finished
+      - Finished
+      - BSH.Common.EnumType.OperationState.Finished
+    id: finished
+  - trigger: state
+    entity_id: !input alerts
+    to:
+      - "on"
+      - present
+      - Present
+      - BSH.Common.EnumType.EventPresentState.Present
+    id: alert
+
+variables:
+  appliance: !input appliance
+  title_finished: !input finished_title
+
+action:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: finished
+        sequence:
+          - domain: mobile_app
+            type: notify
+            device_id: !input notify_device
+            title: "{{ title_finished }}"
+            message: "{{ appliance if appliance else state_attr(trigger.entity_id, 'friendly_name') }} ist fertig."
+      - conditions:
+          - condition: trigger
+            id: alert
+        sequence:
+          - domain: mobile_app
+            type: notify
+            device_id: !input notify_device
+            title: "{{ '⚠️ ' ~ (appliance if appliance else 'Hinweis') }}"
+            message: "{{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}"

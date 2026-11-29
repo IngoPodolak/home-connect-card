@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.17.1";
+const HC_VERSION = "1.18.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -62,6 +62,7 @@ const I18N = {
     e_device: "Gerät", e_demo: "Demo-Gerät (ohne echtes Gerät)", e_layout: "Darstellung", e_name: "Name (optional)",
     e_nav: "Navigation beim Antippen (z. B. #backofen für Bubble-Popup)", e_hide: "Module ausblenden", e_color: "Akzentfarbe (leer = Standardfarbe des Gerätetyps)",
     l_full: "Vollständig (für Popup)", l_compact: "Kompakt (Bubble-Button)", none: "– keins –",
+    e_cprog: "Fortschritt in der Kompakt-Ansicht", cp_both: "Balken + Hintergrund", cp_bar: "Nur Balken", cp_fill: "Hintergrund (Standard)", cp_none: "Aus",
     m_camera: "Kamera", m_banner: "Hinweise", m_hero: "Status", m_programs: "Programme", m_controls: "Einstellungen",
     m_options: "Optionen", m_consumables: "Status & Pflege", m_actions: "Aktionen", m_more: "Weitere Einstellungen",
     t_oven: "Backofen", t_dishwasher: "Geschirrspüler", t_washer: "Waschmaschine", t_dryer: "Trockner",
@@ -69,7 +70,7 @@ const I18N = {
     t_hob: "Kochfeld", t_hood: "Dunstabzug", t_warmingdrawer: "Wärmeschublade", t_generic: "Hausgerät",
     t_winecooler: "Weinklimaschrank", t_cleaningrobot: "Saugroboter", t_cookprocessor: "Küchenmaschine", t_microwave: "Mikrowelle",
     cheapest: "Günstigster Start", off_title: "Gerät ist ausgeschaltet", off_text: "Für diese Aktion muss es zuerst eingeschaltet werden.", switch_on: "Einschalten", cancel: "Abbrechen", plan: "Planen", plan_title: "Planung", planned: "Geplant", plan_del: "Planung löschen", plan_deleted: "Planung gelöscht", days_short: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], plan_text: "Programm und Einstellungen jetzt wählen – sie werden erst zum Termin ans Gerät gesendet.", plan_when: "Start am", plan_save: "Planen", plan_saved: "Geplant für {t} – im Kalender eingetragen", plan_nocal: "Kein Planungskalender gefunden (schedule_calendar)", plan_steps: "Auswahl", plan_none: "Noch nichts gewählt", e_schedcal: "Kalender für Planungen", switching_on: "Schalte ein …", not_ready: "Gerät meldet sich nicht bereit – bitte am Gerät prüfen", preselected: "vorausgewählt – wird beim Start gesetzt", cheap_in: "+{h} h · Ø {p}", save: "spart ca. {p} %", e_type: "Gerätetyp (nur falls falsch erkannt)",
-    e_price: "Strompreis-Prognose (für günstigsten Start)", e_cheapdef: "Günstigste Startzeit vorauswählen", e_subbtn: "Schnellwahl-Knöpfe in der Kompakt-Ansicht", e_pview: "Programmansicht", pv_icons: "Symbole", pv_icons: "Symbole", pv_images: "Vorschaubilder", pv_photos: "Fotos", pv_display: "Wie am Gerätedisplay", selected: "Ausgewählt", choose: "Auswählen", e_pimg: "Ordner der eigenen Bilder (z. B. /local/hc-bilder)", e_isrc: "Bildquelle", src_drawn: "Gezeichnet (eingebaut)", src_photo: "Fotos (eingebautes Bildpaket)", src_custom: "Eigene Bilder aus Ordner", e_dishph: "Fotos für alle Gerichte (optional, werden nach Bestätigung einmalig in Home Assistant geladen)", dp_title: "Fotos für alle Gerichte laden?", dp_text: "{n} Fotos (ca. {mb} MB) werden einmalig von GitHub heruntergeladen und in Home Assistant gespeichert – danach stehen sie auf allen Geräten und für alle Nutzer bereit.", dp_admin: "Ein Administrator muss das Foto-Paket einmalig in Home Assistant laden.", dp_load: "Herunterladen", dp_later: "Später", dp_no: "Nein", dp_loading: "Fotos werden geladen …", dp_error: "Nicht alle Fotos konnten geladen werden.", dp_retry: "Erneut versuchen", e_valtopic: "Valetudo MQTT-Topic (nur falls abweichend, z. B. valetudo/MeinRoboter)", auto: "automatisch", no_price: "keine Preisprognose gefunden",
+    e_price: "Strompreis-Prognose (für günstigsten Start)", e_power: "Leistungs-Sensor der Steckdose (automatisch)", e_energy: "Energiezähler der Steckdose (automatisch)", power_now: "Leistung", consumption: "Verbrauch", e_cheapdef: "Günstigste Startzeit vorauswählen", e_subbtn: "Schnellwahl-Knöpfe in der Kompakt-Ansicht", e_pview: "Programmansicht", pv_icons: "Symbole", pv_icons: "Symbole", pv_images: "Vorschaubilder", pv_photos: "Fotos", pv_display: "Wie am Gerätedisplay", selected: "Ausgewählt", choose: "Auswählen", e_pimg: "Ordner der eigenen Bilder (z. B. /local/hc-bilder)", e_isrc: "Bildquelle", src_drawn: "Gezeichnet (eingebaut)", src_photo: "Fotos (eingebautes Bildpaket)", src_custom: "Eigene Bilder aus Ordner", e_dishph: "Fotos für alle Gerichte (optional, werden nach Bestätigung einmalig in Home Assistant geladen)", dp_title: "Fotos für alle Gerichte laden?", dp_text: "{n} Fotos (ca. {mb} MB) werden einmalig von GitHub heruntergeladen und in Home Assistant gespeichert – danach stehen sie auf allen Geräten und für alle Nutzer bereit.", dp_admin: "Ein Administrator muss das Foto-Paket einmalig in Home Assistant laden.", dp_load: "Herunterladen", dp_later: "Später", dp_no: "Nein", dp_loading: "Fotos werden geladen …", dp_error: "Nicht alle Fotos konnten geladen werden.", dp_retry: "Erneut versuchen", e_valtopic: "Valetudo MQTT-Topic (nur falls abweichend, z. B. valetudo/MeinRoboter)", auto: "automatisch", no_price: "keine Preisprognose gefunden",
     battery: "Akku", cleaning: "Reinigen", docked: "In der Station", rooms: "Räume", bottles: "Zonen", speed: "Geschwindigkeit",
     ph_prerinse: "Vorspülen", ph_mainwash: "Reinigen", ph_finalrinse: "Klarspülen", ph_drying: "Trocknen",
     ph_wash: "Waschen", ph_rinse: "Spülen", ph_spin: "Schleudern", ph_dry: "Trocknen", ph_done: "Fertig",
@@ -107,6 +108,7 @@ const I18N = {
     e_device: "Device", e_demo: "Demo device (no real appliance)", e_layout: "Layout", e_name: "Name (optional)",
     e_nav: "Navigation on tap (e.g. #oven for a Bubble pop-up)", e_hide: "Hide modules", e_color: "Accent color (empty = default color of the appliance type)",
     l_full: "Full (for pop-up)", l_compact: "Compact (bubble button)", none: "– none –",
+    e_cprog: "Progress in compact view", cp_both: "Bar + background", cp_bar: "Bar only", cp_fill: "Background (default)", cp_none: "Off",
     m_camera: "Camera", m_banner: "Hints", m_hero: "Status", m_programs: "Programs", m_controls: "Settings",
     m_options: "Options", m_consumables: "Status & care", m_actions: "Actions", m_more: "More settings",
     t_oven: "Oven", t_dishwasher: "Dishwasher", t_washer: "Washing machine", t_dryer: "Dryer",
@@ -114,7 +116,7 @@ const I18N = {
     t_hob: "Hob", t_hood: "Hood", t_warmingdrawer: "Warming drawer", t_generic: "Appliance",
     t_winecooler: "Wine cooler", t_cleaningrobot: "Robot vacuum", t_cookprocessor: "Cook processor", t_microwave: "Microwave",
     cheapest: "Cheapest start", off_title: "Appliance is switched off", off_text: "It has to be switched on first for this action.", switch_on: "Switch on", cancel: "Cancel", plan: "Schedule", plan_title: "Schedule", planned: "Scheduled", plan_del: "Delete schedule", plan_deleted: "Schedule deleted", days_short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], plan_text: "Choose program and settings now – they are sent to the appliance at the scheduled time.", plan_when: "Start at", plan_save: "Schedule", plan_saved: "Scheduled for {t} – added to calendar", plan_nocal: "No schedule calendar found (schedule_calendar)", plan_steps: "Selection", plan_none: "Nothing selected yet", e_schedcal: "Calendar for schedules", switching_on: "Switching on …", not_ready: "Appliance did not become ready – please check it", preselected: "preselected – applied on start", cheap_in: "+{h} h · avg {p}", save: "saves approx. {p} %", e_type: "Appliance type (only if misdetected)",
-    e_price: "Electricity price forecast (for cheapest start)", e_cheapdef: "Preselect cheapest start time", e_subbtn: "Quick buttons in compact view", e_pview: "Program view", pv_icons: "Icons", pv_images: "Preview images", pv_photos: "Photos", pv_display: "Like the appliance display", selected: "Selected", choose: "Select", e_pimg: "Folder with your own images (e.g. /local/hc-images)", e_isrc: "Image source", src_drawn: "Drawn (built-in)", src_photo: "Photos (built-in image pack)", src_custom: "Own images from folder", e_dishph: "Photos for all dishes (optional, downloaded after confirmation)", dp_title: "Load photos for all dishes?", dp_text: "{n} photos (approx. {mb} MB) will be downloaded once from GitHub and stored in Home Assistant – then they are available on all devices and for all users.", dp_admin: "An administrator has to load the photo pack into Home Assistant once.", dp_load: "Download", dp_later: "Later", dp_no: "No", dp_loading: "Loading photos …", dp_error: "Not all photos could be loaded.", dp_retry: "Retry", e_valtopic: "Valetudo MQTT topic (only if different, e.g. valetudo/MyRobot)", auto: "automatic", no_price: "no price forecast found",
+    e_price: "Electricity price forecast (for cheapest start)", e_power: "Smart plug power sensor (automatic)", e_energy: "Smart plug energy meter (automatic)", power_now: "Power", consumption: "Energy used", e_cheapdef: "Preselect cheapest start time", e_subbtn: "Quick buttons in compact view", e_pview: "Program view", pv_icons: "Icons", pv_images: "Preview images", pv_photos: "Photos", pv_display: "Like the appliance display", selected: "Selected", choose: "Select", e_pimg: "Folder with your own images (e.g. /local/hc-images)", e_isrc: "Image source", src_drawn: "Drawn (built-in)", src_photo: "Photos (built-in image pack)", src_custom: "Own images from folder", e_dishph: "Photos for all dishes (optional, downloaded after confirmation)", dp_title: "Load photos for all dishes?", dp_text: "{n} photos (approx. {mb} MB) will be downloaded once from GitHub and stored in Home Assistant – then they are available on all devices and for all users.", dp_admin: "An administrator has to load the photo pack into Home Assistant once.", dp_load: "Download", dp_later: "Later", dp_no: "No", dp_loading: "Loading photos …", dp_error: "Not all photos could be loaded.", dp_retry: "Retry", e_valtopic: "Valetudo MQTT topic (only if different, e.g. valetudo/MyRobot)", auto: "automatic", no_price: "no price forecast found",
     battery: "Battery", cleaning: "Cleaning", docked: "Docked", rooms: "Rooms", bottles: "Zones", speed: "Speed",
     ph_prerinse: "Pre-rinse", ph_mainwash: "Main wash", ph_finalrinse: "Final rinse", ph_drying: "Drying",
     ph_wash: "Washing", ph_rinse: "Rinsing", ph_spin: "Spinning", ph_dry: "Drying", ph_done: "Done",
@@ -366,6 +368,7 @@ const TYPE_RULES = [
   ["winecooler", /winecooler|weinkuhl|weinklima|wine/],
   ["cleaningrobot", /cleaningrobot|roxxter|saugrobot|robotvacuum/],
   ["humidifier", /humidifier|luftbefeucht|luftentfeucht/],
+  ["purifier", /purifier|luftreinig|air.?clean/],
   ["cookprocessor", /cookprocessor|cookit|kuchenmaschine|kochmaschine/],
   ["warmingdrawer", /warmingdrawer|warmeschublade|warming/],
   ["oven", /oven|backofen|herd|cookingoven|dampfgarer|steamer/],
@@ -1037,7 +1040,7 @@ function saveFavName(key, canonKey, name) {
 /* ------------------------------------------------------------------ */
 /* Andere Geräte (nicht Home Connect): Gruppen & automatische Profile  */
 /* ------------------------------------------------------------------ */
-const MAIN_DOMAINS = ["vacuum", "lawn_mower", "climate", "humidifier"];
+const MAIN_DOMAINS = ["vacuum", "lawn_mower", "climate", "humidifier", "fan"];
 const PROFILE_I18N = {
   de: {
     v_cleaning: "Reinigt", v_docked: "In der Station", v_returning: "Fährt zurück", v_idle: "Bereit", v_paused: "Pausiert", v_error: "Fehler",
@@ -1048,7 +1051,7 @@ const PROFILE_I18N = {
     current_t: "Ist", target_t: "Soll", mode: "Modus", fan_mode: "Lüfter", swing: "Lamellen", swing_h: "Lamellen horizontal", preset: "Profil",
     start_clean: "Starten", resume_clean: "Fortsetzen", go_home: "Zur Station", locate: "Orten", start_mow: "Mähen starten",
     rooms: "Räume", clean_rooms: "{n} Räume reinigen", clean_room1: "1 Raum reinigen", map_hint: "Räume auf der Karte antippen", sel_clear: "Auswahl löschen", hours_left: "noch {n} h", error_t: "Fehler", modes: "Betriebsart",
-    t_lawnmower: "Mähroboter", t_aircon: "Klimaanlage", t_humidifier: "Luftbefeuchter", e_entity: "Andere Integration: Hauptentität (Sauger, Mäher, Klima, Luftbefeuchter …)",
+    t_lawnmower: "Mähroboter", t_aircon: "Klimaanlage", t_humidifier: "Luftbefeuchter", t_purifier: "Luftreiniger", aq: "Luftqualität", aq_good: "Gut", aq_mod: "Mäßig", aq_bad: "Schlecht", aq_vbad: "Sehr schlecht", speed: "Stufe", preset: "Modus", e_entity: "Andere Integration: Hauptentität (Sauger, Mäher, Klima, Luftbefeuchter …)",
     target_hum: "Zielfeuchte", water_tank: "Wassertank", tank_empty: "Wassertank leer", tank_empty_t: "Bitte Wasser nachfüllen.", hu_humid: "Befeuchtet", hu_dry: "Entfeuchtet", hu_idle: "Zielfeuchte erreicht", hu_on: "An",
     e_hadevice: "Andere Integration: beliebiges Gerät", e_extra: "Zusätzliche Entitäten", e_roles: "Entitäten selbst zuordnen",
   },
@@ -1061,14 +1064,14 @@ const PROFILE_I18N = {
     current_t: "Current", target_t: "Target", mode: "Mode", fan_mode: "Fan", swing: "Swing", swing_h: "Horizontal swing", preset: "Preset",
     start_clean: "Start", resume_clean: "Resume", go_home: "Return to dock", locate: "Locate", start_mow: "Start mowing",
     rooms: "Rooms", clean_rooms: "Clean {n} rooms", clean_room1: "Clean 1 room", map_hint: "Tap rooms on the map", sel_clear: "Clear selection", hours_left: "{n} h left", error_t: "Error", modes: "Mode",
-    t_lawnmower: "Robot mower", t_aircon: "Air conditioner", t_humidifier: "Humidifier", e_entity: "Other integration: main entity (vacuum, mower, climate, humidifier …)",
+    t_lawnmower: "Robot mower", t_aircon: "Air conditioner", t_humidifier: "Humidifier", t_purifier: "Air purifier", aq: "Air quality", aq_good: "Good", aq_mod: "Moderate", aq_bad: "Poor", aq_vbad: "Very poor", speed: "Speed", preset: "Mode", e_entity: "Other integration: main entity (vacuum, mower, climate, humidifier …)",
     target_hum: "Target humidity", water_tank: "Water tank", tank_empty: "Water tank empty", tank_empty_t: "Please refill water.", hu_humid: "Humidifying", hu_dry: "Dehumidifying", hu_idle: "Target reached", hu_on: "On",
     e_hadevice: "Other integration: any device", e_extra: "Additional entities", e_roles: "Assign entities manually",
   },
 };
 Object.assign(I18N.de, PROFILE_I18N.de);
 Object.assign(I18N.en, PROFILE_I18N.en);
-Object.assign(TYPE_META, { lawnmower: { color: "#7cc35a", icon: "mower" }, aircon: { color: "#4fb7ff", icon: "aircon" }, humidifier: { color: "#5ac8fa", icon: "humidifier" } });
+Object.assign(TYPE_META, { lawnmower: { color: "#7cc35a", icon: "mower" }, aircon: { color: "#4fb7ff", icon: "aircon" }, humidifier: { color: "#5ac8fa", icon: "humidifier" }, purifier: { color: "#7bd389", icon: "purifier" } });
 
 let _gfdCache = new Map();
 function groupFromDevice(hass, deviceId, extra = []) {
@@ -1140,7 +1143,7 @@ function buildProfileModel(hass, g, cfg, lang, main) {
   const ovSt = (k) => (ov[k] && hass.states[ov[k]] ? { eid: ov[k], st: hass.states[ov[k]], avail: okState(hass.states[ov[k]]) } : null);
   const find = (fn) => g.entities.find((e) => !used.has(e.eid) && e.st && fn(e));
   const findAll = (fn) => g.entities.filter((e) => !used.has(e.eid) && e.st && fn(e));
-  const type = cfg.device_type || (main.domain === "vacuum" ? "cleaningrobot" : main.domain === "lawn_mower" ? "lawnmower" : main.domain === "humidifier" ? "humidifier" : "aircon");
+  const type = cfg.device_type || (main.domain === "vacuum" ? "cleaningrobot" : main.domain === "lawn_mower" ? "lawnmower" : main.domain === "humidifier" ? "humidifier" : main.domain === "fan" ? "purifier" : "aircon");
   const model = {
     type, name: cfg.name || g.name, key: g.key, demo: false, profile: main.domain,
     programs: [], options: [], consumables: [], controls: {}, actions: {}, more: [], counters: [], svcActions: [], info: [],
@@ -1404,6 +1407,34 @@ function buildProfileModel(hass, g, cfg, lang, main) {
       Object.values(model.controls).forEach((c) => { if (c.entity !== main.eid) c.label = de(c.label); });
       model.humTr = de;
     }
+  } else if (main.domain === "fan") {
+    const on = s === "on";
+    model.status = !okState(st) ? "offline" : on ? "run" : "off";
+    model.running = false;
+    const pmS = ovSt("pm25") || find((e) => e.domain === "sensor" && (e.st.attributes.device_class === "pm25" || /pm2[._]?5|pm25/.test(e.k)));
+    if (pmS) used.add(pmS.eid);
+    const pm = pmS?.avail ? parseFloat(pmS.st.state) : NaN;
+    const pct = a.percentage != null ? Math.round(parseFloat(a.percentage)) : NaN;
+    model.purifier = !!pmS || /purif|reinig|clean/.test(`${main.k} ${g.name || ""}`.toLowerCase());
+    const aqLvl = isNaN(pm) ? null : pm <= 12 ? "good" : pm <= 35 ? "mod" : pm <= 55 ? "bad" : "vbad";
+    model.aq = aqLvl;
+    model.color = aqLvl ? { good: "#4cd964", mod: "#ffd60a", bad: "#ff9f0a", vbad: "#ff453a" }[aqLvl] : "#7bd389";
+    model.fanPct = isNaN(pct) ? (on ? 50 : 0) : pct;
+    if (!isNaN(pm)) { model.ringPct = Math.max(3, Math.min(100, pm / 75 * 100)); model.ringLabel = "PM2.5"; }
+    else if (!isNaN(pct)) { model.ringPct = on ? Math.max(3, pct) : 0; model.ringLabel = T.speed; }
+    const presetLab = a.preset_mode ? attrLabel(hass, st, "preset_mode", a.preset_mode, lang) : null;
+    const parts = [on ? (presetLab || (!isNaN(pct) ? `${pct} %` : T.hu_on)) : T.hv_off];
+    if (aqLvl) parts.push(`PM2.5 ${Math.round(pm)} · ${T[`aq_${aqLvl}`]}`);
+    model.statusText = okState(st) ? parts.join(" · ") : T.offline;
+    if (!isNaN(pm)) model.info.push({ label: "PM2.5", value: `${Math.round(pm)} µg/m³`, big: true }, { label: T.aq, value: T[`aq_${aqLvl}`] });
+    if (on && !isNaN(pct)) model.info.push({ label: T.speed, value: `${pct} %` });
+    if (on && presetLab) model.info.push({ label: T.preset, value: presetLab });
+    model.power = { entity: main.eid, on, svcDomain: "fan" };
+    const fs = a.supported_features || 0;
+    if (fs & 1 && !isNaN(pct)) model.controls.setpoint = { entity: main.eid, kind: "stepper", label: T.speed, avail: okState(st), value: String(pct), min: 0, max: 100, step: parseFloat(a.percentage_step) || 10, unit: "%", svc: ["fan", "set_percentage"], svcKey: "percentage" };
+    if (Array.isArray(a.preset_modes) && a.preset_modes.length) model.controls.hmode = { entity: main.eid, kind: "segment", label: T.preset, avail: okState(st), value: a.preset_mode, options: a.preset_modes, optionLabels: a.preset_modes.map((o) => attrLabel(hass, st, "preset_mode", o, lang)), svc: ["fan", "set_preset_mode"], svcKey: "preset_mode" };
+    if (fs & 2 && a.oscillating != null) model.controls.osc = { entity: main.eid, kind: "segment", label: lang === "de" ? "Schwenken" : "Oscillate", avail: okState(st), value: a.oscillating ? "on" : "off", options: ["off", "on"], optionLabels: [T.off || (lang === "de" ? "Aus" : "Off"), T.hu_on], svc: ["fan", "oscillate"], svcKey: "oscillating", map: { on: true, off: false } };
+    for (const e of findAll((e) => e.domain === "select" && !e.cat && /level|speed|fan|stufe|mode|modus/.test(e.k)).slice(0, 2)) ctlSel(e);
   }
   // Übrige Entitäten -> "Weitere Einstellungen"
   const moreSeen = new Set();
@@ -1413,7 +1444,7 @@ function buildProfileModel(hass, g, cfg, lang, main) {
     const k = canon(norm(e.name)); if (moreSeen.has(k)) continue; moreSeen.add(k);
     model.more.push({ entity: e.eid, domain: e.domain, label: model.humTr ? model.humTr(e.name) : e.name, avail: e.avail, st: e.st, optionLabels: (e.st.attributes.options || []).map((o) => optionLabel(hass, e.st, o, lang)) });
   }
-  if (model.consumables.length === 0 && model.battery != null && !["climate", "humidifier"].includes(main.domain)) {
+  if (model.consumables.length === 0 && model.battery != null && !["climate", "humidifier", "fan"].includes(main.domain)) {
     model.consumables.push({ label: T.battery, pct: model.battery, text: `${model.battery} %`, level: model.battery < 15 ? "bad" : model.battery < 30 ? "warn" : "ok" });
   }
   return model;
@@ -1422,7 +1453,7 @@ function buildProfileModel(hass, g, cfg, lang, main) {
 /* ------------------------------------------------------------------ */
 /* Demo-Modelle                                                        */
 /* ------------------------------------------------------------------ */
-const DEMO_TYPES = ["oven", "microwave", "dishwasher", "washer", "dryer", "washerdryer", "coffee", "fridge", "freezer", "winecooler", "hob", "hood", "warmingdrawer", "cookprocessor", "cleaningrobot", "lawnmower", "aircon", "humidifier"];
+const DEMO_TYPES = ["oven", "microwave", "dishwasher", "washer", "dryer", "washerdryer", "coffee", "fridge", "freezer", "winecooler", "hob", "hood", "warmingdrawer", "cookprocessor", "cleaningrobot", "lawnmower", "aircon", "humidifier", "purifier"];
 function demoModel(type, lang, cfg, state) {
   const T = I18N[lang];
   const cycle = 240; // Sekunden
@@ -1625,6 +1656,22 @@ function demoModel(type, lang, cfg, state) {
     m.display = { entity: "demo", on: true, avail: true };
     m.options = [lang === "de" ? "Schlafen" : "Sleep", lang === "de" ? "Display" : "Display", lang === "de" ? "Selbstreinigung" : "Self clean", "UV"].map((l, i) => ({ entity: "demo", label: l, on: i === 1, avail: true }));
     m.consumables = [{ label: "Filter", pct: 70, text: "70 %", level: "ok" }];
+  } else if (type === "purifier") {
+    m.profile = "fan"; m.programs = []; m.actions = {}; m.source = "ext"; m.platformLabel = "DEMO";
+    const on = pickSel("power", "on") !== "off";
+    const pct = parseFloat(pickSel("setpoint", 40));
+    const pre = pickSel("hmode", "auto");
+    const pl = { auto: "Auto", sleep: lang === "de" ? "Schlafen" : "Sleep", turbo: "Turbo" };
+    m.purifier = true; m.aq = "mod"; m.color = "#ffd60a"; m.fanPct = on ? pct : 0; m.running = false; m.status = on ? "run" : "off"; m.progress = null; m.remaining = null; m.end = null;
+    m.ringPct = 18 / 75 * 100; m.ringLabel = "PM2.5";
+    m.statusText = on ? `${pl[pre]} · PM2.5 18 · ${T.aq_mod}` : T.hv_off;
+    m.info = [{ label: "PM2.5", value: "18 µg/m³", big: true }, { label: T.aq, value: T.aq_mod }, { label: T.speed, value: `${pct} %` }];
+    m.power = { entity: "demo", on, svcDomain: "fan" };
+    m.controls.setpoint = { entity: "demo", kind: "stepper", label: T.speed, avail: true, value: String(pct), min: 0, max: 100, step: 10, unit: "%" };
+    m.controls.hmode = { entity: "demo", kind: "segment", label: T.preset, avail: true, value: pre, options: ["auto", "sleep", "turbo"], optionLabels: ["auto", "sleep", "turbo"].map((k) => pl[k]) };
+    m.display = { entity: "demo", on: true, avail: true };
+    m.options = [lang === "de" ? "Kindersicherung" : "Child lock", lang === "de" ? "Tastenton" : "Panel sound"].map((l, i) => ({ entity: "demo", label: l, on: i === 1, avail: true }));
+    m.consumables = [{ label: "Filter", pct: 64, text: "64 %", level: "ok" }];
   } else if (type === "humidifier") {
     m.profile = "humidifier"; m.programs = []; m.actions = {}; m.source = "ext"; m.platformLabel = "DEMO";
     const on = pickSel("power", "on") !== "off";
@@ -1764,6 +1811,7 @@ Object.assign(ICON, {
   display: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
   auto: '<path d="M4 17l4-10 4 10M5.6 13h4.8"/><path d="M15 7h5M17.5 7v10"/>',
   mower: '<path d="M3 17h18"/><path d="M5 17V12a2 2 0 0 1 2-2h7l3 3h2a2 2 0 0 1 2 2v2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',
+  purifier: '<rect x="6" y="7" width="12" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.2"/><path d="M9 4c1-1 2 1 3 0s2 1 3 0"/><path d="M9 19h6"/>',
   humidifier: '<path d="M7.5 11.5h9V19a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3z"/><path d="M10 11.5V9.5h4v2"/><path d="M10.5 7c-.7-1 .7-1.6 0-2.6M13.5 7c-.7-1 .7-1.6 0-2.6"/><path d="M10 17h4"/>',
   aircon: '<rect x="2" y="5" width="20" height="8" rx="2"/><path d="M6 10h12"/><path d="M7 16c0 1.5-1 1.5-1 3M12 16c0 1.5-1 1.5-1 3M17 16c0 1.5-1 1.5-1 3"/>',
   home2: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
@@ -1812,6 +1860,7 @@ function animKind(m) {
       const cm = m.climateMode;
       return m.status === "off" ? "generic" : cm === "cool" ? "acCool" : cm === "heat" ? "acHeat" : cm === "dry" ? "acDry" : cm === "fan_only" ? "acFan" : cm === "idle" ? "acIdle" : "acFan";
     }
+    case "purifier": return ["off", "offline"].includes(m.status) ? "generic" : m.purifier ? "purifier" : "fanbox";
     case "humidifier": return ["off", "offline"].includes(m.status) ? "generic" : m.humidMode === "idle" ? "humIdle" : m.humidMode === "dry" ? "humDry" : "humid";
     case "cleaningrobot": return "robot";
     case "hob": return "hob";
@@ -2335,6 +2384,13 @@ function animSvg(kind, color, m) {
         : kind === "acDry" ? `<path class="a-fall" d="M60 72c-4 5-6 8-6 11a6 6 0 0 0 12 0c0-3-2-6-6-11z" fill="${flow}"/>` : "";
       return unit + slats + flowG + flap + extra;
     }
+    case "purifier": case "fanbox": {
+      const sp = Math.max(0.25, 1.6 - (m.fanPct || 50) / 80);
+      const blades = `<g class="fb" style="animation:spin ${sp.toFixed(2)}s linear infinite">${[0, 90, 180, 270].map((r) => `<path d="M60 60 c-2 -9 2 -16 9 -16 c3 0 4 4 1 7z" transform="rotate(${r} 60 60)" fill="${color}" opacity=".85"/>`).join("")}<circle cx="60" cy="60" r="3.5" fill="var(--hc-deep)"/></g>`;
+      if (kind === "fanbox") return `<circle cx="60" cy="60" r="34" fill="var(--hc-deep)" stroke="var(--hc-line)" stroke-width="3"/>${blades}<circle cx="60" cy="60" r="28" fill="none" stroke="var(--hc-line2)" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+      const flow = [44, 60, 76].map((x, i) => `<path class="a-rise d${i + 1}" d="M${x} 26 c-4 -5 4 -8 0 -13" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>`).join("");
+      return `<rect x="32" y="30" width="56" height="78" rx="16" fill="var(--hc-deep)" stroke="var(--hc-line)" stroke-width="3"/><rect x="40" y="86" width="40" height="14" rx="4" fill="none" stroke="var(--hc-line2)" stroke-width="2"/><path d="M44 90v6M50 90v6M56 90v6M62 90v6M68 90v6M74 90v6" stroke="var(--hc-line2)" stroke-width="1.6"/><g transform="translate(0 -2)"><circle cx="60" cy="60" r="20" fill="none" stroke="var(--hc-line2)" stroke-width="2"/>${blades.replace(/M60 60 c-2 -9 2 -16 9 -16 c3 0 4 4 1 7z/g, "M60 60 c-1.5 -6 1.5 -11 6 -11 c2 0 3 3 1 5z")}</g>${flow}`;
+    }
     case "humid": case "humIdle": case "humDry": {
       const lv = Math.max(10, Math.min(100, m.waterPct ?? 60));
       const wy = 100 - (lv / 100) * 30;
@@ -2393,6 +2449,9 @@ button{font:inherit;color:inherit}
 @container (max-width: 380px){.pill:not(.compact) > .badge{display:none}}
 @container (max-width: 360px){.qstep button{width:22px}.qstep .stepval{min-width:30px}.qb{padding:0 6px}.pill.compact .txt .name{font-size:14px}.pill.compact:has(.qs) .val{display:none}}
 .pill .fill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--hc-accent) 16%,transparent);transition:width 1s linear}
+.pill .pbar{position:absolute;left:26px;right:26px;bottom:1px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--hc-accent) 18%,transparent);overflow:hidden;pointer-events:none}
+.pill .pbar i{display:block;height:100%;border-radius:3px;background:var(--hc-accent);box-shadow:0 0 6px color-mix(in srgb,var(--hc-accent) 60%,transparent);transition:width 1s linear}
+.pill .pbar.paused i{background:repeating-linear-gradient(-45deg,var(--hc-accent) 0 6px,color-mix(in srgb,var(--hc-accent) 55%,transparent) 6px 12px)}
 .ico{position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--hc-accent) 22%,transparent);color:var(--hc-accent)}
 .pill.compact .ico.idle{background:var(--bubble-icon-background-color,var(--bubble-secondary-background-color,var(--card-background-color,#000)));color:var(--primary-text-color,#e1e1e1)}
 .pill.compact .name{font-size:14px;font-weight:700;line-height:18px}.pill.compact .state{font-size:12.5px}
@@ -2704,6 +2763,108 @@ class HomeConnectCard extends HTMLElement {
     if (img && this.isConnected) img.src = `${img.dataset.src}${img.dataset.src.includes("?") ? "&" : "?"}_t=${Date.now()}`;
   }
 
+  /* ── Verbrauch je Programm (Zwischenstecker mit Leistungs-/Energiemessung) ───── */
+  _energyCfg(m) {
+    const c = this._config, h = this._hass;
+    if (!h || c.demo || c.power_entity === "none" || m.profile) return null;
+    if (this._eCfg && this._eCfg.reg === h.entities && this._eCfg.type === m.type) return this._eCfg;
+    const words = { dishwasher: /sp(ü|ue)l|dishwash/i, washer: /wasch(?!trock)|washer|washing/i, dryer: /trockner|dryer/i, washerdryer: /waschtrock|washer.?dryer/i, oven: /backofen|(^|\s)ofen|oven/i, coffee: /kaffee|coffee/i, microwave: /mikrowelle|microwave/i }[m.type];
+    const own = new Set((this._group()?.entities || []).map((e) => e.eid));
+    const unitOf = (st) => String(st.attributes.unit_of_measurement || "");
+    const pick = (re) => {
+      let best = null;
+      for (const id of Object.keys(h.states)) {
+        if (!id.startsWith("sensor.") || own.has(id)) continue;
+        const st = h.states[id];
+        if (!re(st) || !words || !words.test(st.attributes.friendly_name || id)) continue;
+        if (/k(ü|ue)hl|fridge|gefrier|freezer/i.test(st.attributes.friendly_name || "")) continue;
+        best = best || id;
+      }
+      return best;
+    };
+    const isPow = (st) => st.attributes.device_class === "power" || /^(k?W)$/.test(unitOf(st));
+    const isEn = (st) => st.attributes.device_class === "energy" || /^(k?Wh)$/.test(unitOf(st));
+    let pid = c.power_entity || pick(isPow);
+    let eid = c.energy_entity;
+    if (!eid && pid) {
+      const dev = h.entities?.[pid]?.device_id;
+      eid = dev ? Object.keys(h.states).find((id) => id.startsWith("sensor.") && h.entities?.[id]?.device_id === dev && isEn(h.states[id])) : null;
+    }
+    if (!eid && !c.power_entity) eid = pick(isEn);
+    this._eCfg = { reg: h.entities, type: m.type, pid: pid || null, eid: eid || null };
+    return this._eCfg;
+  }
+  _kwh(st) {
+    if (!st) return NaN;
+    const v = parseFloat(st.state);
+    return /^Wh$/.test(st.attributes.unit_of_measurement || "") ? v / 1000 : v;
+  }
+  _energyInfo(m, T) {
+    if (this._config.demo && ["dishwasher", "washer"].includes(m.type) && m.running) {
+      const L = this.lang === "de", w = m.type === "washer" ? 2140 : 1870;
+      const kwh = (m.type === "washer" ? 0.61 : 0.48) * (m.progress || 50) / 100;
+      return [{ label: `${T.consumption} · ${(w / 1000).toFixed(2).replace(".", L ? "," : ".")} kW`, value: `${kwh.toFixed(2).replace(".", L ? "," : ".")} kWh · ≈ ${(kwh * 0.29).toFixed(2).replace(".", L ? "," : ".")} €` }];
+    }
+    const ec = this._energyCfg(m);
+    if (!ec) return [];
+    const h = this._hass, out = [];
+    const L = this.lang === "de";
+    const num = (v, d) => v.toFixed(d).replace(".", L ? "," : ".");
+    const ps = ec.pid && h.states[ec.pid];
+    if (ps && (m.running || m.status === "pause")) {
+      let w = parseFloat(ps.state);
+      if (/^kW$/.test(ps.attributes.unit_of_measurement || "")) w *= 1000;
+      if (!isNaN(w) && w >= 1) out.push({ label: T.power_now, value: w >= 1000 ? `${num(w / 1000, 2)} kW` : `${Math.round(w)} W` });
+    }
+    if (!ec.eid) return out;
+    const key = `hc-energy-${this._config.device || this._config.entity || this._config.ha_device}`;
+    let rec = null;
+    try { rec = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { rec = null; }
+    const active = m.running || m.status === "pause";
+    if (active) {
+      const op = (this._group()?.entities || []).find((e) => e.domain === "sensor" && /operationstate|operation_state|betriebszustand/.test(e.k));
+      const since = op ? Date.parse(op.st.last_changed) : Date.now();
+      // Neues Programm: Startzeit merken und Zählerstand zu Beginn aus dem Verlauf holen
+      if (!rec || !rec.start || rec.done || Date.now() - rec.start > 12 * 3600000 || (m.progress != null && m.progress < 5 && since - rec.start > 10 * 60000)) {
+        rec = { start: m.remaining != null && m.progress != null && m.progress > 0 && m.progress < 100 ? Math.min(since, Date.now() - (m.remaining * m.progress / (100 - m.progress)) * 1000) : since, base: null, done: false };
+        try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+      }
+      if (rec.base == null && !this._eFetch) {
+        this._eFetch = true;
+        h.callWS({ type: "history/history_during_period", start_time: new Date(rec.start - 120000).toISOString(), end_time: new Date(rec.start + 60000).toISOString(), entity_ids: [ec.eid], minimal_response: true, no_attributes: true })
+          .then((r) => {
+            const arr = r?.[ec.eid] || [];
+            const first = arr.map((x) => parseFloat(x.s)).find((v) => !isNaN(v));
+            const cur = this._kwh(h.states[ec.eid]);
+            const unit = h.states[ec.eid]?.attributes.unit_of_measurement || "";
+            const base = first != null ? (/^Wh$/.test(unit) ? first / 1000 : first) : cur;
+            rec.base = base;
+            try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+          })
+          .catch(() => { rec.base = this._kwh(h.states[ec.eid]); try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {} })
+          .finally(() => { this._eFetch = false; this._sig = ""; this._update(true); });
+      }
+    } else if (rec && !rec.done && m.status === "finished") {
+      rec.end = this._kwh(h.states[ec.eid]); rec.done = true;
+      try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+    }
+    if (rec && rec.base != null && (active || m.status === "finished")) {
+      const cur = rec.done && rec.end != null ? rec.end : this._kwh(h.states[ec.eid]);
+      const used = Math.max(0, cur - rec.base);
+      if (!isNaN(used)) {
+        let txt = `${num(used, 2)} kWh`;
+        const pe = this._config.price_entity !== "none" && (this._config.price_entity || findPriceEntity(h));
+        const pst = pe && h.states[pe];
+        let price = pst ? parseFloat(pst.state) : NaN;
+        if (/ct|cent/i.test(pst?.attributes.unit_of_measurement || "")) price /= 100;
+        if (!isNaN(price) && price > 0 && price < 5) txt += ` · ≈ ${num(used * price, 2)} €`;
+        out.push({ label: T.consumption, value: txt });
+      }
+    }
+    // Leistung und Verbrauch in einer Zeile, damit die Anzeige nicht zu hoch wird
+    if (out.length === 2) return [{ label: `${out[1].label} · ${out[0].value}`, value: out[1].value }];
+    return out;
+  }
   _group() {
     if (!this._hass) return null;
     const c = this._config;
@@ -2760,7 +2921,7 @@ class HomeConnectCard extends HTMLElement {
     const g = this._group();
     if (!g) return null;
     enrich(this._hass, g);
-    const main = (cfg.entity && g.entities.find((e) => e.eid === cfg.entity && MAIN_DOMAINS.includes(e.domain))) || g.entities.find((e) => MAIN_DOMAINS.includes(e.domain));
+    const main = (cfg.entity && g.entities.find((e) => e.eid === cfg.entity && MAIN_DOMAINS.includes(e.domain))) || MAIN_DOMAINS.map((d) => g.entities.find((e) => e.domain === d)).find(Boolean);
     if (main && (g.generic || cfg.entity)) return buildProfileModel(this._hass, g, cfg, this.lang, main);
     return buildModel(this._hass, g, cfg, this.lang);
   }
@@ -2796,6 +2957,8 @@ class HomeConnectCard extends HTMLElement {
     const set = (sel, txt) => R.querySelectorAll(sel).forEach((el) => { if (el.textContent !== txt) el.textContent = txt; });
     const f = R.querySelector(".pill .fill");
     if (f && m.progress != null) f.style.width = `${m.progress}%`;
+    const pb = R.querySelector(".pill .pbar i");
+    if (pb && m.progress != null) { pb.style.width = `${m.progress}%`; pb.parentElement.setAttribute("aria-valuenow", Math.round(m.progress)); }
     if (m.remaining != null) set(".hc-rem", fmtDur(m.remaining, this.lang));
     if (m.end) set(".hc-end", fmtClock(m.end));
     if (m.temp?.current != null) set(".hc-temp", `${m.temp.current}`);
@@ -2825,7 +2988,7 @@ class HomeConnectCard extends HTMLElement {
     const hide = new Set(cfg.hide || []);
     const glass = this._glass();
     this._glassNow = glass;
-    const glowOn = glass?.style === "glow" && (m.running || ["run", "pause", "delayedstart", "actionrequired", "cleaning", "heat", "cool"].includes(m.status) || (["climate", "humidifier"].includes(m.profile) && m.status === "run")) ? hcRgb(color) : null;
+    const glowOn = glass?.style === "glow" && (m.running || ["run", "pause", "delayedstart", "actionrequired", "cleaning", "heat", "cool"].includes(m.status) || (["climate", "humidifier", "fan"].includes(m.profile) && m.status === "run")) ? hcRgb(color) : null;
     let html = `<style>${STYLE}:host{--hc-accent:${esc(color)}}${hcGlassCss(glass, glowOn)}</style>`;
     if (cfg.layout === "compact") {
       html += this._compact(m, T);
@@ -2882,9 +3045,13 @@ class HomeConnectCard extends HTMLElement {
     const done = m.status === "finished";
     const right = m.running && m.remaining != null ? `<span class="val hc-rem">${esc(fmtDur(m.remaining, this.lang))}</span>` : "";
     const cam = m.camera ? `<button class="sub" data-act="cam" aria-label="${esc(T.camera)}">${ic("camera", 18)}</button>` : "";
-    const fill = m.running && m.progress != null ? `<div class="fill" style="width:${m.progress}%"></div>` : "";
+    // Fortschritt: Balken unten und/oder Hintergrundfüllung (compact_progress: bar | fill | both | none)
+    const cpMode = ["bar", "fill", "both", "none"].includes(this._config.compact_progress) ? this._config.compact_progress : "fill";
+    const showProg = m.progress != null && (m.running || m.status === "pause");
+    const fill = showProg && (cpMode === "fill" || cpMode === "both") ? `<div class="fill" style="width:${m.progress}%"></div>` : "";
+    const bar = showProg && (cpMode === "bar" || cpMode === "both") ? `<div class="pbar ${m.status === "pause" ? "paused" : ""}" role="progressbar" aria-valuenow="${Math.round(m.progress)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${m.progress}%"></i></div>` : "";
     const active = done || m.running || ["run", "pause", "delayedstart", "actionrequired"].includes(m.status);
-    return `<div class="pill compact" data-act="tap" role="button" tabindex="0" ${done ? 'style="box-shadow:inset 0 0 0 2px var(--hc-accent)"' : ""}>${fill}
+    return `<div class="pill compact" data-act="tap" role="button" tabindex="0" ${done ? 'style="box-shadow:inset 0 0 0 2px var(--hc-accent)"' : ""}>${fill}${bar}
       <div class="ico ${active ? "" : "idle"}" ${done ? 'style="background:var(--hc-accent);color:#141414"' : ""}>${ic(done ? "check" : icon, 22, done ? 2.2 : 1.8)}</div>
       <div class="txt"><span class="name">${esc(m.name)}</span><span class="state hc-state">${esc(this._statusText(m, T))}</span></div>${right}${this._quick(m, T, cam)}</div>`;
   }
@@ -2900,10 +3067,10 @@ class HomeConnectCard extends HTMLElement {
       const lab = i >= 0 ? (ctl.optionLabels?.[i] || ctl.value) : "–";
       return `<label class="qb qsel ${low ? "qlow" : ""}" title="${esc(ctl.label)}: ${esc(lab)}">${ic(icon, 18, 2)}${short ? `<span class="qt">${esc(lab)}</span>` : ""}<select data-ctl="${k}" aria-label="${esc(ctl.label)}">${ctl.options.map((o, j) => `<option value="${esc(o)}" ${o === ctl.value ? "selected" : ""}>${esc(ctl.optionLabels?.[j] || o)}</option>`).join("")}</select></label>`;
     };
-    if (m.profile === "humidifier") {
+    if (m.profile === "humidifier" || m.profile === "fan") {
       const c = m.controls;
       if (c.setpoint && m.status !== "off") items.push(`<span class="qb qstep"><button data-ctl="setpoint" data-step="-1" aria-label="−">${ic("minus", 14, 2.4)}</button><span class="stepval">${esc(this._fmtNum(c.setpoint, c.setpoint.value))}</span><button data-ctl="setpoint" data-step="1" aria-label="+">${ic("plus", 14, 2.4)}</button></span>`);
-      if (m.status !== "off") items.push(sel("hmode", c.hmode, "humidifier", false, true));
+      if (m.status !== "off") items.push(sel("hmode", c.hmode, m.profile === "fan" ? "purifier" : "humidifier", false, true));
       if (m.power) items.push(btn('data-act="power"', "power", m.power.on, T.power));
     } else if (m.profile === "climate") {
       const c = m.controls;
@@ -3006,7 +3173,7 @@ class HomeConnectCard extends HTMLElement {
     if (["hob"].includes(m.type) && !m.demo) return "";
     const kind = animKind(m);
     const always = (["fridge", "freezer", "winecooler", "hood", "hob"].includes(m.type) && !["off", "offline", "inactive"].includes(m.status))
-      || (["climate", "humidifier"].includes(m.profile) && m.status === "run") || (m.profile && m.program?.canon === "cleaning") || (m.profile && m.program?.canon === "mowing");
+      || (["climate", "humidifier", "fan"].includes(m.profile) && m.status === "run") || (m.profile && m.program?.canon === "cleaning") || (m.profile && m.program?.canon === "mowing");
     const idle = !m.running && m.status !== "finished" && !always;
     const pct = m.ringPct != null ? m.ringPct : m.status === "finished" ? 100 : m.progress != null ? m.progress : 0;
     const C = 2 * Math.PI * 78;
@@ -3015,7 +3182,7 @@ class HomeConnectCard extends HTMLElement {
     const inner = `<svg class="inner ${animCls}" viewBox="0 0 120 120" aria-hidden="true">${animSvg(idle && kind === "generic" ? "generic" : kind, color, m)}</svg>`;
     const info = [];
     if (m.profile) {
-      if (m.ringPct != null && m.ringLabel && !["climate", "humidifier"].includes(m.profile)) info.push(`<div><div class="lbl">${esc(m.ringLabel)}</div><div class="big">${Math.round(m.ringPct)} %</div></div>`);
+      if (m.ringPct != null && m.ringLabel && !["climate", "humidifier", "fan"].includes(m.profile)) info.push(`<div><div class="lbl">${esc(m.ringLabel)}</div><div class="big">${Math.round(m.ringPct)} %</div></div>`);
       (m.info || []).forEach((x) => info.push(`<div><div class="lbl">${esc(x.label)}</div><div class="${x.big ? "big" : "mid"}">${esc(x.value)}</div></div>`));
       if (!info.length) info.push(`<div><div class="mid">${esc(m.statusText || "")}</div></div>`);
     }
@@ -3029,6 +3196,7 @@ class HomeConnectCard extends HTMLElement {
     if (m.phase && m.running) info.push(`<div><div class="lbl">${esc(T.phase)}</div><div class="mid">${esc(m.phase)}</div></div>`);
     if (!m.profile && !info.length && m.statusText) info.push(`<div><div class="mid">${esc(m.statusText)}</div></div>`);
     if (!info.length) info.push(`<div><div class="lbl">${esc(T.program)}</div><div class="mid">${esc(m.program?.label || T[m.status] || m.status)}</div></div><div class="lbl">${esc(T[m.status] || m.status)}</div>`);
+    for (const x of this._energyInfo(m, T)) info.push(`<div><div class="lbl">${esc(x.label)}</div><div class="mid">${esc(x.value)}</div></div>`);
     if (m.door) info.push(`<div class="row lbl">${ic("door", 14)}${esc(m.door === "open" ? T.door_open : T.door_closed)}</div>`);
     let extra = "";
     if (m.type === "dishwasher" && (m.running || m.demo)) {
@@ -3228,7 +3396,7 @@ class HomeConnectCard extends HTMLElement {
     const steppers = ["setpoint", "duration", "fill", "fridgeSet", "freezerSet"].filter((k) => c[k]);
     const climTiles = [];
     const done = new Set();
-    if (m.profile === "climate" || m.profile === "humidifier") {
+    if (["climate", "humidifier", "fan"].includes(m.profile)) {
       // Zwei-Werte-Auswahlen (Lamellen an/aus, Eco/Komfort) als Symbol-Kacheln
       const tog = (k, icon, label, onRe) => {
         const x = c[k];
@@ -3886,7 +4054,7 @@ class HomeConnectCard extends HTMLElement {
       return;
     }
     if (m.demo) { this._ui.demoSel = { ...this._ui.demoSel, [k]: value }; this._sig = ""; this._update(true); return; }
-    if (ctl.svc) this._call(ctl.svc[0], ctl.svc[1], { entity_id: ctl.entity, [ctl.svcKey]: value });
+    if (ctl.svc) this._call(ctl.svc[0], ctl.svc[1], { entity_id: ctl.entity, [ctl.svcKey]: ctl.map && value in ctl.map ? ctl.map[value] : value });
     else if (ctl.domain === "number" || el.dataset.num != null) this._call("number", "set_value", { entity_id: ctl.entity, value });
     else this._call("select", "select_option", { entity_id: ctl.entity, option: value });
   }
@@ -3921,15 +4089,18 @@ class HomeConnectCardEditor extends HTMLElement {
     const demoOpts = [{ value: "", label: T.none }, ...DEMO_TYPES.map((t) => ({ value: t, label: T[`t_${t}`] }))];
     const schema = [
       { name: "device", selector: { select: { mode: "dropdown", options: devOpts } } },
-      { name: "entity", selector: { entity: { domain: ["vacuum", "lawn_mower", "climate", "humidifier"] } } },
+      { name: "entity", selector: { entity: { domain: ["vacuum", "lawn_mower", "climate", "humidifier", "fan"] } } },
       { name: "ha_device", selector: { device: {} } },
       { name: "demo", selector: { select: { mode: "dropdown", options: demoOpts } } },
       { name: "layout", selector: { select: { mode: "dropdown", options: [{ value: "full", label: T.l_full }, { value: "compact", label: T.l_compact }] } } },
+      { name: "compact_progress", selector: { select: { mode: "dropdown", options: [{ value: "fill", label: T.cp_fill }, { value: "bar", label: T.cp_bar }, { value: "both", label: T.cp_both }, { value: "none", label: T.cp_none }] } } },
       { name: "name", selector: { text: {} } },
       { name: "navigation_path", selector: { text: {} } },
       { name: "color", selector: { color_rgb: {} } },
       { name: "device_type", selector: { select: { mode: "dropdown", options: [{ value: "", label: T.auto }, ...Object.keys(TYPE_META).filter((t) => t !== "generic").map((t) => ({ value: t, label: T[`t_${t}`] || t }))] } } },
       { name: "price_entity", selector: { entity: { domain: "sensor" } } },
+      { name: "power_entity", selector: { entity: { domain: "sensor", device_class: "power" } } },
+      { name: "energy_entity", selector: { entity: { domain: "sensor", device_class: "energy" } } },
       { name: "program_view", selector: { select: { mode: "dropdown", options: [{ value: "icons", label: T.pv_icons }, { value: "images", label: T.pv_images }, { value: "photos", label: T.pv_photos }, { value: "display", label: T.pv_display }] } } },
       { name: "image_source", selector: { select: { mode: "dropdown", options: [{ value: "drawn", label: T.src_drawn }, { value: "photo", label: T.src_photo }, { value: "custom", label: T.src_custom }] } } },
       { name: "program_image_path", selector: { text: {} } },
@@ -3950,7 +4121,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
@@ -4398,6 +4569,69 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
     } catch (e) { this._toast(L.err + (e.message || e)); }
   }
 }
+/* ── Übersichtskarte: zeigt nur Geräte, die gerade laufen (oder alle) ─────────────── */
+const HC_ACTIVE = ["run", "pause", "delayedstart", "actionrequired", "finished"];
+class HomeConnectOverview extends HTMLElement {
+  constructor() { super(); this.attachShadow({ mode: "open" }); this._probes = {}; this._cards = {}; this._sig = null; }
+  static getStubConfig() { return { show: "active" }; }
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: "title", selector: { text: {} } },
+        { name: "show", selector: { select: { mode: "dropdown", options: [{ value: "active", label: "Nur laufende Geräte / Only running" }, { value: "all", label: "Alle Geräte / All devices" }] } } },
+        { name: "hide_when_empty", selector: { boolean: {} } },
+        { name: "devices", selector: { object: {} } },
+      ],
+      computeLabel: (s) => ({ title: "Titel / Title", show: "Anzeigen / Show", hide_when_empty: "Ausblenden, wenn nichts läuft / Hide when nothing runs", devices: "Geräte (leer = alle Home-Connect-Geräte) / Devices (empty = all Home Connect)" }[s.name]),
+    };
+  }
+  setConfig(c) { this._config = { show: "active", hide_when_empty: true, ...(c || {}) }; this._sig = null; if (this._hass) this._update(); }
+  set hass(h) { this._hass = h; this._update(); }
+  getCardSize() { return Math.max(1, Object.keys(this._cards).length); }
+  _items() {
+    const c = this._config, h = this._hass;
+    let list = Array.isArray(c.devices) && c.devices.length ? c.devices : discover(h).map((g) => ({ device: g.key }));
+    return list.map((it) => (typeof it === "string" ? (/^[a-z_]+\./.test(it) ? { entity: it } : { device: it }) : it)).filter(Boolean);
+  }
+  _update() {
+    if (!this._config || !this._hass) return;
+    const items = this._items();
+    const shown = [];
+    for (const it of items) {
+      const key = JSON.stringify(it);
+      const cfg = { ...it, layout: "compact", compact_progress: this._config.compact_progress || it.compact_progress };
+      let p = this._probes[key];
+      if (!p) { p = document.createElement("home-connect-card"); p.setConfig(cfg); this._probes[key] = p; }
+      p._hass = this._hass;
+      let m = null;
+      try { m = p._model(); } catch (e) { m = null; }
+      if (!m) continue;
+      // Kühlgeräte laufen immer – nur bei Hinweis (z. B. Tür offen) zeigen
+      const always = ["fridge", "freezer", "winecooler", "fridgefreezer"].includes(m.type);
+      const active = always ? !!m.banner : (HC_ACTIVE.includes(m.status) || m.running);
+      if (this._config.show === "all" || active) shown.push([key, cfg, active, m.remaining ?? 1e9]);
+    }
+    // Laufende zuerst, nach Restzeit sortiert
+    shown.sort((a, b) => (b[2] - a[2]) || (a[3] - b[3]));
+    const sig = shown.map((x) => x[0]).join("|");
+    if (sig !== this._sig) {
+      this._sig = sig;
+      const T = (this._hass.language || "de").startsWith("de");
+      const empty = !shown.length;
+      this.style.display = empty && this._config.hide_when_empty !== false ? "none" : "";
+      this.shadowRoot.innerHTML = `<style>:host{display:block}.t{font-size:13px;font-weight:600;color:var(--secondary-text-color);margin:0 4px 8px}.l{display:flex;flex-direction:column;gap:8px}.e{font-size:13px;color:var(--secondary-text-color);padding:14px 16px;border-radius:24px;background:var(--ha-card-background,var(--card-background-color))}</style>${this._config.title ? `<div class="t">${this._config.title.replace(/[<>&]/g, "")}</div>` : ""}<div class="l"></div>${empty ? `<div class="e">${T ? "Gerade läuft kein Gerät." : "No appliance is running."}</div>` : ""}`;
+      const l = this.shadowRoot.querySelector(".l");
+      for (const [key, cfg] of shown) {
+        let el = this._cards[key];
+        if (!el) { el = document.createElement("home-connect-card"); el.setConfig(cfg); this._cards[key] = el; }
+        l.appendChild(el);
+      }
+      for (const k of Object.keys(this._cards)) if (!shown.some((x) => x[0] === k)) delete this._cards[k];
+    }
+    for (const el of Object.values(this._cards)) el.hass = this._hass;
+  }
+}
+if (!customElements.get("home-connect-overview")) customElements.define("home-connect-overview", HomeConnectOverview);
 if (!customElements.get("hc-style-card")) customElements.define("hc-style-card", HcStyleCard);
 if (!customElements.get("home-connect-card")) customElements.define("home-connect-card", HomeConnectCard);
 if (!customElements.get("home-connect-card-editor")) customElements.define("home-connect-card-editor", HomeConnectCardEditor);
@@ -4409,5 +4643,8 @@ if (!window.customCards.some((c) => c.type === "home-connect-card")) {
     description: "Bubble-Card-Stil für Home-Connect-Geräte – kombiniert offizielle, Alt-, Local- und Oven-Private-Integration.",
     documentationURL: "https://github.com/IngoPodolak/home-connect-card",
   });
+}
+if (!window.customCards.some((c) => c.type === "home-connect-overview")) {
+  window.customCards.push({ type: "home-connect-overview", name: "Home Connect Übersicht", preview: false, description: "Zeigt nur die Geräte, die gerade laufen – als kompakte Kacheln mit Fortschrittsbalken.", documentationURL: "https://github.com/IngoPodolak/home-connect-card" });
 }
 console.info(`%c HOME-CONNECT-CARD %c ${HC_VERSION} `, "background:#ff8a3d;color:#141414;font-weight:700;border-radius:4px 0 0 4px;padding:2px 4px", "background:#26292e;color:#f2f3f5;border-radius:0 4px 4px 0;padding:2px 4px");
