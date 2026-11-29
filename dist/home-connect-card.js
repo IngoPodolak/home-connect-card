@@ -4,10 +4,10 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card-
  */
-const HC_VERSION = "1.14.1";
+const HC_VERSION = "1.15.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
-const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
+const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
 let _photoBase = null;
 function photoBase() {
   if (_photoBase) return _photoBase;
@@ -1955,9 +1955,10 @@ function careSvg(type, key, label, color) {
   return g + badge;
 }
 // Dateiname (ohne Endung) für eigene Bilder: eine Datei pro Motivgruppe
+const COFFEE_ALIAS = { espressodoppio: "doppio", xlcoffee: "caffexl", coffee: "caffecrema" };
 function motifKey(m, p) {
   const key = `${p.tail || p.canon} ${p.label || ""}`;
-  if (m.type === "coffee") { if (p.cat === "clean") return null; const kd = drinkKind(canon(key)); return DRINK_FILE[kd] || kd; }
+  if (m.type === "coffee") { if (p.cat === "clean") return null; const ct = String(p.tail || "").toLowerCase().replace(/[^a-z0-9]/g, ""), ca = COFFEE_ALIAS[ct] || ct; if (PHOTO_KEYS.has(ca)) return ca; const kd = drinkKind(canon(key)); return DRINK_FILE[kd] || kd; }
   if (["oven", "microwave", "warmingdrawer", "cookprocessor"].includes(m.type)) {
     if (p.cat === "dish" || p.cat === "world") return dishSvg(key, { keyOnly: true });
     return p.tail || p.canon;
