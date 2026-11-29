@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card-
  */
-const HC_VERSION = "1.15.0";
+const HC_VERSION = "1.15.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -255,7 +255,7 @@ function fmtDur(sec, lang) {
   if (sec == null || isNaN(sec)) return "–";
   sec = Math.max(0, Math.round(sec));
   if (sec >= 3600) {
-    const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    const tm = Math.round(sec / 60), h = Math.floor(tm / 60), m = tm % 60;
     return `${h}:${String(m).padStart(2, "0")} h`;
   }
   return `${Math.max(sec > 0 ? 1 : 0, Math.round(sec / 60))} min`;
@@ -2018,7 +2018,9 @@ const DISH_VARIANT = {
   stuffedvegetables: ["t", "Gemüse", "vegetables"], bakedfrenchfriesfresh: ["t", "frisch", "fresh"], porkchopfryonthebone: ["t", "Kotelett", "chop"],
 };
 const DishPack = {
-  state: "off", urls: {}, done: 0, total: 0, subs: new Set(), _t: 0, _hass: null, _listed: false,
+  state: "off", want: false, urls: {}, done: 0, total: 0, subs: new Set(), _t: 0, _hass: null, _listed: false,
+  // Aktiv, wenn diese Karte es will – oder irgendeine Karte es eingeschaltet hat / Fotos schon in HA liegen (Pop-up-Karten erben es)
+  on(c) { return c?.dish_photos === true || (c?.dish_photos !== false && (this.want || this.pref() === "yes" || Object.keys(this.urls).length > 0)); },
   pref() { try { return localStorage.getItem("hc-dishpack"); } catch (e) { return null; } },
   setPref(v) { try { if (v == null) localStorage.removeItem("hc-dishpack"); else localStorage.setItem("hc-dishpack", v); } catch (e) { /* */ } },
   notify(force) { const now = Date.now(); if (!force && now - this._t < 400) return; this._t = now; this.subs.forEach((f) => { try { f(); } catch (e) { /* */ } }); },
@@ -2555,6 +2557,7 @@ class HomeConnectCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({ layout: "full" }, config || {});
     this._sig = "";
+    if (this._config.dish_photos === true && !DishPack.want) { DishPack.want = true; setTimeout(() => DishPack.notify(true), 0); }
     if (this._hass) this._update();
   }
   set hass(hass) {
@@ -2576,7 +2579,7 @@ class HomeConnectCard extends HTMLElement {
   get lang() { return (this._config?.language || this._hass?.language || "de").startsWith("de") ? "de" : "en"; }
   connectedCallback() {
     this._timer = setInterval(() => this._tick(), 1000);
-    if (!this._dpSub) { this._dpSub = () => { if (this._config?.dish_photos) { this._sig = ""; this._update(true); } }; }
+    if (!this._dpSub) { this._dpSub = () => { if (DishPack.on(this._config)) { this._sig = ""; this._update(true); } }; }
     DishPack.subs.add(this._dpSub);
     if (typeof IntersectionObserver === "function" && !this._io) {
       this._io = new IntersectionObserver((entries) => {
@@ -2894,8 +2897,8 @@ class HomeConnectCard extends HTMLElement {
     const s = Math.max(0, (Date.now() - t) / 1000);
     let txt;
     if (s < 60) txt = `${Math.round(s)} s`;
-    else if (s < 3600) txt = `${Math.round(s / 60)} min`;
-    else if (s < 86400) txt = `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
+    else if (s < 3570) txt = `${Math.round(s / 60)} min`;
+    else if (s < 86400) { const tm = Math.round(s / 60), mm = tm % 60; txt = `${Math.floor(tm / 60)} h${mm ? ` ${mm} min` : ""}`; }
     else txt = `${Math.round(s / 86400)} ${T.days}`;
     return T.ago.replace("{t}", txt);
   }
@@ -2982,8 +2985,9 @@ class HomeConnectCard extends HTMLElement {
   }
   // Hinweis/Fortschritt für das optionale Gerichte-Foto-Paket
   _dishBanner(tab, T) {
-    if (!this._config.dish_photos || tab !== "dish" || this._plan) return "";
+    if (tab !== "dish" || this._plan || this._config.dish_photos === false) return "";
     DishPack.init(this._hass);
+    if (!DishPack.on(this._config)) return "";
     const st = DishPack.state;
     const admin = !!this._hass?.user?.is_admin;
     if (st === "loading") return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<span>${esc(T.dp_loading)} ${DishPack.done}/${DishPack.total}</span></div><div class="dpk-bar"><i style="width:${Math.round((DishPack.done / Math.max(1, DishPack.total)) * 100)}%"></i></div></div>`;
@@ -3013,7 +3017,7 @@ class HomeConnectCard extends HTMLElement {
     }
     const src = this._srcOverride || c.image_source || (c.program_image_path ? "custom" : "drawn");
     if (!this._m) return null;
-    if (c.dish_photos && p.cat === "dish") { const u = DishPack.url(p); if (u) return u; }
+    if (p.cat === "dish" && DishPack.on(c)) { const u = DishPack.url(p); if (u) return u; }
     if (src === "photo") {
       const mk = motifKey(this._m, p);
       return mk && PHOTO_KEYS.has(mk) ? `${photoBase()}/${mk}.jpg` : null;
@@ -3063,7 +3067,7 @@ class HomeConnectCard extends HTMLElement {
       if (pvMode) {
         const url = this._progImage(p);
         const art = previewSvg(m, p, color) || this._progIcon(m, p);
-        return `<button class="tile ${p.canon === m.selectedCanon ? "on" : ""}" data-prog="${esc(p.canon)}"><div class="pv">${art}${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${url && p.cat === "dish" && this._config.dish_photos ? dishBadge(p, this.lang) : ""}</div><span>${esc(parts[0])}</span>${parts[1] ? `<small>${esc(parts[1])}</small>` : ""}</button>`;
+        return `<button class="tile ${p.canon === m.selectedCanon ? "on" : ""}" data-prog="${esc(p.canon)}"><div class="pv">${art}${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${url && p.cat === "dish" && DishPack.on(this._config) ? dishBadge(p, this.lang) : ""}</div><span>${esc(parts[0])}</span>${parts[1] ? `<small>${esc(parts[1])}</small>` : ""}</button>`;
       }
       return `<button class="tile ${p.canon === m.selectedCanon ? "on" : ""}" data-prog="${esc(p.canon)}">${this._progIcon(m, p)}<span>${esc(parts[0])}</span>${parts[1] ? `<small>${esc(parts[1])}</small>` : ""}</button>`;
     }).join("") : `<div class="empty" style="grid-column:1/-1">${esc(T.no_results)}</div>`;
@@ -3093,7 +3097,7 @@ class HomeConnectCard extends HTMLElement {
       if (m.type === "coffee") { const o = drinkOrigin(`${p.tail || p.canon} ${p.label}`); if (o) meta = `${flagSvg(o)}${esc(o)}`; else meta = esc(meta); } else meta = esc(meta);
       const url = this._progImage(p);
       const art = photo && url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sfb">${displayArt(m, p, color)}</span>` : displayArt(m, p, color);
-      const bdg = photo && url && p.cat === "dish" && this._config.dish_photos ? dishBadge(p, this.lang) : "";
+      const bdg = photo && url && p.cat === "dish" && DishPack.on(this._config) ? dishBadge(p, this.lang) : "";
       return `<button class="sc ${sel ? "on" : ""} ${photo && url ? "ph" : ""}" data-prog="${esc(p.canon)}" data-g="${g.id}" aria-pressed="${sel}"><div class="si">${art}</div>${bdg}<div class="st"><b>${esc(parts[0])}</b>${meta ? `<small>${meta}</small>` : ""}</div>${sel ? `<span class="ck">${ic("check", 14, 3)}</span>` : ""}</button>`;
     }).join("")).join("");
     this._srcOverride = null;
@@ -3173,7 +3177,7 @@ class HomeConnectCard extends HTMLElement {
     if (isNaN(n)) return "–";
     if (ctl.device_class === "duration" || ctl.unit === "s") {
       const s = ctl.unit === "min" ? n * 60 : ctl.unit === "h" ? n * 3600 : n;
-      const h = Math.floor(s / 3600), mm = Math.round((s % 3600) / 60);
+      const tm = Math.round(s / 60), h = Math.floor(tm / 60), mm = tm % 60;
       return `${h}:${String(mm).padStart(2, "0")}`;
     }
     const u = ctl.unit === "°C" || ctl.unit === "°F" ? "°" : ctl.unit ? ` ${ctl.unit}` : "";
