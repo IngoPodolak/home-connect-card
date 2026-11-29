@@ -22,7 +22,7 @@ Eine Home-Assistant-Dashboard-Karte für **Home-Connect-Geräte** (Bosch, Siemen
 - **Einstellungen kompakt statt als Liste**: Temperatur, Dauer, Startzeit, Bohnenmenge, Kaffee/Milch, Bohnenmenge (eigenes Symbol je Stufe plus Schieberegler), Füllmenge, Waschtemperatur, Schleudern, Optionen als Schalter, Verbrauchsmaterial (Salz, Klarspüler, Wassertank, Auffangschale, i-DOS …).
 - Alles Übrige steht unter **„Weitere Einstellungen“**, ohne doppelte Einträge aus mehreren Quellen.
 - **Günstigster Start** für Spülmaschine, Waschmaschine und Trockner: berechnet aus der Strompreis-Prognose und der Programmdauer. Die günstigste Startzeit ist **vorausgewählt** und wird beim Drücken auf „Starten“ gesetzt (abschaltbar mit `cheapest_default: false`, „Sofort“ hebt die Vorauswahl auf).
-- **Kompakt-Ansicht** als Bubble-Button für die Übersicht – mit **Schnellwahl-Knöpfen** je Gerät: Klima (Temperatur −/+, Modus, Lüfter, Display), Sauger/Mäher (Start/Pause, Station), Spülmaschine/Waschmaschine/Trockner/Backofen/Kaffee (Start/Pause, Ein/Aus), Backofen/Dunstabzug/Kühlschrank (Licht, Lüfterstufe, Super-Kühlen/-Gefrieren). Abschaltbar mit `sub_buttons: false`.
+- **Kompakt-Ansicht** als Bubble-Button für die Übersicht – mit **Schnellwahl-Knöpfen** je Gerät: Klima (Temperatur −/+, Modus, Lüfter, Display), Luftbefeuchter (Zielfeuchte −/+, Modus, Ein/Aus), Sauger/Mäher (Start/Pause, Station), Spülmaschine/Waschmaschine/Trockner/Backofen/Kaffee (Start/Pause, Ein/Aus), Backofen/Dunstabzug/Kühlschrank (Licht, Lüfterstufe, Super-Kühlen/-Gefrieren). Abschaltbar mit `sub_buttons: false`.
 - **Demo-Modus** für alle Gerätetypen (zum Ausprobieren ohne echtes Gerät).
 - Deutsch und Englisch, richtet sich nach der HA-Sprache.
 
@@ -59,7 +59,7 @@ demo: washer   # oven, microwave, dishwasher, washer, dryer, washerdryer, coffee
 | Option | Beschreibung |
 |---|---|
 | `device` | Home-Connect-Gerät (Seriennummer oder Geräte-ID) |
-| `entity` | Hauptentität eines anderen Geräts (`vacuum.*`, `lawn_mower.*`, `climate.*`) |
+| `entity` | Hauptentität eines anderen Geräts (`vacuum.*`, `lawn_mower.*`, `climate.*`, `humidifier.*`) |
 | `ha_device` | beliebiges HA-Gerät (Geräte-ID) |
 | `extra_entities` | zusätzliche Entitäten |
 | `demo` | Demo-Gerätetyp statt echtem Gerät |
@@ -101,7 +101,7 @@ cards:
 
 Die Karte funktioniert auch mit Geräten anderer Integrationen. Im Editor:
 
-- **Hauptentität** wählen (Saugroboter `vacuum.*`, Mähroboter `lawn_mower.*`, Klimaanlage `climate.*`) – alle Entitäten desselben Geräts werden automatisch einbezogen, oder
+- **Hauptentität** wählen (Saugroboter `vacuum.*`, Mähroboter `lawn_mower.*`, Klimaanlage `climate.*`, Luftbefeuchter `humidifier.*`) – alle Entitäten desselben Geräts werden automatisch einbezogen, oder
 - **beliebiges HA-Gerät** wählen – die Karte ordnet die Entitäten wie bei Home Connect selbst zu.
 - Unter **„Entitäten selbst zuordnen“** lässt sich jede Rolle (Kamera/Karte, Akku, Fehler, Restzeit, Start-Taste …) gezielt festlegen; **„Zusätzliche Entitäten“** fügt weitere hinzu.
 
@@ -112,6 +112,7 @@ Automatische Profile:
 | Saugroboter | Dreame, Valetudo (MQTT) | Akku-Ring, Fläche/Dauer/Raum, Karte mit **antippbaren Räumen** (Mehrfachauswahl, sofern die Karte Raumkoordinaten liefert – z. B. Dreame, Xiaomi Cloud Map Extractor), Räume als Chips (Dreame, Xiaomi Miio, Roborock, Valetudo), Saugstufe, Wischmodus, Verschleißteile, Start/Pause/Station/Orten |
 | Mähroboter | Robonect (Husqvarna) | Akku-Ring, nächster Start, Schnitthöhe, Betriebsarten-Tasten, Zeitpläne/Optionen, Mähen/Pause/Station |
 | Klimaanlage | Tuya | Ist/Soll, Modus, Lüfter, Lamellen, Profile, Optionen, Farbe je Modus (Kühlen blau, Heizen orange …), Animation mit schwenkenden Lamellen (vertikal/horizontal) |
+| Luftbefeuchter | Dreo (Xiaomi/Smartmi, Dreame u. a. über dieselbe Logik) | Ist-/Zielfeuchte, Modus, Nebelstufe, Wassertank (Füllstand bzw. Warnung „leer“), Temperatur, Display, Optionen; Animation mit Nebel und Wasserstand |
 
 Valetudo-Räume kommen aus dem Sensor „Map segments“ und werden per `mqtt.publish` an `valetudo/<Kennung>/MapSegmentationCapability/clean/set` gestartet.
 
