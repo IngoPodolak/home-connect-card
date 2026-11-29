@@ -25,17 +25,32 @@ blueprint:
         entity:
           filter:
             - domain: sensor
-    alerts:
-      name: Attention sensors / Hinweis-Sensoren (optional)
+    notify_finished:
+      name: Notify when finished / bei „fertig“ melden
+      description: Turn off e.g. for coffee machines (every drink would notify).
+      default: true
+      selector:
+        boolean: {}
+    refill_sensors:
+      name: Refill sensors / Nachfüllen-Sensoren (optional)
       description: >
-        Sensors or binary sensors that report something to do, e.g. salt
-        nearly empty, rinse aid, water tank empty, drip tray full.
+        Notify when one of these becomes empty or low, e.g. salt, rinse aid,
+        water tank, bean container (states empty, nearly empty, low, on, present).
       default: []
       selector:
         entity:
           multiple: true
           filter:
             - domain: [sensor, binary_sensor, event]
+    full_sensors:
+      name: Empty-me sensors / Leeren-Sensoren (optional)
+      description: Notify when one of these becomes full, e.g. drip tray, condensate container.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: [sensor, binary_sensor]
     notify_device:
       name: Phone / Handy
       selector:
@@ -60,16 +75,32 @@ trigger:
       - BSH.Common.EnumType.OperationState.Finished
     id: finished
   - trigger: state
-    entity_id: !input alerts
+    entity_id: !input refill_sensors
     to:
       - "on"
+      - empty
+      - Empty
+      - nearlyempty
+      - nearly_empty
+      - low
       - present
       - Present
+      - BSH.Common.EnumType.EventPresentState.Present
+      - ConsumerProducts.CoffeeMaker.EnumType.WaterTankState.Empty
+    id: alert
+  - trigger: state
+    entity_id: !input full_sensors
+    to:
+      - "on"
+      - full
+      - Full
+      - present
       - BSH.Common.EnumType.EventPresentState.Present
     id: alert
 
 variables:
   appliance: !input appliance
+  notify_finished: !input notify_finished
   title_finished: !input finished_title
 
 action:
@@ -77,6 +108,8 @@ action:
       - conditions:
           - condition: trigger
             id: finished
+          - condition: template
+            value_template: "{{ notify_finished }}"
         sequence:
           - domain: mobile_app
             type: notify
@@ -91,4 +124,4 @@ action:
             type: notify
             device_id: !input notify_device
             title: "{{ '⚠️ ' ~ (appliance if appliance else 'Hinweis') }}"
-            message: "{{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}"
+            message: "{{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}: {{ trigger.to_state.state }}"
