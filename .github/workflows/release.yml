@@ -4,7 +4,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [dist/home-connect-card.js, .github/release-notes.md]
+    paths: [dist/home-connect-card.js, .github/release-notes.md, .github/workflows/release.yml]
   workflow_dispatch:
 
 permissions:
