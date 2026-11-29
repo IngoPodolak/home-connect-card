@@ -1,14 +1,8 @@
-First public release.
+### Changes
+- Repository renamed to `IngoPodolak/home-connect-card` (old links redirect)
+- HACS validation added; repository description, topics and MIT license
+- English README with screenshots, German README in `README.de.md`
 
-### Highlights
-- Home Connect appliances (oven, dishwasher, washer, dryer, coffee machine, fridge, hob, hood, warming drawer, cook processor …) with an animated status ring, programs, dishes and drinks grouped like on the appliance, search, compact settings and consumables
-- Combines Home Connect Local, Oven Private, Home Connect Alt and the official integration (local data wins)
-- Four program views: icons, preview images, photo slider, display slider
-- Built-in photo pack for drinks and oven programs; optional pack with photos for all oven dishes, stored in Home Assistant after confirmation
-- Cheapest start from electricity price forecasts, planning via calendar
-- Compact view with quick buttons, made for Bubble Card pop-ups
-- Other devices: robot vacuums, robot mowers, air conditioners and humidifiers
-- Demo mode for every appliance type
-- German and English
+See [v1.17.0](https://github.com/IngoPodolak/home-connect-card/releases/tag/v1.17.0) for the full feature list.
 
 Not affiliated with BSH Hausgeräte GmbH or Home Connect.
