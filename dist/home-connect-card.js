@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card-
  */
-const HC_VERSION = "1.13.2";
+const HC_VERSION = "1.14.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -69,7 +69,7 @@ const I18N = {
     t_hob: "Kochfeld", t_hood: "Dunstabzug", t_warmingdrawer: "Wärmeschublade", t_generic: "Hausgerät",
     t_winecooler: "Weinklimaschrank", t_cleaningrobot: "Saugroboter", t_cookprocessor: "Küchenmaschine", t_microwave: "Mikrowelle",
     cheapest: "Günstigster Start", off_title: "Gerät ist ausgeschaltet", off_text: "Für diese Aktion muss es zuerst eingeschaltet werden.", switch_on: "Einschalten", cancel: "Abbrechen", plan: "Planen", plan_title: "Planung", planned: "Geplant", plan_del: "Planung löschen", plan_deleted: "Planung gelöscht", days_short: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], plan_text: "Programm und Einstellungen jetzt wählen – sie werden erst zum Termin ans Gerät gesendet.", plan_when: "Start am", plan_save: "Planen", plan_saved: "Geplant für {t} – im Kalender eingetragen", plan_nocal: "Kein Planungskalender gefunden (schedule_calendar)", plan_steps: "Auswahl", plan_none: "Noch nichts gewählt", e_schedcal: "Kalender für Planungen", switching_on: "Schalte ein …", not_ready: "Gerät meldet sich nicht bereit – bitte am Gerät prüfen", preselected: "vorausgewählt – wird beim Start gesetzt", cheap_in: "+{h} h · Ø {p}", save: "spart ca. {p} %", e_type: "Gerätetyp (nur falls falsch erkannt)",
-    e_price: "Strompreis-Prognose (für günstigsten Start)", e_cheapdef: "Günstigste Startzeit vorauswählen", e_subbtn: "Schnellwahl-Knöpfe in der Kompakt-Ansicht", e_pview: "Programmansicht", pv_icons: "Symbole", pv_icons: "Symbole", pv_images: "Vorschaubilder", pv_photos: "Fotos", pv_display: "Wie am Gerätedisplay", selected: "Ausgewählt", choose: "Auswählen", e_pimg: "Ordner der eigenen Bilder (z. B. /local/hc-bilder)", e_isrc: "Bildquelle", src_drawn: "Gezeichnet (eingebaut)", src_photo: "Fotos (eingebautes Bildpaket)", src_custom: "Eigene Bilder aus Ordner", e_valtopic: "Valetudo MQTT-Topic (nur falls abweichend, z. B. valetudo/MeinRoboter)", auto: "automatisch", no_price: "keine Preisprognose gefunden",
+    e_price: "Strompreis-Prognose (für günstigsten Start)", e_cheapdef: "Günstigste Startzeit vorauswählen", e_subbtn: "Schnellwahl-Knöpfe in der Kompakt-Ansicht", e_pview: "Programmansicht", pv_icons: "Symbole", pv_icons: "Symbole", pv_images: "Vorschaubilder", pv_photos: "Fotos", pv_display: "Wie am Gerätedisplay", selected: "Ausgewählt", choose: "Auswählen", e_pimg: "Ordner der eigenen Bilder (z. B. /local/hc-bilder)", e_isrc: "Bildquelle", src_drawn: "Gezeichnet (eingebaut)", src_photo: "Fotos (eingebautes Bildpaket)", src_custom: "Eigene Bilder aus Ordner", e_dishph: "Fotos für alle Gerichte (optional, wird nach Bestätigung heruntergeladen)", dp_title: "Fotos für alle Gerichte laden?", dp_text: "{n} Fotos (ca. {mb} MB) werden einmalig von GitHub heruntergeladen und in diesem Browser gespeichert.", dp_load: "Herunterladen", dp_later: "Später", dp_no: "Nein", dp_loading: "Fotos werden geladen …", dp_error: "Fotos konnten nicht geladen werden.", dp_retry: "Erneut versuchen", e_valtopic: "Valetudo MQTT-Topic (nur falls abweichend, z. B. valetudo/MeinRoboter)", auto: "automatisch", no_price: "keine Preisprognose gefunden",
     battery: "Akku", cleaning: "Reinigen", docked: "In der Station", rooms: "Räume", bottles: "Zonen", speed: "Geschwindigkeit",
     ph_prerinse: "Vorspülen", ph_mainwash: "Reinigen", ph_finalrinse: "Klarspülen", ph_drying: "Trocknen",
     ph_wash: "Waschen", ph_rinse: "Spülen", ph_spin: "Schleudern", ph_dry: "Trocknen", ph_done: "Fertig",
@@ -114,7 +114,7 @@ const I18N = {
     t_hob: "Hob", t_hood: "Hood", t_warmingdrawer: "Warming drawer", t_generic: "Appliance",
     t_winecooler: "Wine cooler", t_cleaningrobot: "Robot vacuum", t_cookprocessor: "Cook processor", t_microwave: "Microwave",
     cheapest: "Cheapest start", off_title: "Appliance is switched off", off_text: "It has to be switched on first for this action.", switch_on: "Switch on", cancel: "Cancel", plan: "Schedule", plan_title: "Schedule", planned: "Scheduled", plan_del: "Delete schedule", plan_deleted: "Schedule deleted", days_short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], plan_text: "Choose program and settings now – they are sent to the appliance at the scheduled time.", plan_when: "Start at", plan_save: "Schedule", plan_saved: "Scheduled for {t} – added to calendar", plan_nocal: "No schedule calendar found (schedule_calendar)", plan_steps: "Selection", plan_none: "Nothing selected yet", e_schedcal: "Calendar for schedules", switching_on: "Switching on …", not_ready: "Appliance did not become ready – please check it", preselected: "preselected – applied on start", cheap_in: "+{h} h · avg {p}", save: "saves approx. {p} %", e_type: "Appliance type (only if misdetected)",
-    e_price: "Electricity price forecast (for cheapest start)", e_cheapdef: "Preselect cheapest start time", e_subbtn: "Quick buttons in compact view", e_pview: "Program view", pv_icons: "Icons", pv_images: "Preview images", pv_photos: "Photos", pv_display: "Like the appliance display", selected: "Selected", choose: "Select", e_pimg: "Folder with your own images (e.g. /local/hc-images)", e_isrc: "Image source", src_drawn: "Drawn (built-in)", src_photo: "Photos (built-in image pack)", src_custom: "Own images from folder", e_valtopic: "Valetudo MQTT topic (only if different, e.g. valetudo/MyRobot)", auto: "automatic", no_price: "no price forecast found",
+    e_price: "Electricity price forecast (for cheapest start)", e_cheapdef: "Preselect cheapest start time", e_subbtn: "Quick buttons in compact view", e_pview: "Program view", pv_icons: "Icons", pv_images: "Preview images", pv_photos: "Photos", pv_display: "Like the appliance display", selected: "Selected", choose: "Select", e_pimg: "Folder with your own images (e.g. /local/hc-images)", e_isrc: "Image source", src_drawn: "Drawn (built-in)", src_photo: "Photos (built-in image pack)", src_custom: "Own images from folder", e_dishph: "Photos for all dishes (optional, downloaded after confirmation)", dp_title: "Load photos for all dishes?", dp_text: "{n} photos (approx. {mb} MB) will be downloaded once from GitHub and stored in this browser.", dp_load: "Download", dp_later: "Later", dp_no: "No", dp_loading: "Loading photos …", dp_error: "Photos could not be loaded.", dp_retry: "Retry", e_valtopic: "Valetudo MQTT topic (only if different, e.g. valetudo/MyRobot)", auto: "automatic", no_price: "no price forecast found",
     battery: "Battery", cleaning: "Cleaning", docked: "Docked", rooms: "Rooms", bottles: "Zones", speed: "Speed",
     ph_prerinse: "Pre-rinse", ph_mainwash: "Main wash", ph_finalrinse: "Final rinse", ph_drying: "Drying",
     ph_wash: "Washing", ph_rinse: "Rinsing", ph_spin: "Spinning", ph_dry: "Drying", ph_done: "Done",
@@ -1680,6 +1680,7 @@ function segIcons(k, ctl) {
 }
 Object.assign(ICON, {
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20 16l-5-5-8 8"/>',
   slides: '<rect x="7" y="5" width="10" height="14" rx="2"/><path d="M4 8v8M20 8v8"/>',
   fan: '<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c0-3 1-6.4 4-6.4 2 0 2.6 2 1 3.6L13.4 11M13.6 12c3 0 6.4 1 6.4 4 0 2-2 2.6-3.6 1L13 13.4M12 13.6c0 3-1 6.4-4 6.4-2 0-2.6-2-1-3.6l3.6-3.4M10.4 12c-3 0-6.4-1-6.4-4 0-2 2-2.6 3.6-1L11 10.6"/>',
@@ -1982,6 +1983,63 @@ function progGroups(m, list, lang) {
   }
   return [...out, other].filter((g) => g.items.length);
 }
+/* ------------------------------------------------------------------ */
+/* Optionales Foto-Paket für alle Gerichte (liegt im Repo unter dishes/) */
+/* ------------------------------------------------------------------ */
+const DISH_PHOTO_URL = "https://cdn.jsdelivr.net/gh/IngoPodolak/home-connect-card-@main/dishes";
+const DISH_PHOTO_KEYS = new Set(["bakeditems", "bakedpotatoes", "bakesavouryfreshcookedingredients", "bakesweetfresh", "baklava", "basmatirice", "beefroulade", "belly", "biscuits", "boerek", "boiledpotatoes", "boiledpotatoeswskin", "bonelesslegoflambmedium", "bonelesslegofvenison", "bonelessporkneckjoint", "bonlessrolledshoulder", "bread", "breadedescalopes", "breadrolls", "breadrollsbaguette", "breastofvealstuffed", "brownrice", "cakedrydefrost", "cakesintins", "cakesonbakingtray", "cannelloni", "chickenbreastfillet", "chickendrumsticks", "chickengoujonsnuggets", "chickenlegswithvegetables", "chickenparts", "chinesecheesecake", "chips", "chipsfrozen", "chouxpastry", "ciabatta", "couscous", "croissantsdough", "croquettes", "danishpastry", "defrostcakesmoist", "defrostfishfillet", "defrostfishwhole", "defrostmeat", "defrostmultigrainbread", "defrostpoultryportions", "defrostspinach", "defrostwhitebread", "defrostwholemealbread", "defrostwholepoultry", "duckbreast", "empanada", "filletofbeefmedium", "filletofpork", "fishfilletbreaded", "fishfilletgratinated", "fishfilletstew", "fishfingers", "fishwholestew", "flantart", "flatbread", "freshsweetbreadrolls", "fruitcrumble", "fruittartorcheesecakewithpastrybase", "gammonjoint", "goosebreast", "gooselegs", "goulash", "gratinatebreadslices", "grillbread", "grilledeggplantslices", "grilledpumpkinwedges", "grilledvegetables", "halvedchicken", "hashbrowns", "jamtarts", "jointofporkwithcracklingegshoulder", "jointofvealmarbled", "knuckleofpork", "knuckleofveal", "lambkarree", "lasagneflat", "lasagneflatfrozen", "lasagnehigh", "leavenedcake", "legoflambonthebonewelldone", "loinjoint", "longgrainrice", "macaroons", "meatballs", "meatloafmadefromfreshmincedmeat", "meringue", "millet", "minipizzas", "mooncake", "muffins", "multigrainryebreadwithyeastinaloaftin", "mushroombaconroll", "ovencheese", "ovencheesebreaded", "partcookedbreadrolls", "partcookedbreadrollsfrozen", "pastadumplingspotatoesrice", "pavlova", "pearlbarley", "pierogi", "pipedcookies", "pizza", "pizzabaguettefrozen", "pizzachilled", "pizzafreshthinbaseinpizzatray", "pizzafrozen", "pizzathincrust1slice", "polenta", "porkribsjoint", "porkroast", "potatogratinrawingredients4cmdeep", "potatopocketsfilled", "potatowedges", "potroastedbeef", "poulardunstuffed", "pretzelsdough", "puffpastry", "quichetart", "reheatplatedmeal", "reheatvegetables", "richfruitcake", "risotto", "roastbeefmedium", "roastfreshoyster", "roasthalvedpotatoes", "roastjoint", "roastporkchoponthebone", "roastporkloin", "roastskewers", "roastsquid", "roastwholefish", "rolledporkjoint", "rolledturkeyjoint", "saddleofveal", "saddleofvenisononthebone", "salmonfillet", "savarinplaitedloaf", "savourycakesquiche", "scones", "shortcrustpastrydishes", "shortcrustpastryflanbase", "shortcrustpastrywithmoisttopping", "shoulderonthebone", "simplespongecake", "sirloinmedium", "slicesofmeatinsauceegschnitzelstew", "smallcakes", "smokedporkbonedrolledfry", "smokedporkonthebone", "softwheatwhole", "soufflesinindividualmolds", "spongecakewithdrytopping", "spongecakewithmoisttopping", "spongeflanbase", "spongefruitflan", "squidringsbreaded", "stewwithmeat", "stewwithvegetables", "strudelfrozen", "stuffedchicken", "stuffedpepper", "sweetstrudel", "swissroll", "tart", "tarteflambee", "tenderloinmedium", "topsideandtoprump", "turkeybreast", "turkeycrownbritishstyle", "turkeythigh", "unripespeltgraincoarseground", "unstuffedchicken", "unstuffedduck", "unstuffedgoose", "vealossobuco", "vegetablesaugratin", "vegetablesfresh", "vegetablesfrozen", "victoriaspongecake", "volauvents", "wheatbreadmultigrainwheatbreadinaloaftin", "whitebread", "whitebreadinaloaftin", "wholebakedpotatoes", "wholemealbreadonbakingtray", "wholerabbit", "wholeroastsweetpotatoes", "wildboarroast", "yeastcakewithdrytopping", "yeastcakewithmoisttopping", "yeastleavenedbundtcake", "yeaststollen", "yorkshirepudding"]);
+const DISH_PHOTO_ALIAS = {"bonelesslegoflambwelldone": "bonelesslegoflambmedium", "bonelesslegofroevenison": "bonelesslegofvenison", "freshbreadrolls": "breadrolls", "partcookedbreadrollsorbaguette": "partcookedbreadrolls", "partcookedrollsorbaguettefrozen": "partcookedbreadrollsfrozen", "breadrollsfrozen": "partcookedbreadrollsfrozen", "defrostbreadrolls": "partcookedbreadrollsfrozen", "bakedfrenchfriesfresh": "chips", "freshlasagne": "lasagneflat", "chilledlasagne": "lasagneflat", "lasagnefrozen": "lasagneflatfrozen", "pizzafreshonbakingtray": "pizza", "pizzawiththickbaseonepizza": "pizza", "pizzawiththinbaseonepizza": "pizzafreshthinbaseinpizzatray", "pizzathickcrust1slicefrozen": "pizzafrozen", "whitebreadonabakingtray": "whitebread", "jointofveallean": "jointofvealmarbled", "roastbeefenglish": "roastbeefmedium", "sirloinrare": "sirloinmedium", "porkchopfryonthebone": "roastporkchoponthebone", "wholechicken": "unstuffedchicken", "stuffedduck": "unstuffedduck", "goosestuffed": "unstuffedgoose", "slowroastjoint": "roastjoint", "parboiledrice": "longgrainrice", "cakesindeeptins": "cakesintins", "cakesinshallowtins": "spongeflanbase", "fatlessspongecake": "simplespongecake", "blindbakepastrybase": "shortcrustpastryflanbase", "scandinavianchristmasham": "gammonjoint", "norwegianchristmasbelly": "belly", "reheatsmallamounts": "reheatplatedmeal", "wheatbreadmultigrainwheatbreadonbakingtray": "wheatbreadmultigrainwheatbreadinaloaftin", "unstuffedsmallturkey": "turkeycrownbritishstyle", "chickenbreastfilletgrill": "chickenbreastfillet", "stuffedvegetables": "stuffedpepper"};
+const DISH_PHOTO_BASE = {"cup": "cup", "microwavepopcornsavoury": "popcorn", "microwavepopcornsweet": "popcorn", "odourfilter": "odourfilter"};
+const DISH_PHOTO_MB = 10;
+function dishSlug(p) {
+  let k = canon(p.tail || p.canon);
+  const i = k.search(/individualizer|dish(automatic|recommendation)/);
+  if (i < 0) return null;
+  k = k.slice(i).replace(/^(individualizer)?(dish)?(automatic|recommendation)(conv)?(microwave)?(steam)?(meatprobe|bakingsensor|browningdetection)?/, "").replace(/(on2levels|2levels|gb)$/, "");
+  return k || null;
+}
+const DishPack = {
+  state: "off", urls: {}, done: 0, total: 0, subs: new Set(), _t: 0,
+  pref() { try { return localStorage.getItem("hc-dishpack"); } catch (e) { return null; } },
+  setPref(v) { try { if (v == null) localStorage.removeItem("hc-dishpack"); else localStorage.setItem("hc-dishpack", v); } catch (e) { /* */ } },
+  notify(force) { const now = Date.now(); if (!force && now - this._t < 400) return; this._t = now; this.subs.forEach((f) => { try { f(); } catch (e) { /* */ } }); },
+  init() { if (this.state === "off" && this.pref() === "yes") this.load(); },
+  url(p) {
+    let k = dishSlug(p); if (!k) return null;
+    if (DISH_PHOTO_BASE[k]) return PHOTO_KEYS.has(DISH_PHOTO_BASE[k]) ? `${photoBase()}/${DISH_PHOTO_BASE[k]}.jpg` : null;
+    k = DISH_PHOTO_ALIAS[k] || k;
+    return DISH_PHOTO_KEYS.has(k) ? this.urls[k] || null : null;
+  },
+  async load() {
+    if (this.state === "loading" || this.state === "ready") return;
+    this.setPref("yes");
+    const keys = [...DISH_PHOTO_KEYS];
+    this.state = "loading"; this.done = 0; this.total = keys.length; this.notify(true);
+    let cache = null;
+    try { if (window.caches && window.isSecureContext) cache = await caches.open("hc-dishpack-v1"); } catch (e) { cache = null; }
+    if (!cache) { for (const k of keys) this.urls[k] = `${DISH_PHOTO_URL}/${k}.jpg`; this.done = this.total; this.state = "ready"; this.notify(true); return; }
+    let i = 0, failed = 0;
+    const worker = async () => {
+      while (i < keys.length) {
+        const k = keys[i++]; const u = `${DISH_PHOTO_URL}/${k}.jpg`;
+        try {
+          let res = await cache.match(u);
+          if (!res) { const f = await fetch(u, { mode: "cors" }); if (f.ok) { await cache.put(u, f.clone()); res = f; } }
+          if (res) this.urls[k] = URL.createObjectURL(await res.blob()); else failed++;
+        } catch (e) { failed++; }
+        this.done++; this.notify();
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    this.state = failed === keys.length ? "error" : "ready"; this.notify(true);
+  },
+  async remove() {
+    this.setPref("no");
+    try { if (window.caches) await caches.delete("hc-dishpack-v1"); } catch (e) { /* */ }
+    Object.values(this.urls).forEach((u) => { if (u.startsWith("blob:")) URL.revokeObjectURL(u); });
+    this.urls = {}; this.state = "off"; this.notify(true);
+  },
+};
 function previewSvg(m, p, color) {
   const id = `pv${++_uid}`;
   const key = p.tail || p.canon;
@@ -2269,6 +2327,11 @@ button{font:inherit;color:inherit}
 .vsw{display:flex;gap:2px;padding:2px;border-radius:14px;background:var(--hc-s1)}
 .vsw button{width:32px;height:26px;border:0;border-radius:12px;background:transparent;color:var(--hc-muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .vsw button.on{background:var(--hc-s2);color:var(--hc-text)}
+.dpk{display:flex;flex-direction:column;gap:10px;padding:12px;margin:2px 0 10px;border-radius:18px;background:var(--hc-s2)}
+.dpk-t{display:flex;gap:10px;align-items:flex-start;font-size:13px}.dpk-t > svg{color:var(--hc-accent);flex:none;margin-top:1px}
+.dpk-t b{display:block;font-size:13.5px;margin-bottom:2px}.dpk-t small{display:block;color:var(--hc-muted);font-size:12px;line-height:1.35}
+.dpk-b{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.dpk-b .sub.on{background:var(--hc-accent);color:#141414;gap:6px}
+.dpk-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.dpk-bar i{display:block;height:100%;background:var(--hc-accent);transition:width .3s}
 .sgrp{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px;margin:0 -2px}
 .sgrp::-webkit-scrollbar{display:none}
 .sgrp button{flex:none;height:30px;padding:0 12px;border-radius:15px;border:0;background:var(--hc-s2);color:var(--hc-muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s,color .2s}
@@ -2464,6 +2527,8 @@ class HomeConnectCard extends HTMLElement {
   get lang() { return (this._config?.language || this._hass?.language || "de").startsWith("de") ? "de" : "en"; }
   connectedCallback() {
     this._timer = setInterval(() => this._tick(), 1000);
+    if (!this._dpSub) { this._dpSub = () => { if (this._config?.dish_photos) { this._sig = ""; this._update(true); } }; }
+    DishPack.subs.add(this._dpSub);
     if (typeof IntersectionObserver === "function" && !this._io) {
       this._io = new IntersectionObserver((entries) => {
         const e = entries[entries.length - 1];
@@ -2474,6 +2539,7 @@ class HomeConnectCard extends HTMLElement {
   }
   disconnectedCallback() {
     clearInterval(this._timer);
+    if (this._dpSub) DishPack.subs.delete(this._dpSub);
     if (this._io) { this._io.disconnect(); this._io = null; }
     this._visible = undefined;
   }
@@ -2860,9 +2926,20 @@ class HomeConnectCard extends HTMLElement {
     const pvMode = view === "images" || view === "photos";
     const vsw = `<div class="vsw" role="group" aria-label="${esc(T.e_pview)}">${[["icons", "grid"], ["images", "image"], ["photos", "camera"], ["display", "slides"]].map(([v, i]) => `<button class="${v === view ? "on" : ""}" data-pview="${v}" title="${esc(T[`pv_${v}`])}" aria-label="${esc(T[`pv_${v}`])}" aria-pressed="${v === view}">${ic(i, 16, 2)}</button>`).join("")}</div>`;
     const head = `<div class="row"><span class="lbl sp">${esc(T.program)}</span>${vsw}</div>`;
-    if (view === "display" || view === "photos") return `<div class="box" data-mod="programs">${head}${tabs}${search}<div class="disp" data-cat="${tab}" data-pv="${view}"></div></div>`;
+    const dban = this._dishBanner(tab, T);
+    if (view === "display" || view === "photos") return `<div class="box" data-mod="programs">${head}${tabs}${dban}${search}<div class="disp" data-cat="${tab}" data-pv="${view}"></div></div>`;
     const body = `${search}<div class="tiles ${pvMode ? "pvmode" : ""} ${count > (pvMode ? 6 : 9) ? "scroll" : ""}" data-cat="${tab}"></div>`;
-    return `<div class="box" data-mod="programs">${head}${tabs}${body}</div>`;
+    return `<div class="box" data-mod="programs">${head}${tabs}${dban}${body}</div>`;
+  }
+  // Hinweis/Fortschritt für das optionale Gerichte-Foto-Paket
+  _dishBanner(tab, T) {
+    if (!this._config.dish_photos || tab !== "dish" || this._plan) return "";
+    DishPack.init();
+    const st = DishPack.state;
+    if (st === "loading") return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<span>${esc(T.dp_loading)} ${DishPack.done}/${DishPack.total}</span></div><div class="dpk-bar"><i style="width:${Math.round((DishPack.done / Math.max(1, DishPack.total)) * 100)}%"></i></div></div>`;
+    if (st === "error") return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<span>${esc(T.dp_error)}</span></div><div class="dpk-b"><button class="sub on" data-dishpack="load">${esc(T.dp_retry)}</button></div></div>`;
+    if (st !== "off" || DishPack.pref() === "no" || this._ui.dpLater) return "";
+    return `<div class="dpk"><div class="dpk-t">${ic("image", 18, 2)}<div><b>${esc(T.dp_title)}</b><small>${esc(T.dp_text.replace("{n}", DISH_PHOTO_KEYS.size).replace("{mb}", DISH_PHOTO_MB))}</small></div></div><div class="dpk-b"><button class="sub" data-dishpack="later">${esc(T.dp_later)}</button><button class="sub" data-dishpack="no">${esc(T.dp_no)}</button><button class="sub on" data-dishpack="load">${ic("download", 16, 2)}${esc(T.dp_load)}</button></div></div>`;
   }
   // Ansicht je Unterkategorie (in der Karte umschaltbar, im Browser gemerkt)
   _progView(cat) {
@@ -2885,6 +2962,7 @@ class HomeConnectCard extends HTMLElement {
     }
     const src = this._srcOverride || c.image_source || (c.program_image_path ? "custom" : "drawn");
     if (!this._m) return null;
+    if (c.dish_photos && p.cat === "dish") { const u = DishPack.url(p); if (u) return u; }
     if (src === "photo") {
       const mk = motifKey(this._m, p);
       return mk && PHOTO_KEYS.has(mk) ? `${photoBase()}/${mk}.jpg` : null;
@@ -3235,6 +3313,11 @@ class HomeConnectCard extends HTMLElement {
     R.querySelectorAll("[data-expand]").forEach((el) => el.addEventListener("click", () => {
       const t = el.dataset.expand; this._ui.expanded = { ...(this._ui.expanded || {}), [t]: !this._ui.expanded?.[t] };
       if (el.previousElementSibling?.classList.contains("list")) { this._fillList(); this._bindList(); } else { this._sig = ""; this._update(true); }
+    }));
+    R.querySelectorAll("[data-dishpack]").forEach((el) => el.addEventListener("click", () => {
+      const a = el.dataset.dishpack;
+      if (a === "load") DishPack.load(); else if (a === "no") { DishPack.setPref("no"); } else this._ui.dpLater = true;
+      this._sig = ""; this._update(true);
     }));
     R.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => { this._ui.tab = el.dataset.tab; this._ui.search = ""; this._sig = ""; this._update(true); }));
     const q = R.querySelector("input.q");
@@ -3701,6 +3784,7 @@ class HomeConnectCardEditor extends HTMLElement {
       { name: "program_view", selector: { select: { mode: "dropdown", options: [{ value: "icons", label: T.pv_icons }, { value: "images", label: T.pv_images }, { value: "photos", label: T.pv_photos }, { value: "display", label: T.pv_display }] } } },
       { name: "image_source", selector: { select: { mode: "dropdown", options: [{ value: "drawn", label: T.src_drawn }, { value: "photo", label: T.src_photo }, { value: "custom", label: T.src_custom }] } } },
       { name: "program_image_path", selector: { text: {} } },
+      { name: "dish_photos", selector: { boolean: {} } },
       { name: "sub_buttons", selector: { boolean: {} } },
       { name: "cheapest_default", selector: { boolean: {} } },
       { name: "valetudo_topic", selector: { text: {} } },
@@ -3717,7 +3801,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
