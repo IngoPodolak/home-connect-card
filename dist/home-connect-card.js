@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card-
  */
-const HC_VERSION = "1.16.2";
+const HC_VERSION = "1.16.3";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -2338,7 +2338,7 @@ function animSvg(kind, color, m) {
     case "humid": case "humIdle": case "humDry": {
       const lv = Math.max(10, Math.min(100, m.waterPct ?? 60));
       const wy = 100 - (lv / 100) * 30;
-      const body = `<rect x="34" y="44" width="52" height="64" rx="15" fill="var(--hc-deep)" stroke="var(--hc-line)" stroke-width="3"/><defs><clipPath id="${id}"><rect x="43" y="66" width="34" height="34" rx="7"/></clipPath></defs><g clip-path="url(#${id})">${wave(wy, "rgba(90,169,255,.5)")}</g><rect x="43" y="66" width="34" height="34" rx="7" fill="none" stroke="var(--hc-line2)" stroke-width="2"/><rect x="48" y="35" width="24" height="11" rx="5" fill="var(--hc-s2)" stroke="var(--hc-line)" stroke-width="2.5"/><circle cx="60" cy="55" r="2.6" fill="${color}"/>`;
+      const body = `<rect x="34" y="44" width="52" height="64" rx="15" fill="var(--hc-deep)" stroke="var(--hc-line)" stroke-width="3"/><defs><clipPath id="${id}"><rect x="43" y="66" width="34" height="34" rx="7"/></clipPath></defs>${m.waterPct == null ? "" : `<g clip-path="url(#${id})">${wave(wy, "rgba(90,169,255,.5)")}</g>`}<rect x="43" y="66" width="34" height="34" rx="7" fill="none" stroke="var(--hc-line2)" stroke-width="2"/><rect x="48" y="35" width="24" height="11" rx="5" fill="var(--hc-s2)" stroke="var(--hc-line)" stroke-width="2.5"/><circle cx="60" cy="55" r="2.6" fill="${color}"/>`;
       if (kind === "humIdle") return body;
       if (kind === "humDry") return body + [46, 60, 74].map((x, i) => `<path class="a-fall d${i + 1}" d="M${x} 14c-3 4-4.5 6-4.5 8a4.5 4.5 0 0 0 9 0c0-2-1.5-4-4.5-8z" fill="${color}" opacity=".8"/>`).join("");
       const mist = [[52, 0], [60, 1], [68, 2], [56, 3], [64, 4]].map(([x, d]) => `<path class="a-rise d${d}" d="M${x} 33 c-5 -6 5 -10 0 -16 c-5 -6 5 -9 0 -14" fill="none" stroke="#d8ecff" stroke-width="3.2" stroke-linecap="round" opacity=".85"/>`).join("");
