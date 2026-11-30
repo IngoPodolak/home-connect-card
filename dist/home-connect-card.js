@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.18.0";
+const HC_VERSION = "1.19.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -1361,7 +1361,20 @@ function buildProfileModel(hass, g, cfg, lang, main) {
     const dehum = a.device_class === "dehumidifier";
     model.status = !okState(st) ? "offline" : on ? "run" : "off";
     model.running = false;
-    model.humidMode = !on ? "off" : act === "idle" ? "idle" : (act === "drying" || (dehum && act !== "humidifying")) ? "dry" : "humid";
+    // „Ziel erreicht“-Sensor (hass-dreo u. a.) gilt wie action = idle
+    const reachedS = find((e) => e.domain === "sensor" && /target.?(humidity.?)?reached|ziel.*erreicht/.test(e.k));
+    if (reachedS) used.add(reachedS.eid);
+    const reached = reachedS?.avail && /^(yes|on|true|ja)$/i.test(reachedS.st.state);
+    model.humidMode = !on ? "off" : (act === "idle" || reached) ? "idle" : (act === "drying" || (dehum && act !== "humidifying")) ? "dry" : "humid";
+    // Modusabhängig: manuell = feste Nebelstufe, Auto = Zielfeuchte, Schlafen = eigene Zielfeuchte (falls vorhanden)
+    const modeNow = String(a.mode || "").toLowerCase();
+    const manualMode = /^(normal|manual|manuell|mist|level|continuous)$/.test(modeNow);
+    const sleepMode = /sleep|schlaf|night|nacht/.test(modeNow);
+    const sleepTgt = find((e) => e.domain === "number" && /(sleep|schlaf).*(target|ziel|humid|feucht)|(target|ziel).*(sleep|schlaf)/.test(e.k));
+    if (sleepTgt) used.add(sleepTgt.eid);
+    const mistSel = find((e) => e.domain === "select" && /mist|nebel|fog/.test(e.k));
+    const mistNum = find((e) => e.domain === "number" && /mist|nebel|fog/.test(e.k));
+    if (mistSel && mistNum) used.add(mistNum.eid);
     model.color = model.humidMode === "dry" ? "#36cfc4" : "#5ac8fa";
     let cur = parseFloat(a.current_humidity);
     const humS = ovSt("humidity") || find((e) => e.domain === "sensor" && (e.st.attributes.device_class === "humidity" || /(^|_)humidity|luftfeuchte/.test(e.k)) && !/target|ziel/.test(e.k));
@@ -1382,21 +1395,33 @@ function buildProfileModel(hass, g, cfg, lang, main) {
     if (tankEmpty && okState(st)) model.banner = { kind: "error", title: T.tank_empty, text: T.tank_empty_t };
     model.ringPct = !isNaN(cur) ? Math.max(2, Math.min(100, cur)) : !isNaN(tgt) ? tgt : null;
     model.ringLabel = T.humidity;
-    const modeLab = a.mode ? attrLabel(hass, st, "mode", a.mode, lang) : null;
+    const modeLab = a.mode ? (/^(normal|manual)$/i.test(a.mode) ? (lang === "de" ? "Manuell" : "Manual") : attrLabel(hass, st, "mode", a.mode, lang)) : null;
     const stateLab = !on ? T.hv_off : model.humidMode === "idle" ? T.hu_idle : model.humidMode === "dry" ? T.hu_dry : act ? T.hu_humid : (modeLab || T.hu_on);
     const parts = [stateLab];
+    // Wirksames Ziel: Schlafmodus-Ziel, im manuellen Modus keins
+    const effT = manualMode ? NaN : sleepMode && sleepTgt?.avail ? parseFloat(sleepTgt.st.state) : tgt;
     if (on && modeLab && stateLab !== modeLab) parts.push(modeLab);
-    if (!isNaN(cur)) parts.push(on && !isNaN(tgt) ? `${Math.round(cur)} → ${Math.round(tgt)} %` : `${Math.round(cur)} %`);
+    if (on && manualMode && mistSel?.avail) parts.push(`${lang === "de" ? "Stufe" : "Level"} ${(() => { try { const f = hass.formatEntityState?.(mistSel.st); if (f && f !== mistSel.st.state) return f; } catch (e) { /* */ } return attrLabel(hass, mistSel.st, "mode", mistSel.st.state, lang); })()}`);
+    if (!isNaN(cur)) parts.push(on && !isNaN(effT) ? `${Math.round(cur)} → ${Math.round(effT)} %` : `${Math.round(cur)} %`);
     model.statusText = okState(st) ? parts.join(" · ") : T.offline;
     if (!isNaN(cur)) model.info.push({ label: T.humidity, value: `${Math.round(cur)} %`, big: true });
-    if (!isNaN(tgt)) model.info.push({ label: T.target_hum, value: `${Math.round(tgt)} %` });
+    if (!isNaN(effT)) model.info.push({ label: T.target_hum, value: `${Math.round(effT)} %` });
     if (tmpS?.avail) model.info.push({ label: T.temperature, value: `${tmpS.st.state} ${tmpS.st.attributes.unit_of_measurement || "°C"}` });
     if (!isNaN(wlPct)) model.consumables.unshift({ entity: wl.eid, label: T.water_tank, pct: Math.max(3, wlPct), text: `${Math.round(wlPct)} %`, level: wlPct < 10 ? "bad" : wlPct < 25 ? "warn" : "ok" });
     else if (tankB?.avail) model.consumables.unshift({ entity: tankB.eid, label: T.water_tank, pct: tankEmpty ? 6 : 85, text: tankEmpty ? T.tank_empty : T.ok, level: tankEmpty ? "bad" : "ok" });
     model.power = { entity: main.eid, on, svcDomain: "humidifier" };
-    if (!isNaN(tgt)) model.controls.setpoint = { entity: main.eid, kind: "stepper", label: T.target_hum, avail: okState(st), value: String(Math.round(tgt)), min, max, step: parseFloat(a.target_humidity_step) || 5, unit: "%", svc: ["humidifier", "set_humidity"], svcKey: "humidity" };
-    if (Array.isArray(a.available_modes) && a.available_modes.length) model.controls.hmode = { entity: main.eid, kind: "segment", label: T.mode, avail: okState(st), value: a.mode, options: a.available_modes, optionLabels: a.available_modes.map((o) => attrLabel(hass, st, "mode", o, lang)), svc: ["humidifier", "set_mode"], svcKey: "mode" };
-    for (const e of findAll((e) => e.domain === "select" && !e.cat && /level|speed|fan|stufe|mode|modus|mist|nebel/.test(e.k)).slice(0, 3)) ctlSel(e);
+    if (sleepMode && sleepTgt?.avail) {
+      const sa = sleepTgt.st.attributes;
+      model.controls.setpoint = { entity: sleepTgt.eid, kind: "stepper", label: T.target_hum, avail: true, value: String(Math.round(parseFloat(sleepTgt.st.state))), min: sa.min ?? min, max: sa.max ?? max, step: 5, unit: "%", domain: "number" };
+    } else if (!isNaN(tgt) && !manualMode) model.controls.setpoint = { entity: main.eid, kind: "stepper", label: T.target_hum, avail: okState(st), value: String(Math.round(tgt)), min, max, step: parseFloat(a.target_humidity_step) || 5, unit: "%", svc: ["humidifier", "set_humidity"], svcKey: "humidity" };
+    const modeLabel = (o) => /^(normal|manual)$/i.test(o) ? (lang === "de" ? "Manuell" : "Manual") : attrLabel(hass, st, "mode", o, lang);
+    if (Array.isArray(a.available_modes) && a.available_modes.length) model.controls.hmode = { entity: main.eid, kind: "segment", label: T.mode, avail: okState(st), value: a.mode, options: a.available_modes, optionLabels: a.available_modes.map(modeLabel), svc: ["humidifier", "set_mode"], svcKey: "mode" };
+    // Nebelstufe nur im manuellen Modus (sonst regelt das Gerät selbst)
+    for (const e of findAll((e) => e.domain === "select" && !e.cat && /level|speed|fan|stufe|mode|modus|mist|nebel|fog/.test(e.k)).slice(0, 3)) {
+      if (/mist|nebel|fog/.test(e.k) && !manualMode) { used.add(e.eid); continue; }
+      ctlSel(e);
+    }
+    if (manualMode && mistSel) model.mistKey = Object.keys(model.controls).find((k) => model.controls[k].entity === mistSel.eid) || null;
     const dispE = (ov.display && hass.states[ov.display] ? { eid: ov.display, st: hass.states[ov.display] } : null)
       || g.entities.find((e) => e.st && ["light", "switch"].includes(e.domain) && /display|anzeige|screen|led(?!_?brightness)|panel_?light/.test(e.k) && !/sound|ton|buzzer/.test(e.k));
     if (dispE) { model.display = { entity: dispE.eid, on: dispE.st.state === "on", avail: okState(dispE.st) }; model.options = model.options.filter((o) => o.entity !== dispE.eid); }
@@ -3070,6 +3095,7 @@ class HomeConnectCard extends HTMLElement {
     if (m.profile === "humidifier" || m.profile === "fan") {
       const c = m.controls;
       if (c.setpoint && m.status !== "off") items.push(`<span class="qb qstep"><button data-ctl="setpoint" data-step="-1" aria-label="−">${ic("minus", 14, 2.4)}</button><span class="stepval">${esc(this._fmtNum(c.setpoint, c.setpoint.value))}</span><button data-ctl="setpoint" data-step="1" aria-label="+">${ic("plus", 14, 2.4)}</button></span>`);
+      if (!c.setpoint && m.mistKey && c[m.mistKey] && m.status !== "off") items.push(sel(m.mistKey, c[m.mistKey], "humidifier", false, true));
       if (m.status !== "off") items.push(sel("hmode", c.hmode, m.profile === "fan" ? "purifier" : "humidifier", false, true));
       if (m.power) items.push(btn('data-act="power"', "power", m.power.on, T.power));
     } else if (m.profile === "climate") {
