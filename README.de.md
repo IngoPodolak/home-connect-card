@@ -19,7 +19,7 @@ Eine Home-Assistant-Dashboard-Karte für **Home-Connect-Geräte** (Bosch, Siemen
 - **Findet deine Geräte selbst.** Gerät im Editor auswählen, kein YAML nötig.
 - **Kombiniert mehrere Integrationen**, lokale Daten haben Vorrang:
   1. Home Connect Local (`homeconnect_ws`)
-  2. Home Connect Oven Private (`homeconnect_oven_private`): Kamera, Hinweise wie „Jetzt wenden“
+  2. [Home Connect Oven Private](https://github.com/joeblack2k/homeconnect-oven-private) (`homeconnect_oven_private`): Kamera, Hinweise wie „Jetzt wenden“, Kameratemperatur, Zeitraffer (aufnehmen, erstellen, ansehen). Hat dein Ofen vermutlich eine Kamera, aber diese Integration fehlt, zeigt die Karte einen Installationshinweis (Option `camera_hint`).
   3. Home Connect Alt (`home_connect_alt`)
   4. Home Connect (offizielle Integration, `home_connect`)
 
@@ -105,6 +105,7 @@ Demo-Typen: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `power_entity` / `energy_entity` | Sensoren eines Zwischensteckers für Leistung und Energie. Werden automatisch über den Namen gefunden (z. B. „Steckdose Spülmaschine“); `power_entity: none` schaltet ab. Während ein Programm läuft, zeigt die Karte Leistung, bisherigen Verbrauch und ungefähre Kosten |
 | `valetudo_topic` | MQTT-Basis-Topic eines Valetudo-Roboters, falls abweichend von `valetudo/<Kennung>` |
 | `camera_max_age` | Maximales Alter des Kamerabilds in Minuten (Standard 5) |
+| `camera_hint` | Hinweis zur Installation der Ofen-Kamera-Integration: `auto` (Standard, Öfen, die nach Kamera aussehen), `show`, `hide` |
 
 ### In einem Bubble-Card-Pop-up
 

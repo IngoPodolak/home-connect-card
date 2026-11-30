@@ -19,7 +19,7 @@ A Home Assistant dashboard card for **Home Connect appliances** (Bosch, Siemens,
 - **Finds your appliances by itself.** Pick the appliance in the visual editor, no YAML needed.
 - **Combines several integrations**, local data wins:
   1. Home Connect Local (`homeconnect_ws`)
-  2. Home Connect Oven Private (`homeconnect_oven_private`): camera, hints like "turn now"
+  2. [Home Connect Oven Private](https://github.com/joeblack2k/homeconnect-oven-private) (`homeconnect_oven_private`): camera, hints like "turn now", camera temperature, time-lapse (record, create, watch). If your oven seems to have a camera but this integration is missing, the card shows an install hint (option `camera_hint`).
   3. Home Connect Alt (`home_connect_alt`)
   4. Home Connect (official integration, `home_connect`)
 
@@ -105,6 +105,7 @@ Demo types: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `power_entity` / `energy_entity` | Smart plug sensors for power and energy. Found automatically by name (e.g. "Plug dishwasher"); `power_entity: none` turns it off. While a program runs, the card shows power, energy used so far and the approximate cost |
 | `valetudo_topic` | MQTT base topic of a Valetudo robot, if it differs from `valetudo/<id>` |
 | `camera_max_age` | Maximum camera image age in minutes (default 5) |
+| `camera_hint` | Hint to install the oven camera integration: `auto` (default, ovens that look camera-capable), `show`, `hide` |
 
 ### Inside a Bubble Card pop-up
 

@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.19.0";
+const HC_VERSION = "1.20.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -42,7 +42,9 @@ const I18N = {
     tab_clean: "Pflege", tab_drink: "Getränke", tab_world: "Kaffeewelt", tab_prog: "Programme",
     options: "Optionen", settings: "Einstellungen", consumables: "Status & Pflege", more: "Weitere Einstellungen",
     start: "Starten", pause_btn: "Pausieren", resume: "Fortsetzen", stop: "Stopp", power: "Ein/Aus", light: "Licht",
-    browning: "Bräunung", level: "Stufe", pick_prog: "Programm wählen", camera: "Kamera", live: "LIVE", recognized: "Gericht erkannt / vorgeschlagen", apply_start: "Starten",
+    browning: "Bräunung", level: "Stufe", pick_prog: "Programm wählen", camera: "Kamera", live: "LIVE", cam_disabled: "Kamera am Gerät ausgeschaltet", cam_on_btn: "Kamera einschalten", cam_off_btn: "Kamera aus", cam_error: "Kamerafehler",
+    tl_start: "Zeitraffer aufnehmen", tl_stop: "Aufnahme stoppen", tl_stop_n: "Aufnahme stoppen · {n} Bilder", tl_build: "Zeitraffer erstellen", tl_play: "Zeitraffer ansehen", tl_download: "Zeitraffer laden", tl_error: "Zeitraffer",
+    camhint_t: "Kamerabild im Ofen", camhint_d: "Dein Ofen hat vermutlich eine Kamera. Mit der Integration „Home Connect Oven Private“ zeigt die Karte das Bild, „Jetzt wenden“-Hinweise und Zeitraffer.", camhint_btn: "Integration installieren", recognized: "Gericht erkannt / vorgeschlagen", apply_start: "Starten",
     other_dish: "Anderes Gericht", target: "Ziel", temperature: "Temperatur", duration: "Dauer", start_in: "Startzeit",
     now: "Sofort", local: "LOKAL", cloud: "CLOUD", both: "LOKAL + CLOUD", door_open: "Tür offen", door_closed: "Tür zu",
     beans: "Bohnenmenge", fill: "Füllmenge", ratio: "Kaffee / Milch", coffee: "Kaffee", milk: "Milch",
@@ -51,7 +53,7 @@ const I18N = {
     energy: "Energie", water: "Wasser", phase: "Phase", turn_food: "Jetzt wenden",
     show_all: "Alle {n} anzeigen", show_less: "Weniger anzeigen", ago: "vor {t}", refresh: "Aktualisieren",
     cam_old: "Kamerabild ist älter als {m} min", idos: "i-DOS Dosierung", detergent: "Waschmittel", softener: "Weichspüler",
-    left: "noch {n}", m_idos: "i-DOS", days: "Tagen", e_camage: "Kamerabild max. Alter (Minuten)",
+    left: "noch {n}", m_idos: "i-DOS", days: "Tagen", e_camage: "Kamerabild max. Alter (Minuten)", e_camhint: "Hinweis auf Ofen-Kamera-Integration", ch_auto: "Automatisch (Ofen mit Kamera)", ch_show: "Immer anzeigen", ch_hide: "Nie anzeigen",
     no_device: "Kein Gerät gewählt", choose_device: "Bitte im Karten-Editor ein Home-Connect-Gerät oder einen Demo-Typ wählen.",
     not_found: "Gerät nicht gefunden", demo: "DEMO", demo_note: "Demo – keine echte Steuerung",
     ok: "OK", low: "Bald leer", empty: "Leer", full: "Voll", not_inserted: "Fehlt", needed: "Fällig",
@@ -88,7 +90,9 @@ const I18N = {
     tab_clean: "Care", tab_drink: "Drinks", tab_world: "Coffee world", tab_prog: "Programs",
     options: "Options", settings: "Settings", consumables: "Status & care", more: "More settings",
     start: "Start", pause_btn: "Pause", resume: "Resume", stop: "Stop", power: "Power", light: "Light",
-    browning: "Browning", level: "Level", pick_prog: "choose a program", camera: "Camera", live: "LIVE", recognized: "Dish detected / suggested", apply_start: "Start",
+    browning: "Browning", level: "Level", pick_prog: "choose a program", camera: "Camera", live: "LIVE", cam_disabled: "Camera switched off on the appliance", cam_on_btn: "Turn camera on", cam_off_btn: "Camera off", cam_error: "Camera error",
+    tl_start: "Record time-lapse", tl_stop: "Stop recording", tl_stop_n: "Stop recording · {n} frames", tl_build: "Create time-lapse", tl_play: "Watch time-lapse", tl_download: "Fetch time-lapse", tl_error: "Time-lapse",
+    camhint_t: "Oven camera", camhint_d: "Your oven probably has a camera. With the \"Home Connect Oven Private\" integration the card shows the picture, \"turn now\" hints and time-lapses.", camhint_btn: "Install integration", recognized: "Dish detected / suggested", apply_start: "Start",
     other_dish: "Other dish", target: "Target", temperature: "Temperature", duration: "Duration", start_in: "Start time",
     now: "Now", local: "LOCAL", cloud: "CLOUD", both: "LOCAL + CLOUD", door_open: "Door open", door_closed: "Door closed",
     beans: "Bean amount", fill: "Fill quantity", ratio: "Coffee / milk", coffee: "Coffee", milk: "Milk",
@@ -97,7 +101,7 @@ const I18N = {
     energy: "Energy", water: "Water", phase: "Phase", turn_food: "Turn food now",
     show_all: "Show all {n}", show_less: "Show less", ago: "{t} ago", refresh: "Refresh",
     cam_old: "Camera image is older than {m} min", idos: "i-DOS dosing", detergent: "Detergent", softener: "Softener",
-    left: "{n} left", m_idos: "i-DOS", days: "days", e_camage: "Camera image max. age (minutes)",
+    left: "{n} left", m_idos: "i-DOS", days: "days", e_camage: "Camera image max. age (minutes)", e_camhint: "Hint for the oven camera integration", ch_auto: "Automatic (oven with camera)", ch_show: "Always show", ch_hide: "Never show",
     no_device: "No device selected", choose_device: "Choose a Home Connect device or a demo type in the card editor.",
     not_found: "Device not found", demo: "DEMO", demo_note: "Demo – no real control",
     ok: "OK", low: "Low", empty: "Empty", full: "Full", not_inserted: "Missing", needed: "Due",
@@ -248,6 +252,14 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const canon = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const norm = (s) => String(s ?? "").toLowerCase()
   .replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
+// Dateipfad/URL eines Videos in eine im Browser abspielbare Adresse umwandeln
+function hcMediaUrl(v) {
+  const s = String(v ?? "").trim();
+  if (!s || BAD.has(s.toLowerCase())) return null;
+  if (/^https?:\/\//i.test(s) || /^\/(local|api)\//.test(s)) return s;
+  const m = /^\/?config\/www\/(.+)$/.exec(s) || /^\/?homeassistant\/www\/(.+)$/.exec(s) || /^www\/(.+)$/.exec(s);
+  return m ? `/local/${m[1]}` : null;
+}
 const BAD = new Set(["unavailable", "unknown", "", "none", undefined, null]);
 const okState = (st) => st && !BAD.has(st.state);
 const lastSeg = (v) => String(v ?? "").split(".").pop();
@@ -500,6 +512,19 @@ const CONCEPTS = {
   snapTime: { d: ["sensor"], re: /image_acquisition_time|last_snapshot_time|snapshot_time|image_time/ },
   snapAge: { d: ["sensor"], re: /snapshot_age|image_age/ },
   camRefresh: { d: ["button"], re: /refresh_snapshot|refresh_image|snapshot_refresh|refresh_camera/ },
+  camEnabled: { d: ["switch"], re: /camera_?enabled|kamera_?(aktiv|ein)/ },
+  camState: { d: ["sensor"], re: /camera_?state|kamera_?status/, not: /enabled/ },
+  camTemp: { d: ["sensor"], re: /camera_?temp|kamera_?temp/ },
+  tlRec: { d: ["binary_sensor"], re: /timelapse_?recording|zeitraffer_?aufnahme/ },
+  tlStart: { d: ["button"], re: /start_\w*timelapse|timelapse_?start/ },
+  tlStop: { d: ["button"], re: /stop_\w*timelapse|timelapse_?stop/ },
+  tlBuild: { d: ["button"], re: /build_\w*timelapse|timelapse_?build/ },
+  tlDownload: { d: ["button"], re: /download_\w*timelapse/ },
+  tlFrames: { d: ["sensor"], re: /timelapse_?frame_?count/ },
+  tlFile: { d: ["sensor"], re: /local_?timelapse_?file/ },
+  tlLatest: { d: ["sensor"], re: /latest_?timelapse_?file/ },
+  tlAvail: { d: ["binary_sensor"], re: /timelapse_?available/ },
+  tlError: { d: ["sensor"], re: /timelapse_?error/ },
   browning: { d: ["sensor", "select"], re: /browning|braunung|bräunung/ },
   idosLevel: { d: ["sensor"], re: /i_?dos|dosier/, not: /active|aktiv/ },
   idosSwitch: { d: ["switch", "select"], re: /i_?dos|auto_?dos|dosier|stain|flecken/ },
@@ -752,6 +777,34 @@ function buildModel(hass, g, cfg, lang) {
     if (rb) model.camRefresh = rb.eid;
     model.camMax = (parseFloat(cfg.camera_max_age) || 5) * 60;
     model.camStale = model.camTime != null && (Date.now() - model.camTime) / 1000 > model.camMax;
+    // Kamera ein/aus (Oven Private: Schalter ist je nach Gerät nur lesbar)
+    const ce = P("camEnabled");
+    if (ce?.avail) model.camEnabled = { entity: ce.eid, on: ce.st.state === "on", control: ce.st.attributes?.raw?.constraints?.access !== "read" };
+    const cs = P("camState");
+    if (cs?.avail && /error|fehler/i.test(cs.st.state)) model.camError = true;
+    const ct = P("camTemp");
+    if (ct?.avail && !isNaN(parseFloat(ct.st.state))) model.camTemp = Math.round(parseFloat(ct.st.state));
+    // Zeitraffer (lokal aufgenommen bzw. aus der Cloud)
+    const tlRec = P("tlRec"), tlStart = P("tlStart"), tlStop = P("tlStop"), tlBuild = P("tlBuild"), tlDl = P("tlDownload");
+    const tlFrames = P("tlFrames"), tlFile = P("tlFile"), tlLatest = P("tlLatest"), tlAvail = P("tlAvail"), tlErr = P("tlError");
+    if (tlRec || tlStart || tlFile || tlLatest) {
+      const url = hcMediaUrl(tlRec?.st?.attributes?.output_url) || hcMediaUrl(tlFile?.avail ? tlFile.st.state : null) || hcMediaUrl(tlLatest?.avail ? tlLatest.st.state : null);
+      const frames = tlFrames?.avail ? parseInt(tlFrames.st.state, 10) : (tlRec?.st?.attributes?.frame_count ?? null);
+      model.timelapse = {
+        recording: tlRec?.st?.state === "on",
+        frames: Number.isFinite(frames) ? frames : null,
+        start: tlStart?.eid, stop: tlStop?.eid, build: tlBuild?.eid,
+        download: tlAvail?.st?.state === "on" && tlDl ? tlDl.eid : null,
+        url,
+        error: tlErr?.avail && tlErr.st.state && !/^(none|ok|kein)/i.test(tlErr.st.state) ? tlErr.st.state : null,
+      };
+    }
+  } else if (model.type === "oven" && !(g.platforms || []).includes("homeconnect_oven_private")) {
+    // Hinweis: Ofen mit Kamera, aber ohne Integration „Home Connect Oven Private“
+    const txt = (g.devices || []).map((d) => `${d.dev.model || ""} ${d.dev.model_id || ""}`).join(" ");
+    const capable = /\b(HB|HM|HN|HS|CM|CS)[A-Z]?9[5-7]8/i.test(txt) || g.entities.some((e) => /camera|kamera/.test(e.k || ""));
+    const ch = cfg.camera_hint === true ? "show" : cfg.camera_hint === false ? "hide" : (cfg.camera_hint || "auto");
+    if (ch === "show" || (ch !== "hide" && capable)) model.camHint = true;
   }
 
   // Bräunungsgrad (z. B. Pizza mit Bräunungserkennung): Cooking.Oven.EnumType.Browning.Level04 → 4
@@ -1521,7 +1574,7 @@ function demoModel(type, lang, cfg, state) {
       { entity: "demo", label: lang === "de" ? "Kindersicherung" : "Child lock", on: false, avail: true }];
     m.consumables = [{ label: T.water_tank, level: "ok", text: T.ok, pct: 90 }];
     m.light = { entity: "demo", on: true, control: true };
-    m.camera = "demo"; m.camTime = Date.now() - 95000; m.camMax = 300;
+    m.camera = "demo"; m.camTime = Date.now() - 95000; m.camMax = 300; m.timelapse = { recording: false, frames: null, start: "demo", stop: "demo", build: null, download: null, url: null };
     m.door = "closed";
   } else if (type === "dishwasher") {
     m.programs = progs(["eco50", "auto2", "intensiv70", "quick45", "glas40", "prerinse", "nightwash", "machinecare"], "prog");
@@ -1761,6 +1814,11 @@ const ICON = {
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', drop: '<path d="M12 3c-3.5 4.5-6 7.6-6 10.5a6 6 0 0 0 12 0C18 10.6 15.5 7.5 12 3z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', door: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="15" cy="12" r="1"/>',
   turn: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+  play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+  rec: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>',
+  alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  camoff: '<path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 3l18 18"/>',
 };
 const ic = (name, size = 20, sw = 1.8) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ICON.generic}</svg>`;
 
@@ -2523,7 +2581,15 @@ button{font:inherit;color:inherit}
 .mlabel:not(.on) svg{opacity:0}
 .mlabel.on{background:var(--hc-accent);color:#141414;border-color:transparent}
 .cam.map .camrf{right:10px;bottom:10px}
-.cam.stale{cursor:default;background:var(--hc-card)}.cam.stale .ph{color:var(--hc-muted);text-align:center;padding:12px}
+.cam.stale{cursor:default;background:var(--hc-card)}
+.cambar{margin-top:8px}
+.camnote{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--hc-muted)}
+.camhint{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:var(--hc-radius);background:var(--hc-card);color:var(--hc-muted)}
+.camhint>svg{flex:none;margin-top:2px;color:var(--hc-accent,currentColor)}
+.camhint .t{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35}
+.camhint .t b{color:var(--hc-text,inherit);font-size:14px}
+.camhint .t a{align-self:flex-start;text-decoration:none;margin-top:4px}
+.camhint .x{flex:none;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center}.cam.stale .ph{color:var(--hc-muted);text-align:center;padding:12px}
 .banner{background:color-mix(in srgb,var(--hc-accent) 12%,var(--hc-card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hc-accent) 55%,transparent)}
 .btitle{font-size:12px;color:var(--hc-accent);font-weight:600}.btext{font-size:16px;font-weight:700}
 .hero{display:flex;align-items:center;gap:16px}
@@ -2970,7 +3036,7 @@ class HomeConnectCard extends HTMLElement {
     }
     const T = I18N[this.lang];
     const live = m ? { state: this._statusText(m, T) } : null;
-    const sm = m && { ...m, camTime: null, end: null, remaining: m.remaining != null, progress: m.progress != null, temp: m.temp ? { ...m.temp, current: m.temp.current != null } : null, statusText: null };
+    const sm = m && { ...m, camTime: null, end: null, remaining: m.remaining != null, progress: m.progress != null, temp: m.temp ? { ...m.temp, current: m.temp.current != null } : null, camTemp: m.camTemp != null, statusText: null };
     const sig = JSON.stringify([sm, this._config.glass ? 0 : JSON.stringify(this._glass()), this._plansSig, this._plan && { c: this._plan.calls.length, w: this._plan.when }, this._ui.tab, this._ui.demoSel, this._config, this._hass?.themes?.darkMode, this.lang]);
     if (sig === this._sig) { this._updateLive(m, live); return; }
     this._sig = sig;
@@ -2987,6 +3053,7 @@ class HomeConnectCard extends HTMLElement {
     if (m.remaining != null) set(".hc-rem", fmtDur(m.remaining, this.lang));
     if (m.end) set(".hc-end", fmtClock(m.end));
     if (m.temp?.current != null) set(".hc-temp", `${m.temp.current}`);
+    else if (m.camTemp != null) set(".hc-camtemp", `${m.camTemp}`);
     if (live) set(".hc-state", live.state);
     const arc = R.querySelector(".hc-arc");
     if (arc) {
@@ -3154,29 +3221,62 @@ class HomeConnectCard extends HTMLElement {
     };
     if (img.complete) apply(); else img.addEventListener("load", apply, { once: true });
   }
+  _camHintDismissed(m) { try { return localStorage.getItem(`hc-camhint-${m.key}`) === "1"; } catch (e) { return false; } }
+  _camBar(m, T) {
+    const tl = m.timelapse, ce = m.camEnabled;
+    const btn = (act, icon, label, on) => `<button class="chip${on ? " on" : ""}" data-act="${act}">${ic(icon, 16, 2)}<span>${esc(label)}</span></button>`;
+    const parts = [];
+    if (ce?.control && ce.on) parts.push(btn("camtoggle", "camera", T.cam_off_btn));
+    if (tl) {
+      if (tl.recording) parts.push(btn("tlstop", "stop", tl.frames != null ? T.tl_stop_n.replace("{n}", tl.frames) : T.tl_stop, true));
+      else if (tl.start && ce?.on !== false) parts.push(btn("tlstart", "rec", T.tl_start));
+      if (!tl.recording && tl.build && tl.frames > 0 && !tl.url) parts.push(btn("tlbuild", "slides", T.tl_build));
+      if (tl.url) parts.push(btn("tlplay", "play", T.tl_play));
+      if (tl.download && !tl.url) parts.push(btn("tldl", "download", T.tl_download));
+    }
+    const err = tl?.error ? `<div class="camnote">${ic("alert", 14, 2)}<span>${esc(T.tl_error)}: ${esc(tl.error)}</span></div>` : "";
+    return parts.length || err ? `<div class="chips cambar">${parts.join("")}</div>${err}` : "";
+  }
   _m_camera(m, T) {
-    if (!m.camera) return "";
+    const out = this._camView(m, T);
+    return out && /class="chips cambar"|class="camnote"/.test(out) ? `<div class="camwrap">${out}</div>` : out;
+  }
+  _camView(m, T) {
+    if (!m.camera) {
+      if (!m.camHint || this._camHintDismissed(m)) return "";
+      const url = "https://my.home-assistant.io/redirect/hacs_repository/?owner=joeblack2k&repository=homeconnect-oven-private&category=integration";
+      return `<div class="camhint">${ic("camera", 22, 1.6)}<div class="t"><b>${esc(T.camhint_t)}</b><span>${esc(T.camhint_d)}</span>
+        <a class="sub on" href="${url}" target="_blank" rel="noopener">${esc(T.camhint_btn)}</a></div>
+        <button class="sub x" data-act="camhintx" aria-label="${esc(T.close || "×")}">${ic("close", 16, 2)}</button></div>`;
+    }
     if (m.mapRooms?.length && (m.demo || !m.camStale)) {
       const pic = m.demo ? m.mapPic : this._hass.states[m.camera]?.attributes?.entity_picture;
       if (pic) return this._mapView(m, pic, T);
     }
-    if (m.demo) return `<div class="cam" data-act="cam"><div class="ph" style="background:linear-gradient(160deg,#2a1d14,#120c08)">${ic("camera", 34, 1.5)}<span>${esc(T.camera)} (Demo)</span></div><span class="badge tl" style="background:rgba(255,92,92,.9);color:#fff">● ${T.live}</span>${m.temp?.current != null ? `<span class="badge tr" style="background:rgba(0,0,0,.55);color:#fff;height:26px;font-size:12px"><span class="hc-temp">${m.temp.current}</span> °C</span>` : ""}${m.camTime ? `<span class="badge bl" style="background:rgba(0,0,0,.6);color:#fff;height:26px;font-size:12px">${ic("clock", 13, 2)}<span class="hc-camage">${esc(this._ago(m.camTime))}</span></span>` : ""}<button class="sub camrf" data-act="camrefresh" aria-label="${esc(T.refresh)}">${ic("refresh", 18, 2)}</button></div>`;
+    if (m.demo) return `<div class="cam" data-act="cam"><div class="ph" style="background:linear-gradient(160deg,#2a1d14,#120c08)">${ic("camera", 34, 1.5)}<span>${esc(T.camera)} (Demo)</span></div><span class="badge tl" style="background:rgba(255,92,92,.9);color:#fff">● ${T.live}</span>${m.temp?.current != null ? `<span class="badge tr" style="background:rgba(0,0,0,.55);color:#fff;height:26px;font-size:12px"><span class="hc-temp">${m.temp.current}</span> °C</span>` : ""}${m.camTime ? `<span class="badge bl" style="background:rgba(0,0,0,.6);color:#fff;height:26px;font-size:12px">${ic("clock", 13, 2)}<span class="hc-camage">${esc(this._ago(m.camTime))}</span></span>` : ""}<button class="sub camrf" data-act="camrefresh" aria-label="${esc(T.refresh)}">${ic("refresh", 18, 2)}</button></div>${this._camBar(m, T)}`;
     const st = this._hass.states[m.camera];
     const pic = st?.attributes?.entity_picture;
     const live = st && ["streaming", "recording"].includes(st.state);
     if (!st || st.state === "unavailable") return "";
+    const bar = this._camBar(m, T);
+    if (m.camEnabled && !m.camEnabled.on) {
+      return `<div class="cam stale"><div class="ph">${ic("camoff", 30, 1.5)}<span>${esc(T.cam_disabled)}</span>
+        ${m.camEnabled.control ? `<button class="sub on" data-act="camtoggle" style="margin-top:6px">${ic("camera", 18, 2)}${esc(T.cam_on_btn)}</button>` : ""}</div></div>${bar}`;
+    }
+    const tempV = m.running ? (m.temp?.current ?? m.camTemp) : null;
+    const errB = m.camError ? `<span class="badge tl" style="background:rgba(255,160,0,.92);color:#111">${ic("alert", 13, 2)} ${esc(T.cam_error)}</span>` : "";
     const age = m.camTime != null ? `<span class="badge bl" style="background:rgba(0,0,0,.6);color:#fff;height:26px;font-size:12px">${ic("clock", 13, 2)}<span class="hc-camage">${esc(this._ago(m.camTime))}</span></span>` : "";
     if (m.camStale) {
       return `<div class="cam stale"><div class="ph">${ic("camera", 30, 1.5)}<span>${esc(T.cam_old.replace("{m}", Math.round(m.camMax / 60)))}</span>
-        <button class="sub on" data-act="camrefresh" style="margin-top:6px">${ic("refresh", 18, 2)}${esc(T.refresh)}</button></div>${age}</div>`;
+        <button class="sub on" data-act="camrefresh" style="margin-top:6px">${ic("refresh", 18, 2)}${esc(T.refresh)}</button></div>${age}</div>${bar}`;
     }
     // Seitenverhältnis wie das echte Kamerabild (Backofen-Kameras liefern z. B. 4:3 statt 16:9)
     const ar = (window.__hcCamAR || {})[m.camera];
     const arJs = `var r=this.naturalWidth+'/'+this.naturalHeight;if(this.naturalWidth){this.parentNode.style.aspectRatio=r;(window.__hcCamAR=window.__hcCamAR||{})['${esc(m.camera)}']=r;}`;
     return `<div class="cam" data-act="cam"${ar ? ` style="aspect-ratio:${ar}"` : ""}>${pic ? `<div class="ph">${ic("camera", 34, 1.5)}<span>${esc(T.camera)}</span></div><img data-src="${esc(pic)}" src="${esc(pic)}" alt="" loading="lazy" style="position:relative" onload="${arJs}" onerror="this.style.display='none'">` : `<div class="ph">${ic("camera", 34, 1.5)}<span>${esc(T.camera)}</span></div>`}
-      ${live ? `<span class="badge tl" style="background:rgba(255,92,92,.9);color:#fff">● ${T.live}</span>` : ""}
-      ${m.temp?.current != null && m.running ? `<span class="badge tr" style="background:rgba(0,0,0,.55);color:#fff;height:26px;font-size:12px"><span class="hc-temp">${m.temp.current}</span> °C</span>` : ""}
-      ${age}<button class="sub camrf" data-act="camrefresh" aria-label="${esc(T.refresh)}">${ic("refresh", 18, 2)}</button></div>`;
+      ${errB || (live ? `<span class="badge tl" style="background:rgba(255,92,92,.9);color:#fff">● ${T.live}</span>` : "")}
+      ${tempV != null ? `<span class="badge tr" style="background:rgba(0,0,0,.55);color:#fff;height:26px;font-size:12px"><span class="${m.temp?.current != null ? "hc-temp" : "hc-camtemp"}">${tempV}</span> °C</span>` : ""}
+      ${age}<button class="sub camrf" data-act="camrefresh" aria-label="${esc(T.refresh)}">${ic("refresh", 18, 2)}</button></div>${bar}`;
   }
   _ago(t) {
     const T = I18N[this.lang];
@@ -3769,6 +3869,22 @@ class HomeConnectCard extends HTMLElement {
     history.pushState(null, "", path);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
+  async _playVideo(url) {
+    let src = url;
+    if (/^\/api\//.test(url) && this._hass?.callWS) {
+      try { src = (await this._hass.callWS({ type: "auth/sign_path", path: url, expires: 3600 })).path; } catch (e) { /* ungesigned versuchen */ }
+    }
+    // Overlay direkt im Dokument, damit es Neuzeichnen der Karte übersteht
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px";
+    ov.innerHTML = `<video src="${esc(src)}" controls autoplay playsinline loop style="max-width:100%;max-height:100%;border-radius:12px;background:#000"></video>
+      <button aria-label="×" style="position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center">${ic("close", 18, 2)}</button>`;
+    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = (ev) => { if (ev.key === "Escape") close(); };
+    ov.addEventListener("click", (ev) => { if (ev.target === ov || ev.target.closest("button")) close(); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(ov);
+  }
   _action(act) {
     const m = this._m; if (!m) return;
     const a = m.actions;
@@ -3783,6 +3899,22 @@ class HomeConnectCard extends HTMLElement {
         if (m.camRefresh) this._call("button", "press", { entity_id: m.camRefresh });
         else this._call("homeassistant", "update_entity", { entity_id: m.camera });
         this._toast("↻"); break;
+      case "camhintx":
+        try { localStorage.setItem(`hc-camhint-${m.key}`, "1"); } catch (e) { /* */ }
+        this._sig = ""; this._update(true); break;
+      case "camtoggle":
+        if (m.demo) { this._toast(I18N[this.lang].demo_note); break; }
+        if (m.camEnabled?.control) this._call("switch", m.camEnabled.on ? "turn_off" : "turn_on", { entity_id: m.camEnabled.entity }); break;
+      case "tlstart": case "tlstop": case "tlbuild": case "tldl": {
+        if (m.demo) { this._toast(I18N[this.lang].demo_note); break; }
+        const tl = m.timelapse || {};
+        const eid = { tlstart: tl.start, tlstop: tl.stop, tlbuild: tl.build, tldl: tl.download }[act];
+        if (eid) { this._call("button", "press", { entity_id: eid }); this._toast("✓"); }
+        break;
+      }
+      case "tlplay":
+        if (m.demo || !m.timelapse?.url) { this._toast(I18N[this.lang].demo_note); break; }
+        this._playVideo(m.timelapse.url); break;
       case "light":
         if (!m.light?.control) break;
         if (m.demo) { this._ui.demoLight = !this._ui.demoLight; this._toast(I18N[this.lang].demo_note); break; }
@@ -4136,6 +4268,7 @@ class HomeConnectCardEditor extends HTMLElement {
       { name: "valetudo_topic", selector: { text: {} } },
       { name: "schedule_calendar", selector: { entity: { domain: "calendar" } } },
       { name: "camera_max_age", selector: { number: { min: 1, max: 1440, mode: "box", unit_of_measurement: "min" } } },
+      { name: "camera_hint", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: T.ch_auto }, { value: "show", label: T.ch_show }, { value: "hide", label: T.ch_hide }] } } },
       { name: "hide", selector: { select: { multiple: true, mode: "list", options: MODULES.map((m) => ({ value: m, label: T[`m_${m}`] || m })) } } },
       { name: "extra_entities", selector: { entity: { multiple: true } } },
       { name: "entities", type: "expandable", title: T.e_roles, schema: [
@@ -4147,7 +4280,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
