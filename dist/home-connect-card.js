@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.21.0";
+const HC_VERSION = "1.21.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -42,8 +42,8 @@ const I18N = {
     tab_clean: "Pflege", tab_drink: "Getränke", tab_world: "Kaffeewelt", tab_prog: "Programme",
     options: "Optionen", settings: "Einstellungen", consumables: "Status & Pflege", more: "Weitere Einstellungen",
     start: "Starten", pause_btn: "Pausieren", resume: "Fortsetzen", stop: "Stopp", power: "Ein/Aus", light: "Licht",
-    browning: "Bräunung", level: "Stufe", pick_prog: "Programm wählen", camera: "Kamera", live: "LIVE", cam_disabled: "Kamera am Gerät ausgeschaltet", cam_on_btn: "Kamera einschalten", cam_off_btn: "Kamera aus", cam_error: "Kamerafehler",
-    tl_start: "Zeitraffer aufnehmen", tl_stop: "Aufnahme stoppen", tl_stop_n: "Aufnahme stoppen · {n} Bilder", tl_build: "Zeitraffer erstellen", tl_play: "Zeitraffer ansehen", tl_download: "Zeitraffer laden", tl_error: "Zeitraffer",
+    browning: "Bräunung", level: "Stufe", pick_prog: "Programm wählen", camera: "Kamera", live: "LIVE", waiting_dev: "Warte auf das Gerät …", cam_disabled: "Kamera am Gerät ausgeschaltet", cam_on_btn: "Kamera einschalten", cam_off_btn: "Kamera aus", cam_error: "Kamerafehler",
+    tl_start: "Zeitraffer aufnehmen", tl_stop: "Aufnahme stoppen", tl_stop_n: "Aufnahme stoppen · {n} Bilder", tl_build: "Zeitraffer erstellen", tl_play: "Zeitraffer ansehen", tl_download: "Zeitraffer laden", tl_error: "Zeitraffer", tl_rec_note: "Aufnahme läuft – ein neues Bild kommt hinzu, sobald der Ofen ein neues Foto hochlädt (meist alle 1–5 Minuten). Beim Stoppen wird das Video erstellt.",
     camhint_t: "Kamerabild im Ofen", camhint_d: "Dein Ofen hat vermutlich eine Kamera. Mit der Integration „Home Connect Oven Private“ zeigt die Karte das Bild, „Jetzt wenden“-Hinweise und Zeitraffer.", camhint_btn: "Integration installieren", recognized: "Gericht erkannt / vorgeschlagen", apply_start: "Starten",
     other_dish: "Anderes Gericht", target: "Ziel", temperature: "Temperatur", duration: "Dauer", start_in: "Startzeit",
     now: "Sofort", local: "LOKAL", cloud: "CLOUD", both: "LOKAL + CLOUD", door_open: "Tür offen", door_closed: "Tür zu",
@@ -90,8 +90,8 @@ const I18N = {
     tab_clean: "Care", tab_drink: "Drinks", tab_world: "Coffee world", tab_prog: "Programs",
     options: "Options", settings: "Settings", consumables: "Status & care", more: "More settings",
     start: "Start", pause_btn: "Pause", resume: "Resume", stop: "Stop", power: "Power", light: "Light",
-    browning: "Browning", level: "Level", pick_prog: "choose a program", camera: "Camera", live: "LIVE", cam_disabled: "Camera switched off on the appliance", cam_on_btn: "Turn camera on", cam_off_btn: "Camera off", cam_error: "Camera error",
-    tl_start: "Record time-lapse", tl_stop: "Stop recording", tl_stop_n: "Stop recording · {n} frames", tl_build: "Create time-lapse", tl_play: "Watch time-lapse", tl_download: "Fetch time-lapse", tl_error: "Time-lapse",
+    browning: "Browning", level: "Level", pick_prog: "choose a program", camera: "Camera", live: "LIVE", waiting_dev: "Waiting for the appliance …", cam_disabled: "Camera switched off on the appliance", cam_on_btn: "Turn camera on", cam_off_btn: "Camera off", cam_error: "Camera error",
+    tl_start: "Record time-lapse", tl_stop: "Stop recording", tl_stop_n: "Stop recording · {n} frames", tl_build: "Create time-lapse", tl_play: "Watch time-lapse", tl_download: "Fetch time-lapse", tl_error: "Time-lapse", tl_rec_note: "Recording – a new frame is added whenever the oven uploads a new photo (usually every 1–5 minutes). Stopping creates the video.",
     camhint_t: "Oven camera", camhint_d: "Your oven probably has a camera. With the \"Home Connect Oven Private\" integration the card shows the picture, \"turn now\" hints and time-lapses.", camhint_btn: "Install integration", recognized: "Dish detected / suggested", apply_start: "Start",
     other_dish: "Other dish", target: "Target", temperature: "Temperature", duration: "Duration", start_in: "Start time",
     now: "Now", local: "LOCAL", cloud: "CLOUD", both: "LOCAL + CLOUD", door_open: "Door open", door_closed: "Door closed",
@@ -253,6 +253,7 @@ const canon = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const norm = (s) => String(s ?? "").toLowerCase()
   .replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
 // Dateipfad/URL eines Videos in eine im Browser abspielbare Adresse umwandeln
+const _selMem = new Map(); // Gerät -> zuletzt ausgewähltes Programm {raw, t}
 function hcMediaUrl(v) {
   const s = String(v ?? "").trim();
   if (!s || BAD.has(s.toLowerCase())) return null;
@@ -701,6 +702,8 @@ function buildModel(hass, g, cfg, lang) {
   const progSource = optSources[0] || null;
   const writable = selList.filter((e) => e.avail).sort((a, b) => a.rank - b.rank);
   model.programSelects = writable.map((e) => ({ entity: e.eid, options: e.st.attributes.options || [] }));
+  // kurzzeitig nicht verfügbare Auswahllisten (lokale Integration) als Ausweichziel anhängen
+  for (const e of selList) if (!e.avail && Array.isArray(e.st?.attributes?.options) && e.st.attributes.options.length && !model.programSelects.some((x) => x.entity === e.eid)) model.programSelects.push({ entity: e.eid, options: e.st.attributes.options, flaky: true });
   if (progSource) {
     const seen = new Set();
     for (const raw of progSource.st.attributes.options) {
@@ -719,7 +722,13 @@ function buildModel(hass, g, cfg, lang) {
   const progNameS = P("programName");
   const pickRaw = (arr) => arr.map((e) => e.st.state).find((v) => v && !BAD.has(v));
   const rawActive = pickRaw(actives);
-  const rawSelected = pickRaw(sels) || (selSensor?.avail ? selSensor.st.state : null);
+  let rawSelected = pickRaw(sels) || (selSensor?.avail ? selSensor.st.state : null);
+  // Lokale Integrationen melden das ausgewählte Programm oft nur sekundenweise (Wechsel auf „nicht verfügbar“):
+  // zuletzt gesehenes bzw. in der Karte gewähltes Programm 3 Minuten merken, solange nichts läuft
+  const mem = _selMem.get(g.key);
+  if (rawSelected) _selMem.set(g.key, { raw: rawSelected, t: Date.now() });
+  else if (mem && !model.running && Date.now() - mem.t < 180000 && !["run", "pause", "delayedstart", "finished", "off"].includes(status)) { rawSelected = mem.raw; model.selSticky = true; }
+  if (model.running) _selMem.delete(g.key);
   const rawProg = model.running ? (rawActive || rawSelected) : (rawSelected || rawActive);
   if (rawProg) {
     const info = progInfo(rawProg);
@@ -2620,6 +2629,7 @@ button{font:inherit;color:inherit}
 .cam.stale{cursor:default;background:var(--hc-card)}
 .cambar{margin-top:8px}
 .camnote{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--hc-muted)}
+.recdot{flex:none;width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:hcrec 1.2s ease-in-out infinite}@keyframes hcrec{50%{opacity:.25}}
 .camhint{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:var(--hc-radius);background:var(--hc-card);color:var(--hc-muted)}
 .camhint>svg{flex:none;margin-top:2px;color:var(--hc-accent,currentColor)}
 .camhint .t{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35}
@@ -3289,7 +3299,8 @@ class HomeConnectCard extends HTMLElement {
       if (tl.url) parts.push(btn("tlplay", "play", T.tl_play));
       if (tl.download && !tl.url) parts.push(btn("tldl", "download", T.tl_download));
     }
-    const err = tl?.error ? `<div class="camnote">${ic("alert", 14, 2)}<span>${esc(T.tl_error)}: ${esc(tl.error)}</span></div>` : "";
+    const err = tl?.error ? `<div class="camnote">${ic("alert", 14, 2)}<span>${esc(T.tl_error)}: ${esc(tl.error)}</span></div>`
+      : tl?.recording ? `<div class="camnote"><span class="recdot"></span><span>${esc(T.tl_rec_note)}</span></div>` : "";
     return parts.length || err ? `<div class="chips cambar">${parts.join("")}</div>${err}` : "";
   }
   _m_camera(m, T) {
@@ -3329,7 +3340,7 @@ class HomeConnectCard extends HTMLElement {
     const ar = (window.__hcCamAR || {})[m.camera];
     const arJs = `var r=this.naturalWidth+'/'+this.naturalHeight;if(this.naturalWidth){this.parentNode.style.aspectRatio=r;(window.__hcCamAR=window.__hcCamAR||{})['${esc(m.camera)}']=r;}`;
     return `<div class="cam" data-act="cam"${ar ? ` style="aspect-ratio:${ar}"` : ""}>${pic ? `<div class="ph">${ic("camera", 34, 1.5)}<span>${esc(T.camera)}</span></div><img data-src="${esc(pic)}" src="${esc(pic)}" alt="" loading="lazy" style="position:relative" onload="${arJs}" onerror="this.style.display='none'">` : `<div class="ph">${ic("camera", 34, 1.5)}<span>${esc(T.camera)}</span></div>`}
-      ${errB || (live ? `<span class="badge tl" style="background:rgba(255,92,92,.9);color:#fff">● ${T.live}</span>` : "")}
+      ${errB || (m.timelapse?.recording ? `<span class="badge tl" style="background:rgba(255,59,48,.92);color:#fff">● REC${m.timelapse.frames != null ? ` · ${m.timelapse.frames}` : ""}</span>` : live ? `<span class="badge tl" style="background:rgba(255,92,92,.9);color:#fff">● ${T.live}</span>` : "")}
       ${tempV != null ? `<span class="badge tr" style="background:rgba(0,0,0,.55);color:#fff;height:26px;font-size:12px"><span class="${m.temp?.current != null ? "hc-temp" : "hc-camtemp"}">${tempV}</span> °C</span>` : ""}
       ${age}<button class="sub camrf" data-act="camrefresh" aria-label="${esc(T.refresh)}">${ic("refresh", 18, 2)}</button></div>${bar}`;
   }
@@ -4116,6 +4127,8 @@ class HomeConnectCard extends HTMLElement {
         const tl = m.timelapse || {};
         const eid = { tlstart: tl.start, tlstop: tl.stop, tlbuild: tl.build, tldl: tl.download }[act];
         if (eid) { this._call("button", "press", { entity_id: eid }); this._toast("✓"); }
+        // nach dem Stoppen gleich das Video erstellen lassen
+        if (act === "tlstop" && tl.build && tl.frames > 1) setTimeout(() => this._call("button", "press", { entity_id: tl.build }), 2000);
         break;
       }
       case "tlplay":
@@ -4351,9 +4364,21 @@ class HomeConnectCard extends HTMLElement {
     }
     return this._startNow();
   }
-  _startNow() {
+  async _startNow() {
     const m = this._m;
-    if (!m.actions.start && !m.actions.startPause && m.actions.startOff && this._hass.states[m.actions.startOff]?.state !== "unavailable") return this._call("button", "press", { entity_id: m.actions.startOff });
+    if (!m.actions.start && !m.actions.startPause && m.actions.startOff) {
+      // lokale Integration: Auswahl ggf. erneut setzen und Start drücken, sobald beides verfügbar ist
+      const sel = m.program && m.programSelects.find((s) => s.options.some((o) => canon(o) === m.program.canon) && (s.flaky || this._hass.entities?.[s.entity]?.platform === this._hass.entities?.[m.actions.startOff]?.platform));
+      if (sel) {
+        const opt = sel.options.find((o) => canon(o) === m.program.canon);
+        if (await this._waitAvail(sel.entity, 20000)) {
+          const cur = this._hass.states[sel.entity]?.state;
+          if (cur !== opt) { await this._call("select", "select_option", { entity_id: sel.entity, option: opt }); await new Promise((r) => setTimeout(r, 400)); }
+        }
+      }
+      if (await this._waitAvail(m.actions.startOff, 20000)) return this._call("button", "press", { entity_id: m.actions.startOff });
+      if (!m.activeSelect) { this._toast(I18N[this.lang].unavailable); return null; }
+    }
     if (m.actions.start) return this._call("button", "press", { entity_id: m.actions.start });
     if (m.actions.startPause) return this._call("button", "press", { entity_id: m.actions.startPause });
     if (m.activeSelect && m.program) {
@@ -4367,11 +4392,27 @@ class HomeConnectCard extends HTMLElement {
     if (this._m.demo) { this._ui.demoSel = { ...this._ui.demoSel, prog: c }; this._sig = ""; this._update(true); return; }
     if (!(await this._ensureOn(el))) return;
     const m = this._m;
-    for (const s of m.programSelects) {
+    const T = I18N[this.lang];
+    // erst verfügbare Listen, dann kurzzeitig nicht verfügbare (warten, bis sie wieder da sind)
+    const order = [...m.programSelects].sort((a, b) => (a.flaky ? 1 : 0) - (b.flaky ? 1 : 0));
+    for (const s of order) {
       const opt = s.options.find((o) => canon(o) === c);
-      if (opt) { this._call("select", "select_option", { entity_id: s.entity, option: opt }); this._toast("✓"); return; }
+      if (!opt) continue;
+      if (!(await this._waitAvail(s.entity, 20000))) continue;
+      _selMem.set(this._m.key, { raw: opt, t: Date.now() });
+      await this._call("select", "select_option", { entity_id: s.entity, option: opt });
+      this._sig = ""; this._update(true); this._toast("✓"); return;
     }
-    this._toast(I18N[this.lang].unavailable);
+    this._toast(T.unavailable);
+  }
+  // wartet, bis eine Entität verfügbar ist (lokale Integrationen schwanken oft im Sekundentakt)
+  async _waitAvail(eid, ms) {
+    const ok = () => { const st = this._hass?.states?.[eid]; return st && st.state !== "unavailable"; };
+    if (ok()) return true;
+    this._toast(I18N[this.lang].waiting_dev);
+    const end = Date.now() + ms;
+    while (Date.now() < end) { await new Promise((r) => setTimeout(r, 300)); if (ok()) return true; }
+    return false;
   }
   _cheapPre(m) {
     const c = m?.controls?.startIn; const ch = c?.cheap;

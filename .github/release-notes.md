@@ -1,7 +1,5 @@
-### History graph
-- Air conditioners, humidifiers and purifiers get a history graph of their own readings: temperature, humidity, PM2.5/PM10/PM1, CO₂, VOC, air quality, power
-- Only sensors of the device itself (plus the main entity's current temperature/humidity) – sensors of other devices, including `extra_entities`, are never used
-- Switch between readings and between 6 h / 24 h / 7 days; min, average and max; target humidity/temperature as a dashed line
-- Hide it with `hide: [graph]` or `graph: false`
+### Fixes
+- Oven: when a dish/program is chosen, the start button stays visible even if the local integration briefly reports the program selection or start button as unavailable. Selection and start wait for the appliance (up to 20 s), re-select the program if the appliance dropped it, and then press start.
+- Time-lapse: recording is shown on the camera image (● REC with frame count) with a note that frames arrive when the oven uploads a new photo; stopping automatically creates the video.
 
 Not affiliated with BSH Hausgeräte GmbH or Home Connect.
