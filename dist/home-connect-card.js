@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.21.1";
+const HC_VERSION = "1.21.2";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -726,7 +726,7 @@ function buildModel(hass, g, cfg, lang) {
   // Lokale Integrationen melden das ausgewählte Programm oft nur sekundenweise (Wechsel auf „nicht verfügbar“):
   // zuletzt gesehenes bzw. in der Karte gewähltes Programm 3 Minuten merken, solange nichts läuft
   const mem = _selMem.get(g.key);
-  if (rawSelected) _selMem.set(g.key, { raw: rawSelected, t: Date.now() });
+  if (rawSelected) _selMem.set(g.key, { raw: rawSelected, t: Date.now(), byCard: !!(mem?.byCard && canon(mem.raw) === canon(rawSelected)) });
   else if (mem && !model.running && Date.now() - mem.t < 180000 && !["run", "pause", "delayedstart", "finished", "off"].includes(status)) { rawSelected = mem.raw; model.selSticky = true; }
   if (model.running) _selMem.delete(g.key);
   const rawProg = model.running ? (rawActive || rawSelected) : (rawSelected || rawActive);
@@ -822,7 +822,9 @@ function buildModel(hass, g, cfg, lang) {
   // Hinweise (Oven Private)
   const turn = P("turnFood"), turnMsg = P("turnFoodMsg"), notif = P("notification");
   if (turn?.st?.state === "on") model.banner = { kind: "turn", title: T.turn_food, text: turnMsg?.avail ? turnMsg.st.state : "" };
-  else if (model.type === "oven" && !model.running && model.program && model.program.cat === "dish" && ["ready", "inactive"].includes(status) && status !== "offline" && model.power?.on !== false) {
+  // in der Karte selbst gewähltes Gericht ist kein „erkanntes“ Gericht -> normaler Start-Knopf statt Hinweis
+  else if (model.type === "oven" && !model.running && model.program && model.program.cat === "dish" && ["ready", "inactive"].includes(status) && status !== "offline" && model.power?.on !== false
+    && !(_selMem.get(g.key)?.byCard && canon(_selMem.get(g.key).raw) === model.program.canon)) {
     model.banner = { kind: "dish", title: T.recognized, text: model.program.label, program: model.program };
   }
   if (notif) mark(notif);
@@ -3358,7 +3360,7 @@ class HomeConnectCard extends HTMLElement {
     const b = m.banner;
     if (!b) return "";
     const icon = b.kind === "turn" ? "turn" : b.kind === "error" ? "bolt" : TYPE_META[m.type]?.icon || "generic";
-    const btns = b.kind === "dish" && (m.actions.start || m.activeSelect) ? `<div class="grid2s"><button class="sub" style="background:var(--hc-accent);color:#141414" data-act="start">${esc(T.apply_start)}</button><button class="sub" data-act="tab-dish">${esc(T.other_dish)}</button></div>` : "";
+    const btns = b.kind === "dish" && (m.actions.start || m.actions.startOff || m.activeSelect) ? `<div class="grid2s"><button class="sub" style="background:var(--hc-accent);color:#141414" data-act="start">${esc(T.apply_start)}</button><button class="sub" data-act="tab-dish">${esc(T.other_dish)}</button></div>` : "";
     return `<div class="box banner" ${b.kind === "error" ? 'style="--hc-accent:var(--hc-bad)"' : ""}><div class="row"><div class="ico">${ic(icon, 22)}</div><div class="txt"><span class="btitle">${esc(b.title)}</span><span class="btext">${esc(b.text || "")}</span></div></div>${btns}</div>`;
   }
   _m_hero(m, T, color) {
@@ -4399,7 +4401,7 @@ class HomeConnectCard extends HTMLElement {
       const opt = s.options.find((o) => canon(o) === c);
       if (!opt) continue;
       if (!(await this._waitAvail(s.entity, 20000))) continue;
-      _selMem.set(this._m.key, { raw: opt, t: Date.now() });
+      _selMem.set(this._m.key, { raw: opt, t: Date.now(), byCard: true });
       await this._call("select", "select_option", { entity_id: s.entity, option: opt });
       this._sig = ""; this._update(true); this._toast("✓"); return;
     }
