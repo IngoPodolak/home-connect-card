@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.21.3";
+const HC_VERSION = "1.21.4";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -43,7 +43,7 @@ const I18N = {
     options: "Optionen", settings: "Einstellungen", consumables: "Status & Pflege", more: "Weitere Einstellungen",
     start: "Starten", pause_btn: "Pausieren", resume: "Fortsetzen", stop: "Stopp", power: "Ein/Aus", light: "Licht",
     browning: "Bräunung", level: "Stufe", pick_prog: "Programm wählen", camera: "Kamera", live: "LIVE", waiting_dev: "Warte auf das Gerät …", lock_t: "Wird gerade am Gerät bedient.", lock_d: "Fernsteuerung ist für ein paar Sekunden gesperrt – Auswahl und Start warten automatisch.", cam_disabled: "Kamera am Gerät ausgeschaltet", cam_on_btn: "Kamera einschalten", cam_off_btn: "Kamera aus", cam_error: "Kamerafehler",
-    tl_start: "Zeitraffer aufnehmen", tl_stop: "Aufnahme stoppen", tl_stop_n: "Aufnahme stoppen · {n} Bilder", tl_build: "Zeitraffer erstellen", tl_play: "Zeitraffer ansehen", tl_download: "Zeitraffer laden", tl_error: "Zeitraffer", tl_rec_note: "Aufnahme läuft – ein neues Bild kommt hinzu, sobald der Ofen ein neues Foto hochlädt (meist alle 1–5 Minuten). Beim Stoppen wird das Video erstellt.",
+    tl_start: "Zeitraffer aufnehmen", tl_stop: "Aufnahme stoppen", tl_stop_n: "Aufnahme stoppen · {n} Bilder", tl_build: "Zeitraffer erstellen", tl_play: "Zeitraffer ansehen", tl_download: "Zeitraffer laden", tl_error: "Zeitraffer", tl_building: "Video wird erstellt …", tl_rec_note: "Aufnahme läuft – ein neues Bild kommt hinzu, sobald der Ofen ein neues Foto hochlädt (meist alle 1–5 Minuten). Beim Stoppen wird das Video erstellt – automatisch auch, wenn der Ofen aus- oder 1 Minute fertig ist.",
     camhint_t: "Kamerabild im Ofen", camhint_d: "Dein Ofen hat vermutlich eine Kamera. Mit der Integration „Home Connect Oven Private“ zeigt die Karte das Bild, „Jetzt wenden“-Hinweise und Zeitraffer.", camhint_btn: "Integration installieren", recognized: "Gericht erkannt / vorgeschlagen", apply_start: "Starten",
     other_dish: "Anderes Gericht", target: "Ziel", temperature: "Temperatur", duration: "Dauer", start_in: "Startzeit",
     now: "Sofort", local: "LOKAL", cloud: "CLOUD", both: "LOKAL + CLOUD", door_open: "Tür offen", door_closed: "Tür zu",
@@ -91,7 +91,7 @@ const I18N = {
     options: "Options", settings: "Settings", consumables: "Status & care", more: "More settings",
     start: "Start", pause_btn: "Pause", resume: "Resume", stop: "Stop", power: "Power", light: "Light",
     browning: "Browning", level: "Level", pick_prog: "choose a program", camera: "Camera", live: "LIVE", waiting_dev: "Waiting for the appliance …", lock_t: "Being operated on the appliance.", lock_d: "Remote control is locked for a few seconds – selection and start wait automatically.", cam_disabled: "Camera switched off on the appliance", cam_on_btn: "Turn camera on", cam_off_btn: "Camera off", cam_error: "Camera error",
-    tl_start: "Record time-lapse", tl_stop: "Stop recording", tl_stop_n: "Stop recording · {n} frames", tl_build: "Create time-lapse", tl_play: "Watch time-lapse", tl_download: "Fetch time-lapse", tl_error: "Time-lapse", tl_rec_note: "Recording – a new frame is added whenever the oven uploads a new photo (usually every 1–5 minutes). Stopping creates the video.",
+    tl_start: "Record time-lapse", tl_stop: "Stop recording", tl_stop_n: "Stop recording · {n} frames", tl_build: "Create time-lapse", tl_play: "Watch time-lapse", tl_download: "Fetch time-lapse", tl_error: "Time-lapse", tl_building: "Creating video …", tl_rec_note: "Recording – a new frame is added whenever the oven uploads a new photo (usually every 1–5 minutes). Stopping creates the video.",
     camhint_t: "Oven camera", camhint_d: "Your oven probably has a camera. With the \"Home Connect Oven Private\" integration the card shows the picture, \"turn now\" hints and time-lapses.", camhint_btn: "Install integration", recognized: "Dish detected / suggested", apply_start: "Start",
     other_dish: "Other dish", target: "Target", temperature: "Temperature", duration: "Duration", start_in: "Start time",
     now: "Now", local: "LOCAL", cloud: "CLOUD", both: "LOCAL + CLOUD", door_open: "Door open", door_closed: "Door closed",
@@ -800,7 +800,7 @@ function buildModel(hass, g, cfg, lang) {
       const url = hcMediaUrl(tlRec?.st?.attributes?.output_url) || hcMediaUrl(tlFile?.avail ? tlFile.st.state : null) || hcMediaUrl(tlLatest?.avail ? tlLatest.st.state : null);
       const frames = tlFrames?.avail ? parseInt(tlFrames.st.state, 10) : (tlRec?.st?.attributes?.frame_count ?? null);
       model.timelapse = {
-        recording: tlRec?.st?.state === "on",
+        recording: tlRec?.st?.state === "on", rec: tlRec?.eid,
         frames: Number.isFinite(frames) ? frames : null,
         start: tlStart?.eid, stop: tlStop?.eid, build: tlBuild?.eid,
         download: tlAvail?.st?.state === "on" && tlDl ? tlDl.eid : null,
@@ -4148,8 +4148,15 @@ class HomeConnectCard extends HTMLElement {
         const tl = m.timelapse || {};
         const eid = { tlstart: tl.start, tlstop: tl.stop, tlbuild: tl.build, tldl: tl.download }[act];
         if (eid) { this._call("button", "press", { entity_id: eid }); this._toast("✓"); }
-        // nach dem Stoppen gleich das Video erstellen lassen
-        if (act === "tlstop" && tl.build && tl.frames > 1) setTimeout(() => this._call("button", "press", { entity_id: tl.build }), 2000);
+        // nach dem Stoppen das Video erstellen lassen, sobald die Aufnahme wirklich beendet ist
+        if (act === "tlstop" && tl.build && tl.frames > 1) {
+          (async () => {
+            const end = Date.now() + 20000;
+            while (Date.now() < end && tl.rec && this._hass?.states?.[tl.rec]?.state === "on") await new Promise((r) => setTimeout(r, 500));
+            await this._call("button", "press", { entity_id: tl.build });
+            this._toast(I18N[this.lang].tl_building);
+          })();
+        }
         break;
       }
       case "tlplay":
