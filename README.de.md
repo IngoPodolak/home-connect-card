@@ -91,7 +91,7 @@ Demo-Typen: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `navigation_path` | Ziel beim Antippen der Kompakt-Ansicht, z. B. `#backofen` für ein Bubble-Card-Pop-up |
 | `color` | Akzentfarbe (`"#ff8a3d"`), Standard: eigene Farbe je Gerätetyp |
 | `device_type` | Gerätetyp erzwingen, falls falsch erkannt |
-| `hide` | Module ausblenden: `camera`, `banner`, `hero`, `programs`, `controls`, `idos`, `options`, `consumables`, `actions`, `more` |
+| `hide` | Module ausblenden: `camera`, `banner`, `hero`, `programs`, `controls`, `idos`, `options`, `consumables`, `actions`, `more`, `graph` |
 | `program_view` | Startansicht der Programme: `icons` (Standard), `images`, `photos` oder `display`. Lässt sich in der Karte je Reiter umschalten und wird im Browser gemerkt |
 | `image_source` | `drawn` (Standard), `photo` (eingebautes Foto-Paket) oder `custom` (eigene Bilder aus `program_image_path`) |
 | `dish_photos` | `true` schaltet das optionale Foto-Paket für alle Backofen-Gerichte ein (ca. 200 Fotos, ca. 8 MB). Die Karte fragt vor dem Herunterladen nach; ist es in einer Karte an, nutzen es alle Backofen-Karten |
@@ -105,6 +105,7 @@ Demo-Typen: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `power_entity` / `energy_entity` | Sensoren eines Zwischensteckers für Leistung und Energie. Werden automatisch über den Namen gefunden (z. B. „Steckdose Spülmaschine“); `power_entity: none` schaltet ab. Während ein Programm läuft, zeigt die Karte Leistung, bisherigen Verbrauch und ungefähre Kosten |
 | `valetudo_topic` | MQTT-Basis-Topic eines Valetudo-Roboters, falls abweichend von `valetudo/<Kennung>` |
 | `camera_max_age` | Maximales Alter des Kamerabilds in Minuten (Standard 5) |
+| `graph` | `false` schaltet den Verlaufs-Graph bei Klimaanlagen, Luftbefeuchtern und Luftreinigern ab. Er zeigt nur die eigenen Messwerte des Geräts (Temperatur, Luftfeuchte, PM2.5, CO₂ …), nie Sensoren anderer Geräte; umschaltbar 6 h / 24 h / 7 Tage, mit Min / Durchschnitt / Max und dem Zielwert als gestrichelte Linie |
 | `camera_hint` | Hinweis zur Installation der Ofen-Kamera-Integration: `auto` (Standard, Öfen, die nach Kamera aussehen), `show`, `hide` |
 
 ### In einem Bubble-Card-Pop-up

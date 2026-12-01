@@ -1,7 +1,7 @@
-### Oven camera
-- Time-lapse controls under the camera image (Home Connect Oven Private): record / stop (with frame count), create, watch in a full-screen player, fetch the cloud time-lapse
-- Camera switched off on the appliance is shown instead of an empty picture (with a switch-on button where the appliance allows it); camera errors are flagged
-- Camera temperature is used when no cavity temperature is available
-- Install hint for the Home Connect Oven Private integration when an oven looks camera-capable but the integration is missing (option `camera_hint`: auto / show / hide, dismissible)
+### History graph
+- Air conditioners, humidifiers and purifiers get a history graph of their own readings: temperature, humidity, PM2.5/PM10/PM1, CO₂, VOC, air quality, power
+- Only sensors of the device itself (plus the main entity's current temperature/humidity) – sensors of other devices, including `extra_entities`, are never used
+- Switch between readings and between 6 h / 24 h / 7 days; min, average and max; target humidity/temperature as a dashed line
+- Hide it with `hide: [graph]` or `graph: false`
 
 Not affiliated with BSH Hausgeräte GmbH or Home Connect.

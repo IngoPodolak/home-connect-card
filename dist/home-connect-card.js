@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.20.0";
+const HC_VERSION = "1.21.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -65,7 +65,7 @@ const I18N = {
     e_nav: "Navigation beim Antippen (z. B. #backofen für Bubble-Popup)", e_hide: "Module ausblenden", e_color: "Akzentfarbe (leer = Standardfarbe des Gerätetyps)",
     l_full: "Vollständig (für Popup)", l_compact: "Kompakt (Bubble-Button)", none: "– keins –",
     e_cprog: "Fortschritt in der Kompakt-Ansicht", cp_both: "Balken + Hintergrund", cp_bar: "Nur Balken", cp_fill: "Hintergrund (Standard)", cp_none: "Aus",
-    m_camera: "Kamera", m_banner: "Hinweise", m_hero: "Status", m_programs: "Programme", m_controls: "Einstellungen",
+    m_camera: "Kamera", m_graph: "Verlauf", g_temp: "Temperatur", g_hum: "Luftfeuchte", g_pm25: "PM2.5", g_pm10: "PM10", g_pm1: "PM1", g_co2: "CO₂", g_voc: "VOC", g_aqi: "Luftqualität", g_power: "Leistung", g_min: "Min", g_max: "Max", g_avg: "Ø", g_target: "Ziel", g_nodata: "Noch keine Verlaufsdaten", g_loading: "Lade Verlauf …", e_graph: "Verlaufs-Graph anzeigen", m_banner: "Hinweise", m_hero: "Status", m_programs: "Programme", m_controls: "Einstellungen",
     m_options: "Optionen", m_consumables: "Status & Pflege", m_actions: "Aktionen", m_more: "Weitere Einstellungen",
     t_oven: "Backofen", t_dishwasher: "Geschirrspüler", t_washer: "Waschmaschine", t_dryer: "Trockner",
     t_washerdryer: "Waschtrockner", t_coffee: "Kaffeevollautomat", t_fridge: "Kühlschrank", t_freezer: "Gefrierschrank",
@@ -113,7 +113,7 @@ const I18N = {
     e_nav: "Navigation on tap (e.g. #oven for a Bubble pop-up)", e_hide: "Hide modules", e_color: "Accent color (empty = default color of the appliance type)",
     l_full: "Full (for pop-up)", l_compact: "Compact (bubble button)", none: "– none –",
     e_cprog: "Progress in compact view", cp_both: "Bar + background", cp_bar: "Bar only", cp_fill: "Background (default)", cp_none: "Off",
-    m_camera: "Camera", m_banner: "Hints", m_hero: "Status", m_programs: "Programs", m_controls: "Settings",
+    m_camera: "Camera", m_graph: "History", g_temp: "Temperature", g_hum: "Humidity", g_pm25: "PM2.5", g_pm10: "PM10", g_pm1: "PM1", g_co2: "CO₂", g_voc: "VOC", g_aqi: "Air quality", g_power: "Power", g_min: "Min", g_max: "Max", g_avg: "Avg", g_target: "Target", g_nodata: "No history yet", g_loading: "Loading history …", e_graph: "Show history graph", m_banner: "Hints", m_hero: "Status", m_programs: "Programs", m_controls: "Settings",
     m_options: "Options", m_consumables: "Status & care", m_actions: "Actions", m_more: "More settings",
     t_oven: "Oven", t_dishwasher: "Dishwasher", t_washer: "Washing machine", t_dryer: "Dryer",
     t_washerdryer: "Washer dryer", t_coffee: "Coffee machine", t_fridge: "Fridge", t_freezer: "Freezer",
@@ -1525,7 +1525,37 @@ function buildProfileModel(hass, g, cfg, lang, main) {
   if (model.consumables.length === 0 && model.battery != null && !["climate", "humidifier", "fan"].includes(main.domain)) {
     model.consumables.push({ label: T.battery, pct: model.battery, text: `${model.battery} %`, level: model.battery < 15 ? "bad" : model.battery < 30 ? "warn" : "ok" });
   }
+  if (["climate", "humidifier", "fan"].includes(main.domain) && cfg.graph !== false) model.graph = graphSeries(hass, g, main, T);
   return model;
+}
+
+// Verlaufs-Graph: nur Messwerte des Geräts selbst (Sensoren desselben HA-Geräts + Ist-Werte der Hauptentität)
+const GRAPH_KINDS = [
+  { k: "temp", dc: ["temperature"], re: /temperat|temp(_|$)/, unit: "°C", color: "#ff8a3d", attr: "current_temperature", tgt: "temperature" },
+  { k: "hum", dc: ["humidity"], re: /humid|feucht/, unit: "%", color: "#5ac8fa", attr: "current_humidity", tgt: "humidity" },
+  { k: "pm25", dc: ["pm25"], re: /pm2[._]?5|pm25/, unit: "µg/m³", color: "#7bd389" },
+  { k: "pm10", dc: ["pm10"], re: /pm10/, unit: "µg/m³", color: "#a3c47b" },
+  { k: "pm1", dc: ["pm1"], re: /pm1([._ ]|$)/, unit: "µg/m³", color: "#9bd3b0" },
+  { k: "co2", dc: ["carbon_dioxide"], re: /co2|kohlendioxid/, unit: "ppm", color: "#bf9bff" },
+  { k: "voc", dc: ["volatile_organic_compounds", "volatile_organic_compounds_parts"], re: /voc|tvoc/, color: "#e6a1ff" },
+  { k: "aqi", dc: ["aqi"], re: /(^|[._ ])aqi|air_?quality|luftqualit/, color: "#ffd60a" },
+  { k: "power", dc: ["power"], re: /(^|[._ ])(power|leistung)([._ ]|$)/, unit: "W", color: "#ffcc00" },
+];
+function graphSeries(hass, g, main, T) {
+  const devId = hass.entities?.[main.eid]?.device_id;
+  const own = g.entities.filter((e) => e.domain === "sensor" && e.st && devId && e.reg?.device_id === devId && e.avail && !isNaN(parseFloat(e.st.state)));
+  const out = [];
+  for (const K of GRAPH_KINDS) {
+    const s = own.find((e) => K.dc.includes(e.st.attributes.device_class)) || own.find((e) => !e.st.attributes.device_class && K.re.test(e.k) && !/target|ziel|soll|schwelle|threshold|filter|life|lebensdauer/.test(e.k));
+    const attrV = K.attr ? parseFloat(main.st?.attributes?.[K.attr]) : NaN;
+    if (!s && isNaN(attrV)) continue;
+    const tgtV = K.tgt ? parseFloat(main.st?.attributes?.[K.tgt]) : NaN;
+    const label = T[`g_${K.k}`] || K.k.toUpperCase();
+    const unit = s?.st.attributes.unit_of_measurement || K.unit || "";
+    out.push({ k: K.k, label, unit, color: K.color, eid: s ? s.eid : main.eid, attr: s ? null : K.attr,
+      now: s ? parseFloat(s.st.state) : attrV, target: !isNaN(tgtV) ? { eid: main.eid, attr: K.tgt, now: tgtV } : null });
+  }
+  return out.slice(0, 4);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1767,6 +1797,12 @@ function demoModel(type, lang, cfg, state) {
     m.display = { entity: "demo", on: true, avail: true };
     m.options = [lang === "de" ? "Tastenton" : "Panel sound", lang === "de" ? "Kindersicherung" : "Child lock", lang === "de" ? "Ambiente-Licht" : "Ambient light"].map((l, i) => ({ entity: "demo", label: l, on: i === 0, avail: true }));
     m.consumables = [{ label: T.water_tank, pct: 64, text: "64 %", level: "ok" }, { label: "Filter", pct: 82, text: "82 %", level: "ok" }];
+  }
+  if (["aircon", "humidifier", "purifier"].includes(type) && cfg?.graph !== false) {
+    const G = (k, now, target) => { const K = GRAPH_KINDS.find((x) => x.k === k); return { k, label: T[`g_${k}`], unit: K.unit, color: K.color, eid: "demo", now, target: target != null ? { eid: "demo", now: target } : null }; };
+    m.graph = type === "aircon" ? [G("temp", 25.5, m.temp?.target), G("hum", 48)]
+      : type === "humidifier" ? [G("hum", 41, parseFloat(m.controls.setpoint?.value)), G("temp", 21.4)]
+      : [G("pm25", 18), G("hum", 46)];
   }
   if (!m.program && m.programs.length) m.program = m.programs[0];
   return m;
@@ -2674,6 +2710,24 @@ button{font:inherit;color:inherit}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid2s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.hcg{gap:10px}
+.hcg .ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hcg .gtabs{flex:1 1 auto;min-width:0}
+.hcg .gtabs button.on{color:#141414}
+.hcg .grange{flex:none}.hcg .grange button{height:32px;min-width:40px;font-size:12px}.hcg .gtabs button{height:32px;font-size:12px}
+.hcg .gchart{position:relative;height:120px;margin-top:4px}
+.hcg .gchart svg{width:100%;height:100%;display:block;overflow:visible}
+.hcg .gchart .grid{stroke:var(--hc-line2);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:2 4}
+.hcg .gy{position:absolute;left:0;font-size:11px;color:var(--hc-muted);background:var(--hc-card);padding:0 4px;border-radius:6px;line-height:16px}
+.hcg .gy.top{top:-2px}.hcg .gy.bot{bottom:-2px}
+.hcg .gdot{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--hc-card)}
+.hcg .gx{position:relative;height:14px;font-size:11px;color:var(--hc-muted)}
+.hcg .gx span{position:absolute;top:0;white-space:nowrap}
+.hcg .gstats{display:flex;gap:8px}
+.hcg .gstats>div{flex:1;background:var(--hc-s1);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.hcg .gstats b{font-size:15px;font-weight:600;white-space:nowrap}
+.hcg .gdash{display:inline-block;width:12px;border-top:2px dashed currentColor;margin-right:5px;vertical-align:middle}
+.hcg .gempty{height:120px;display:flex;align-items:center;justify-content:center;color:var(--hc-muted);font-size:13px}
 .chips.scroll{max-height:156px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--hc-line2) transparent}
 .chip{min-height:44px;border-radius:22px;border:1px solid var(--hc-line2);background:transparent;display:inline-flex;align-items:center;gap:8px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
 .chip svg{flex:none}
@@ -2778,7 +2832,7 @@ select option{background:var(--card-background-color,#1c1e22);color:var(--hc-tex
 /* ------------------------------------------------------------------ */
 /* Karte                                                               */
 /* ------------------------------------------------------------------ */
-const MODULES = ["banner", "hero", "actions", "camera", "programs", "controls", "idos", "options", "consumables", "more"];
+const MODULES = ["banner", "hero", "actions", "camera", "graph", "programs", "controls", "idos", "options", "consumables", "more"];
 
 class HomeConnectCard extends HTMLElement {
   constructor() {
@@ -2843,6 +2897,7 @@ class HomeConnectCard extends HTMLElement {
     if (this._config?.demo) { this._update(); return; }
     if (this._tickN % 30 === 0 && this._m) { const T = I18N[this.lang]; this._updateLive(this._m, { state: this._statusText(this._m, T) }); }
     if (this._tickN % 10 === 0) this._refreshCam();
+    if (this._tickN % 60 === 0) this._fillGraph();
     if (this._tickN % 15 === 0 && this._m?.camTime != null) {
       this.shadowRoot.querySelectorAll(".hc-camage").forEach((el) => { el.textContent = this._ago(this._m.camTime); });
       const stale = (Date.now() - this._m.camTime) / 1000 > this._m.camMax;
@@ -3652,6 +3707,156 @@ class HomeConnectCard extends HTMLElement {
     const counters = m.counters.map((c) => `<div class="mini" style="background:var(--hc-s1)"><span class="lbl">${esc(c.label)}</span><span class="mv">${esc(c.value)}</span></div>`);
     return `<div class="box"><span class="lbl">${esc(T.consumables)}</span>${m.consumables.length ? `<div class="tanks">${m.consumables.map((c) => this._tank(c)).join("")}</div>` : ""}${counters.length ? `<div class="minis">${counters.join("")}</div>` : ""}</div>`;
   }
+  // ---------- Verlaufs-Graph ----------
+  _m_graph(m, T) {
+    if (!m.graph?.length) return "";
+    return `<div class="box hcg" data-graph>${this._graphHtml(m, T)}</div>`;
+  }
+  _graphSel(m) {
+    const sel = m.graph.find((x) => x.k === this._ui.gSel) || m.graph[0];
+    return { ser: sel, hours: this._ui.gH || 24 };
+  }
+  _graphKey(ser, hours) { return `${ser.eid}|${ser.attr || ""}|${ser.target ? ser.target.eid + ser.target.attr : ""}|${hours}`; }
+  _graphDemo(ser, hours) {
+    const now = Date.now(), n = 96, base = ser.now ?? 20, amp = ser.k === "hum" ? 6 : ser.k === "temp" ? 1.6 : 8;
+    const pts = [], tp = [];
+    for (let i = 0; i <= n; i++) {
+      const t = now - (hours * 3600e3) * (1 - i / n);
+      pts.push([t, base + amp * Math.sin(i / 9) * (0.6 + 0.4 * Math.cos(i / 23)) - amp * 0.3 * (1 - i / n)]);
+      if (ser.target) tp.push([t, ser.target.now - (i < n * 0.4 ? 5 : 0)]);
+    }
+    return { t: now, pts, tpts: tp };
+  }
+  async _graphLoad(ser, hours) {
+    this._gCache = this._gCache || {};
+    const key = this._graphKey(ser, hours);
+    const c = this._gCache[key];
+    if ((c && Date.now() - c.t < 300000) || this._gBusy?.[key] || !this._hass?.callWS) return;
+    (this._gBusy = this._gBusy || {})[key] = true;
+    const start = new Date(Date.now() - hours * 3600e3).toISOString();
+    const hist = async (eid, attrs) => {
+      const r = await this._hass.callWS({ type: "history/history_during_period", start_time: start, entity_ids: [eid],
+        minimal_response: !attrs, no_attributes: !attrs, significant_changes_only: false });
+      return r?.[eid] || [];
+    };
+    const series = (arr, attr) => {
+      const out = []; let lastA = null;
+      for (const it of arr) {
+        const t = (it.lu ?? it.lc ?? 0) * 1000 || Date.parse(it.last_updated || it.last_changed || "");
+        if (it.a) lastA = it.a;
+        const raw = attr ? lastA?.[attr] : (it.s ?? it.state);
+        const v = parseFloat(raw);
+        out.push([t, isNaN(v) ? null : v]);
+      }
+      return out;
+    };
+    try {
+      const sameEnt = ser.target && ser.target.eid === ser.eid;
+      const main = await hist(ser.eid, !!ser.attr || sameEnt);
+      const pts = series(main, ser.attr);
+      let tpts = [];
+      if (ser.target) tpts = series(sameEnt ? main : await hist(ser.target.eid, true), ser.target.attr);
+      this._gCache[key] = { t: Date.now(), pts, tpts };
+    } catch (e) {
+      this._gCache[key] = { t: Date.now(), pts: [], tpts: [], err: true };
+    } finally {
+      this._gBusy[key] = false;
+    }
+    this._fillGraph();
+  }
+  _fillGraph() {
+    const el = this.shadowRoot?.querySelector("[data-graph]");
+    const m = this._m;
+    if (!el || !m?.graph?.length) return;
+    const T = I18N[this.lang];
+    el.innerHTML = this._graphHtml(m, T);
+    el.querySelectorAll("[data-gsel]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._ui.gSel = b.dataset.gsel; this._fillGraph(); }));
+    el.querySelectorAll("[data-gh]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._ui.gH = +b.dataset.gh; this._fillGraph(); }));
+    const { ser, hours } = this._graphSel(m);
+    if (!m.demo) this._graphLoad(ser, hours);
+  }
+  _graphHtml(m, T) {
+    const { ser, hours } = this._graphSel(m);
+    const fmt = (v) => v == null || isNaN(v) ? "–" : v.toFixed(Math.abs(v) < 100 && ser.k !== "co2" && ser.k !== "power" ? 1 : 0).replace(/\.0$/, "").replace(".", this.lang === "de" ? "," : ".");
+    const u = ser.unit ? (ser.unit === "%" ? " %" : ` ${ser.unit}`) : "";
+    const tabs = m.graph.length > 1 ? `<div class="seg gtabs">${m.graph.map((x) => `<button class="${x.k === ser.k ? "on" : ""}" data-gsel="${x.k}" style="${x.k === ser.k ? `background:${x.color}` : ""}">${esc(x.label)}</button>`).join("")}</div>` : `<span class="lbl">${esc(ser.label)}</span>`;
+    const ranges = `<div class="seg grange">${[[6, "6 h"], [24, "24 h"], [168, "7 T"]].map(([h, l]) => `<button class="${h === hours ? "on" : ""}" data-gh="${h}">${this.lang === "de" ? l : l.replace("T", "d")}</button>`).join("")}</div>`;
+    const data = m.demo ? this._graphDemo(ser, hours) : this._gCache?.[this._graphKey(ser, hours)];
+    let body;
+    if (!data) body = `<div class="gempty">${esc(T.g_loading)}</div>`;
+    else {
+      const now = Date.now(), t0 = now - hours * 3600e3;
+      // Werte als Treppe bis jetzt fortschreiben, in Zeitfenster bündeln
+      const prep = (pts, cur) => {
+        const p = pts.filter((x) => x[0] <= now).sort((a, b) => a[0] - b[0]);
+        let before = null; const inW = [];
+        for (const x of p) { if (x[0] < t0) before = x; else inW.push(x); }
+        if (before) inW.unshift([t0, before[1]]);
+        if (cur != null && !isNaN(cur)) inW.push([now, cur]); else if (inW.length) inW.push([now, inW[inW.length - 1][1]]);
+        return inW;
+      };
+      const P = prep(data.pts, ser.now);
+      const TP = ser.target ? prep(data.tpts, ser.target.now) : [];
+      const vals = P.map((x) => x[1]).filter((v) => v != null);
+      if (vals.length < 2) body = `<div class="gempty">${esc(T.g_nodata)}</div>`;
+      else {
+        // zeitgewichtete Buckets (max. 160) für glatte, schnelle Darstellung
+        const N = 160, bw = (now - t0) / N, buckets = [];
+        for (let i = 0; i < N; i++) {
+          const a0 = t0 + i * bw, a1 = a0 + bw; let sum = 0, w = 0;
+          for (let j = 0; j < P.length; j++) {
+            const s0 = P[j][0], s1 = j + 1 < P.length ? P[j + 1][0] : now, v = P[j][1];
+            if (v == null || s1 <= a0 || s0 >= a1) continue;
+            const ov = Math.min(s1, a1) - Math.max(s0, a0); sum += v * ov; w += ov;
+          }
+          buckets.push(w > 0 ? sum / w : null);
+        }
+        const tv = TP.map((x) => x[1]).filter((v) => v != null);
+        const bv = buckets.filter((v) => v != null);
+        let lo = Math.min(...bv, ...tv), hi = Math.max(...bv, ...tv);
+        if (hi - lo < 1) { lo -= 0.5; hi += 0.5; }
+        const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+        const W = 300, H = 100;
+        const X = (t) => ((t - t0) / (now - t0)) * W, Y = (v) => H - ((v - lo) / (hi - lo)) * H;
+        let line = "", area = "", started = false, firstX = 0, lastX = 0;
+        buckets.forEach((v, i) => {
+          if (v == null) { started = false; return; }
+          const x = ((i + 0.5) / N) * W, y = Y(v);
+          if (!started) { line += `M${x.toFixed(1)} ${y.toFixed(1)}`; if (!area) firstX = x; started = true; } else line += `L${x.toFixed(1)} ${y.toFixed(1)}`;
+          lastX = x;
+        });
+        const pts2 = buckets.map((v, i) => v == null ? null : [((i + 0.5) / N) * W, Y(v)]).filter(Boolean);
+        area = `M${pts2[0][0].toFixed(1)} ${H}` + pts2.map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("") + `L${pts2[pts2.length - 1][0].toFixed(1)} ${H}Z`;
+        let tline = "";
+        if (TP.length > 1) {
+          let prevY = null;
+          TP.forEach((x, i) => {
+            if (x[1] == null) { prevY = null; return; }
+            const xx = X(x[0]).toFixed(1), yy = Y(x[1]).toFixed(1);
+            tline += prevY == null ? `M${xx} ${yy}` : `L${xx} ${prevY}L${xx} ${yy}`;
+            prevY = yy;
+          });
+        }
+        // Statistik zeitgewichtet
+        let sum = 0, w = 0;
+        for (let j = 0; j < P.length; j++) { const s1 = j + 1 < P.length ? P[j + 1][0] : now; if (P[j][1] == null) continue; sum += P[j][1] * (s1 - P[j][0]); w += s1 - P[j][0]; }
+        const mn = Math.min(...vals), mx = Math.max(...vals), avg = w ? sum / w : null;
+        const gid = `g${Math.random().toString(36).slice(2, 7)}`;
+        const tick = (t) => hours > 48 ? new Date(t).toLocaleDateString(this.lang, { weekday: "short" }) : fmtClock(new Date(t));
+        const ticks = [0, 0.25, 0.5, 0.75].map((f) => `<span style="left:${f * 100}%">${esc(tick(t0 + f * (now - t0)))}</span>`).join("");
+        body = `<div class="gchart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ser.color}" stop-opacity=".38"/><stop offset="1" stop-color="${ser.color}" stop-opacity="0"/></linearGradient></defs>
+          ${[0.25, 0.5, 0.75].map((f) => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" class="grid"/>`).join("")}
+          <path d="${area}" fill="url(#${gid})" stroke="none"/>
+          ${tline ? `<path d="${tline}" fill="none" stroke="var(--hc-text)" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ""}
+          <path d="${line}" fill="none" stroke="${ser.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        </svg><span class="gy top">${fmt(hi - pad)}</span><span class="gy bot">${fmt(lo + pad)}</span><span class="gdot" style="left:${(lastX / W) * 100}%;top:${(Y(bv[bv.length - 1]) / H) * 100}%;background:${ser.color}"></span></div>
+          <div class="gx">${ticks}<span style="right:0">${this.lang === "de" ? "jetzt" : "now"}</span></div>
+          <div class="gstats"><div><span class="lbl">${esc(T.g_min)}</span><b>${fmt(mn)}${u}</b></div><div><span class="lbl">${esc(T.g_avg)}</span><b>${fmt(avg)}${u}</b></div><div><span class="lbl">${esc(T.g_max)}</span><b>${fmt(mx)}${u}</b></div>${ser.target ? `<div><span class="lbl"><i class="gdash"></i>${esc(T.g_target)}</span><b>${fmt(ser.target.now)}${u}</b></div>` : ""}</div>`;
+      }
+    }
+    return `<div class="ghead">${tabs}${ranges}</div>${body}`;
+  }
   _m_idos(m, T) {
     if (!m.idos) return "";
     const chips = m.idos.switches.map((o, i) => `<button class="chip ${o.on ? "on" : ""}" data-idos-i="${i}" aria-pressed="${o.on}" ${o.avail ? "" : "disabled"}>${esc(o.label)}</button>`).join("");
@@ -3827,6 +4032,7 @@ class HomeConnectCard extends HTMLElement {
     R.querySelectorAll("[data-maproom]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); toggleRoom(el.dataset.maproom); }));
     R.querySelectorAll('[data-act="roomsclear"]').forEach((el) => el.addEventListener("click", () => { this._ui.rooms = []; this._sig = ""; this._update(true); }));
     this._layoutMap();
+    this._fillGraph();
     R.querySelectorAll(".qs").forEach((q) => { q.addEventListener("click", (ev) => ev.stopPropagation()); q.addEventListener("keydown", (ev) => ev.stopPropagation()); });
     R.querySelectorAll("[data-qsvc]").forEach((el) => el.addEventListener("click", () => {
       const [d, sv] = el.dataset.qsvc.split(".");

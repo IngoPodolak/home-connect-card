@@ -91,7 +91,7 @@ Demo types: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `navigation_path` | Target when tapping the compact view, e.g. `#oven` for a Bubble Card pop-up |
 | `color` | Accent color (`"#ff8a3d"`), default: one color per appliance type |
 | `device_type` | Force the appliance type if it is detected wrongly |
-| `hide` | Hide modules: `camera`, `banner`, `hero`, `programs`, `controls`, `idos`, `options`, `consumables`, `actions`, `more` |
+| `hide` | Hide modules: `camera`, `banner`, `hero`, `programs`, `controls`, `idos`, `options`, `consumables`, `actions`, `more`, `graph` |
 | `program_view` | Start view for programs: `icons` (default), `images`, `photos` or `display`. Can be switched per tab in the card and is remembered in the browser |
 | `image_source` | `drawn` (default), `photo` (built-in photo pack) or `custom` (your own images from `program_image_path`) |
 | `dish_photos` | `true` enables the optional photo pack for all oven dishes (about 200 photos, ~8 MB). The card asks before downloading; once one card has it enabled, all oven cards use it |
@@ -105,6 +105,7 @@ Demo types: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `power_entity` / `energy_entity` | Smart plug sensors for power and energy. Found automatically by name (e.g. "Plug dishwasher"); `power_entity: none` turns it off. While a program runs, the card shows power, energy used so far and the approximate cost |
 | `valetudo_topic` | MQTT base topic of a Valetudo robot, if it differs from `valetudo/<id>` |
 | `camera_max_age` | Maximum camera image age in minutes (default 5) |
+| `graph` | `false` turns off the history graph of air conditioners, humidifiers and purifiers. It only shows the device's own readings (temperature, humidity, PM2.5, CO₂ …), never sensors of other devices; switchable 6 h / 24 h / 7 days, with min / average / max and the target as a dashed line |
 | `camera_hint` | Hint to install the oven camera integration: `auto` (default, ovens that look camera-capable), `show`, `hide` |
 
 ### Inside a Bubble Card pop-up
