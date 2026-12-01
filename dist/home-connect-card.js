@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.21.2";
+const HC_VERSION = "1.21.3";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -42,7 +42,7 @@ const I18N = {
     tab_clean: "Pflege", tab_drink: "Getränke", tab_world: "Kaffeewelt", tab_prog: "Programme",
     options: "Optionen", settings: "Einstellungen", consumables: "Status & Pflege", more: "Weitere Einstellungen",
     start: "Starten", pause_btn: "Pausieren", resume: "Fortsetzen", stop: "Stopp", power: "Ein/Aus", light: "Licht",
-    browning: "Bräunung", level: "Stufe", pick_prog: "Programm wählen", camera: "Kamera", live: "LIVE", waiting_dev: "Warte auf das Gerät …", cam_disabled: "Kamera am Gerät ausgeschaltet", cam_on_btn: "Kamera einschalten", cam_off_btn: "Kamera aus", cam_error: "Kamerafehler",
+    browning: "Bräunung", level: "Stufe", pick_prog: "Programm wählen", camera: "Kamera", live: "LIVE", waiting_dev: "Warte auf das Gerät …", lock_t: "Wird gerade am Gerät bedient.", lock_d: "Fernsteuerung ist für ein paar Sekunden gesperrt – Auswahl und Start warten automatisch.", cam_disabled: "Kamera am Gerät ausgeschaltet", cam_on_btn: "Kamera einschalten", cam_off_btn: "Kamera aus", cam_error: "Kamerafehler",
     tl_start: "Zeitraffer aufnehmen", tl_stop: "Aufnahme stoppen", tl_stop_n: "Aufnahme stoppen · {n} Bilder", tl_build: "Zeitraffer erstellen", tl_play: "Zeitraffer ansehen", tl_download: "Zeitraffer laden", tl_error: "Zeitraffer", tl_rec_note: "Aufnahme läuft – ein neues Bild kommt hinzu, sobald der Ofen ein neues Foto hochlädt (meist alle 1–5 Minuten). Beim Stoppen wird das Video erstellt.",
     camhint_t: "Kamerabild im Ofen", camhint_d: "Dein Ofen hat vermutlich eine Kamera. Mit der Integration „Home Connect Oven Private“ zeigt die Karte das Bild, „Jetzt wenden“-Hinweise und Zeitraffer.", camhint_btn: "Integration installieren", recognized: "Gericht erkannt / vorgeschlagen", apply_start: "Starten",
     other_dish: "Anderes Gericht", target: "Ziel", temperature: "Temperatur", duration: "Dauer", start_in: "Startzeit",
@@ -90,7 +90,7 @@ const I18N = {
     tab_clean: "Care", tab_drink: "Drinks", tab_world: "Coffee world", tab_prog: "Programs",
     options: "Options", settings: "Settings", consumables: "Status & care", more: "More settings",
     start: "Start", pause_btn: "Pause", resume: "Resume", stop: "Stop", power: "Power", light: "Light",
-    browning: "Browning", level: "Level", pick_prog: "choose a program", camera: "Camera", live: "LIVE", waiting_dev: "Waiting for the appliance …", cam_disabled: "Camera switched off on the appliance", cam_on_btn: "Turn camera on", cam_off_btn: "Camera off", cam_error: "Camera error",
+    browning: "Browning", level: "Level", pick_prog: "choose a program", camera: "Camera", live: "LIVE", waiting_dev: "Waiting for the appliance …", lock_t: "Being operated on the appliance.", lock_d: "Remote control is locked for a few seconds – selection and start wait automatically.", cam_disabled: "Camera switched off on the appliance", cam_on_btn: "Turn camera on", cam_off_btn: "Camera off", cam_error: "Camera error",
     tl_start: "Record time-lapse", tl_stop: "Stop recording", tl_stop_n: "Stop recording · {n} frames", tl_build: "Create time-lapse", tl_play: "Watch time-lapse", tl_download: "Fetch time-lapse", tl_error: "Time-lapse", tl_rec_note: "Recording – a new frame is added whenever the oven uploads a new photo (usually every 1–5 minutes). Stopping creates the video.",
     camhint_t: "Oven camera", camhint_d: "Your oven probably has a camera. With the \"Home Connect Oven Private\" integration the card shows the picture, \"turn now\" hints and time-lapses.", camhint_btn: "Install integration", recognized: "Dish detected / suggested", apply_start: "Start",
     other_dish: "Other dish", target: "Target", temperature: "Temperature", duration: "Duration", start_in: "Start time",
@@ -978,6 +978,18 @@ function buildModel(hass, g, cfg, lang) {
   const btn = (name) => { const e = P(name); return e && e.st && e.st.state !== "unavailable" ? e.eid : null; };
   model.actions = { start: btn("start"), startPause: btn("startPause"), pause: btn("pause"), resume: btn("resume"), stop: btn("stop") };
   if (!model.actions.start && !model.actions.startPause) model.actions.startOff = P("start")?.eid || P("startPause")?.eid || null;
+  // Gerät wird direkt bedient: lokale Integrationen nehmen dann für einige Sekunden die Fernsteuerung weg
+  // (Einstellungen/Auswahl kurz „nicht verfügbar“, Betriebszustand weiter da)
+  if (status !== "offline" && model.power?.on !== false) {
+    const byPf = {};
+    for (const e of g.entities) {
+      if (!e.st || !["select", "number"].includes(e.domain) || e.cat === "config" || e.reg?.entity_category) continue;
+      (byPf[e.platform] = byPf[e.platform] || { n: 0, off: 0 });
+      byPf[e.platform].n++; if (e.st.state === "unavailable") byPf[e.platform].off++;
+    }
+    const opAlive = (pf) => g.entities.some((e) => e.platform === pf && e.domain === "sensor" && e.st && !BAD.has(e.st.state));
+    model.localLock = Object.entries(byPf).some(([pf, c]) => c.n >= 2 && c.off / c.n >= 0.6 && opAlive(pf));
+  }
   // offizielle Integration: Start über "Aktives Programm"
   const activeSelect = actives.find((e) => e.domain === "select") || pick(g, "activeProg", { all: true }).find((e) => e.domain === "select");
   model.activeSelect = activeSelect ? activeSelect.eid : null;
@@ -2630,6 +2642,8 @@ button{font:inherit;color:inherit}
 .cam.map .camrf{right:10px;bottom:10px}
 .cam.stale{cursor:default;background:var(--hc-card)}
 .cambar{margin-top:8px}
+.lockwrap{display:flex;flex-direction:column;gap:10px}
+.locknote{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--hc-s1);font-size:13px;line-height:1.35;color:var(--hc-muted)}.locknote b{color:var(--hc-text,inherit);font-weight:600}
 .camnote{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--hc-muted)}
 .recdot{flex:none;width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:hcrec 1.2s ease-in-out infinite}@keyframes hcrec{50%{opacity:.25}}
 .camhint{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:var(--hc-radius);background:var(--hc-card);color:var(--hc-muted)}
@@ -3876,6 +3890,11 @@ class HomeConnectCard extends HTMLElement {
     return `<div class="box"><span class="lbl">${esc(T.idos)}</span><div class="row" style="align-items:center;gap:16px;flex-wrap:wrap"><div class="tanks" style="flex:none">${m.idos.tanks.map((c) => this._tank(c)).join("")}</div>${chips ? `<div class="chips" style="flex:1;flex-direction:column;align-items:flex-end;min-width:140px">${chips}</div>` : ""}</div></div>`;
   }
   _m_actions(m, T) {
+    const lock = m.localLock && !m.demo ? `<div class="locknote"><span class="recdot" style="background:var(--hc-accent)"></span><span><b>${esc(T.lock_t)}</b> ${esc(T.lock_d)}</span></div>` : "";
+    const out = this._m_actions0(m, T);
+    return lock ? `<div class="lockwrap">${lock}${out}</div>` : out;
+  }
+  _m_actions0(m, T) {
     if (m.svcActions?.length) {
       const b = m.svcActions.map((x, i) => `<button class="abtn ${x.primary ? "pri" : ""}" data-svca="${i}">${ic(x.icon, 18, 2.2)}${esc(x.label)}</button>`);
       return `<div class="actions ${b.length === 1 ? "one" : ""}">${b.join("")}</div>`;
