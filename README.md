@@ -34,6 +34,7 @@ A Home Assistant dashboard card for **Home Connect appliances** (Bosch, Siemens,
 - **Cheapest start** for dishwasher, washer and dryer, calculated from an electricity price forecast (Tibber, EPEX Spot, Nordpool …) and the program duration.
 - **Plan programs** into a calendar while the appliance is off; an automation sends them at the planned time.
 - **Compact view** as a Bubble-style button with **quick buttons** per appliance (start/pause, power, light, target temperature or humidity, mode, fan, station …).
+- **Safety question before switching off**: if a program is running, the card asks before the appliance is switched off – in the full view, the compact view and the overview card.
 - **Demo mode** for every appliance type, to try the card without a real device.
 - German and English, follows the Home Assistant language.
 

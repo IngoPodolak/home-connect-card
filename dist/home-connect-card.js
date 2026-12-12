@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.21.4";
+const HC_VERSION = "1.22.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -71,7 +71,7 @@ const I18N = {
     t_washerdryer: "Waschtrockner", t_coffee: "Kaffeevollautomat", t_fridge: "Kühlschrank", t_freezer: "Gefrierschrank",
     t_hob: "Kochfeld", t_hood: "Dunstabzug", t_warmingdrawer: "Wärmeschublade", t_generic: "Hausgerät",
     t_winecooler: "Weinklimaschrank", t_cleaningrobot: "Saugroboter", t_cookprocessor: "Küchenmaschine", t_microwave: "Mikrowelle",
-    cheapest: "Günstigster Start", off_title: "Gerät ist ausgeschaltet", off_text: "Für diese Aktion muss es zuerst eingeschaltet werden.", switch_on: "Einschalten", cancel: "Abbrechen", plan: "Planen", plan_title: "Planung", planned: "Geplant", plan_del: "Planung löschen", plan_deleted: "Planung gelöscht", days_short: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], plan_text: "Programm und Einstellungen jetzt wählen – sie werden erst zum Termin ans Gerät gesendet.", plan_when: "Start am", plan_save: "Planen", plan_saved: "Geplant für {t} – im Kalender eingetragen", plan_nocal: "Kein Planungskalender gefunden (schedule_calendar)", plan_steps: "Auswahl", plan_none: "Noch nichts gewählt", e_schedcal: "Kalender für Planungen", switching_on: "Schalte ein …", not_ready: "Gerät meldet sich nicht bereit – bitte am Gerät prüfen", preselected: "vorausgewählt – wird beim Start gesetzt", cheap_in: "+{h} h · Ø {p}", save: "spart ca. {p} %", e_type: "Gerätetyp (nur falls falsch erkannt)",
+    cheapest: "Günstigster Start", off_title: "Gerät ist ausgeschaltet", off_text: "Für diese Aktion muss es zuerst eingeschaltet werden.", switch_on: "Einschalten", cancel: "Abbrechen", offrun_title: "Wirklich ausschalten?", offrun_text: "„{p}“ läuft gerade und wird beim Ausschalten abgebrochen.", offrun_ok: "Ausschalten", program_generic: "Das Programm", plan: "Planen", plan_title: "Planung", planned: "Geplant", plan_del: "Planung löschen", plan_deleted: "Planung gelöscht", days_short: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], plan_text: "Programm und Einstellungen jetzt wählen – sie werden erst zum Termin ans Gerät gesendet.", plan_when: "Start am", plan_save: "Planen", plan_saved: "Geplant für {t} – im Kalender eingetragen", plan_nocal: "Kein Planungskalender gefunden (schedule_calendar)", plan_steps: "Auswahl", plan_none: "Noch nichts gewählt", e_schedcal: "Kalender für Planungen", switching_on: "Schalte ein …", not_ready: "Gerät meldet sich nicht bereit – bitte am Gerät prüfen", preselected: "vorausgewählt – wird beim Start gesetzt", cheap_in: "+{h} h · Ø {p}", save: "spart ca. {p} %", e_type: "Gerätetyp (nur falls falsch erkannt)",
     e_price: "Strompreis-Prognose (für günstigsten Start)", e_power: "Leistungs-Sensor der Steckdose (automatisch)", e_energy: "Energiezähler der Steckdose (automatisch)", power_now: "Leistung", consumption: "Verbrauch", e_cheapdef: "Günstigste Startzeit vorauswählen", e_subbtn: "Schnellwahl-Knöpfe in der Kompakt-Ansicht", e_pview: "Programmansicht", pv_icons: "Symbole", pv_icons: "Symbole", pv_images: "Vorschaubilder", pv_photos: "Fotos", pv_display: "Wie am Gerätedisplay", selected: "Ausgewählt", choose: "Auswählen", e_pimg: "Ordner der eigenen Bilder (z. B. /local/hc-bilder)", e_isrc: "Bildquelle", src_drawn: "Gezeichnet (eingebaut)", src_photo: "Fotos (eingebautes Bildpaket)", src_custom: "Eigene Bilder aus Ordner", e_dishph: "Fotos für alle Gerichte (optional, werden nach Bestätigung einmalig in Home Assistant geladen)", dp_title: "Fotos für alle Gerichte laden?", dp_text: "{n} Fotos (ca. {mb} MB) werden einmalig von GitHub heruntergeladen und in Home Assistant gespeichert – danach stehen sie auf allen Geräten und für alle Nutzer bereit.", dp_admin: "Ein Administrator muss das Foto-Paket einmalig in Home Assistant laden.", dp_load: "Herunterladen", dp_later: "Später", dp_no: "Nein", dp_loading: "Fotos werden geladen …", dp_error: "Nicht alle Fotos konnten geladen werden.", dp_retry: "Erneut versuchen", e_valtopic: "Valetudo MQTT-Topic (nur falls abweichend, z. B. valetudo/MeinRoboter)", auto: "automatisch", no_price: "keine Preisprognose gefunden",
     battery: "Akku", cleaning: "Reinigen", docked: "In der Station", rooms: "Räume", bottles: "Zonen", speed: "Geschwindigkeit",
     ph_prerinse: "Vorspülen", ph_mainwash: "Reinigen", ph_finalrinse: "Klarspülen", ph_drying: "Trocknen",
@@ -119,7 +119,7 @@ const I18N = {
     t_washerdryer: "Washer dryer", t_coffee: "Coffee machine", t_fridge: "Fridge", t_freezer: "Freezer",
     t_hob: "Hob", t_hood: "Hood", t_warmingdrawer: "Warming drawer", t_generic: "Appliance",
     t_winecooler: "Wine cooler", t_cleaningrobot: "Robot vacuum", t_cookprocessor: "Cook processor", t_microwave: "Microwave",
-    cheapest: "Cheapest start", off_title: "Appliance is switched off", off_text: "It has to be switched on first for this action.", switch_on: "Switch on", cancel: "Cancel", plan: "Schedule", plan_title: "Schedule", planned: "Scheduled", plan_del: "Delete schedule", plan_deleted: "Schedule deleted", days_short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], plan_text: "Choose program and settings now – they are sent to the appliance at the scheduled time.", plan_when: "Start at", plan_save: "Schedule", plan_saved: "Scheduled for {t} – added to calendar", plan_nocal: "No schedule calendar found (schedule_calendar)", plan_steps: "Selection", plan_none: "Nothing selected yet", e_schedcal: "Calendar for schedules", switching_on: "Switching on …", not_ready: "Appliance did not become ready – please check it", preselected: "preselected – applied on start", cheap_in: "+{h} h · avg {p}", save: "saves approx. {p} %", e_type: "Appliance type (only if misdetected)",
+    cheapest: "Cheapest start", off_title: "Appliance is switched off", off_text: "It has to be switched on first for this action.", switch_on: "Switch on", cancel: "Cancel", offrun_title: "Really switch off?", offrun_text: "\"{p}\" is running and will be cancelled when switching off.", offrun_ok: "Switch off", program_generic: "The program", plan: "Schedule", plan_title: "Schedule", planned: "Scheduled", plan_del: "Delete schedule", plan_deleted: "Schedule deleted", days_short: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], plan_text: "Choose program and settings now – they are sent to the appliance at the scheduled time.", plan_when: "Start at", plan_save: "Schedule", plan_saved: "Scheduled for {t} – added to calendar", plan_nocal: "No schedule calendar found (schedule_calendar)", plan_steps: "Selection", plan_none: "Nothing selected yet", e_schedcal: "Calendar for schedules", switching_on: "Switching on …", not_ready: "Appliance did not become ready – please check it", preselected: "preselected – applied on start", cheap_in: "+{h} h · avg {p}", save: "saves approx. {p} %", e_type: "Appliance type (only if misdetected)",
     e_price: "Electricity price forecast (for cheapest start)", e_power: "Smart plug power sensor (automatic)", e_energy: "Smart plug energy meter (automatic)", power_now: "Power", consumption: "Energy used", e_cheapdef: "Preselect cheapest start time", e_subbtn: "Quick buttons in compact view", e_pview: "Program view", pv_icons: "Icons", pv_images: "Preview images", pv_photos: "Photos", pv_display: "Like the appliance display", selected: "Selected", choose: "Select", e_pimg: "Folder with your own images (e.g. /local/hc-images)", e_isrc: "Image source", src_drawn: "Drawn (built-in)", src_photo: "Photos (built-in image pack)", src_custom: "Own images from folder", e_dishph: "Photos for all dishes (optional, downloaded after confirmation)", dp_title: "Load photos for all dishes?", dp_text: "{n} photos (approx. {mb} MB) will be downloaded once from GitHub and stored in Home Assistant – then they are available on all devices and for all users.", dp_admin: "An administrator has to load the photo pack into Home Assistant once.", dp_load: "Download", dp_later: "Later", dp_no: "No", dp_loading: "Loading photos …", dp_error: "Not all photos could be loaded.", dp_retry: "Retry", e_valtopic: "Valetudo MQTT topic (only if different, e.g. valetudo/MyRobot)", auto: "automatic", no_price: "no price forecast found",
     battery: "Battery", cleaning: "Cleaning", docked: "Docked", rooms: "Rooms", bottles: "Zones", speed: "Speed",
     ph_prerinse: "Pre-rinse", ph_mainwash: "Main wash", ph_finalrinse: "Final rinse", ph_drying: "Drying",
@@ -2571,6 +2571,7 @@ button{font:inherit;color:inherit}
 .pill.compact .ico{width:38px;height:38px}
 .pill.compact .ico svg{width:20px;height:20px}
 :host{container-type:inline-size;position:relative}
+.confirm .sub.danger{background:#ff453a;color:#fff;border-color:transparent}
 .confirm{position:absolute;z-index:21;display:flex;flex-direction:column;gap:12px;padding:14px;background:#1d1f24 !important;opacity:1;border:0.8px solid var(--hc-line2);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:ddin .14s ease-out;color:var(--hc-text)}
 .confirm .ct{font-weight:700;font-size:14px;margin-bottom:2px}.confirm > .row > svg{color:var(--hc-accent);flex:none;margin-top:1px}
 .confirm .sub.on{background:var(--hc-accent);color:#141414;gap:6px}
@@ -3989,7 +3990,7 @@ class HomeConnectCard extends HTMLElement {
       sel.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); });
       sel.addEventListener("keydown", (ev) => { if (["Enter", " ", "ArrowDown"].includes(ev.key)) open(ev); });
     });
-    R.querySelectorAll("[data-act]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); this._action(el.dataset.act); }));
+    R.querySelectorAll("[data-act]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); this._action(el.dataset.act, el); }));
     R.querySelectorAll("[data-expand]").forEach((el) => el.addEventListener("click", () => {
       const t = el.dataset.expand; this._ui.expanded = { ...(this._ui.expanded || {}), [t]: !this._ui.expanded?.[t] };
       if (el.previousElementSibling?.classList.contains("list")) { this._fillList(); this._bindList(); } else { this._sig = ""; this._update(true); }
@@ -4123,7 +4124,7 @@ class HomeConnectCard extends HTMLElement {
     document.addEventListener("keydown", onKey);
     document.body.appendChild(ov);
   }
-  _action(act) {
+  _action(act, el) {
     const m = this._m; if (!m) return;
     const a = m.actions;
     switch (act) {
@@ -4167,7 +4168,17 @@ class HomeConnectCard extends HTMLElement {
         if (m.demo) { this._ui.demoLight = !this._ui.demoLight; this._toast(I18N[this.lang].demo_note); break; }
         this._call(m.light.domain === "light" ? "light" : "switch", "toggle", { entity_id: m.light.entity }); break;
       case "display": if (m.display) { if (m.demo) { this._toast(I18N[this.lang].demo_note); break; } this._call("homeassistant", "toggle", { entity_id: m.display.entity }); } break;
-      case "power": if (m.power) this._call(m.power.svcDomain || "switch", m.power.on ? "turn_off" : "turn_on", { entity_id: m.power.entity }); break;
+      case "power": {
+        if (!m.power) break;
+        const doIt = () => this._call(m.power.svcDomain || "switch", m.power.on ? "turn_off" : "turn_on", { entity_id: m.power.entity });
+        // Läuft ein Programm, vor dem Ausschalten nachfragen (Klima/Luftbefeuchter/Lüfter: normales Ein/Aus, ohne Rückfrage)
+        const busy = m.power.on && (m.running || ["run", "pause", "delayedstart"].includes(m.status)) && !["aircon", "humidifier", "purifier", "fan"].includes(m.type);
+        if (!busy) { doIt(); break; }
+        const T = I18N[this.lang];
+        this._confirm(el, { icon: "power", title: T.offrun_title, text: T.offrun_text.replace("{p}", m.program?.label || T.program_generic), ok: T.offrun_ok, danger: true })
+          .then((yes) => { if (yes) doIt(); });
+        break;
+      }
       case "pause": if (a.pause) this._call("button", "press", { entity_id: a.pause }); else if (a.startPause) this._call("button", "press", { entity_id: a.startPause }); else this._toast(I18N[this.lang].demo_note); break;
       case "resume": if (a.resume) this._call("button", "press", { entity_id: a.resume }); else if (a.startPause) this._call("button", "press", { entity_id: a.startPause }); break;
       case "stop": if (a.stop) this._call("button", "press", { entity_id: a.stop }); break;
@@ -4184,6 +4195,34 @@ class HomeConnectCard extends HTMLElement {
       }
       default: break;
     }
+  }
+  // Allgemeine Rückfrage im Kartenstil (Ja/Nein); bleibt in der Karte, funktioniert in der großen und der kompakten Ansicht
+  _confirm(anchor, o) {
+    const T = I18N[this.lang];
+    this._closeDD?.();
+    this.shadowRoot.querySelector(".confirm")?.remove();
+    return new Promise((resolve) => {
+      const box = document.createElement("div");
+      box.className = "confirm"; box.setAttribute("role", "alertdialog");
+      box.innerHTML = `<div class="row" style="gap:10px;align-items:flex-start">${ic(o.icon || "power", 20, 2)}<div><div class="ct">${esc(o.title)}</div><div class="lbl">${esc(o.text || "")}</div></div></div>
+        <div class="grid2s"><button class="sub" data-c="0">${esc(T.cancel)}</button><button class="sub ${o.danger ? "danger" : "on"}" data-c="1">${ic(o.icon || "power", 16, 2)}${esc(o.ok)}</button></div>`;
+      this.shadowRoot.appendChild(box);
+      const host = this.getBoundingClientRect();
+      const r = (anchor && anchor.isConnected ? anchor : this).getBoundingClientRect();
+      const w = Math.min(host.width - 16, 340);
+      box.style.width = `${w}px`;
+      box.style.left = `${Math.max(8, Math.min(host.width - w - 8, r.left - host.left + r.width / 2 - w / 2))}px`;
+      const h = box.offsetHeight;
+      const below = r.bottom - host.top + 8;
+      box.style.top = `${r.bottom + h + 12 > window.innerHeight && r.top - h - 8 > 0 ? r.top - host.top - h - 8 : below}px`;
+      this.style.zIndex = "10";
+      const done = (v) => { box.remove(); this.style.zIndex = ""; document.removeEventListener("pointerdown", out, true); resolve(v); };
+      const out = (ev) => { if (!ev.composedPath().includes(box)) done(false); };
+      box.addEventListener("click", (ev) => { ev.stopPropagation(); const b = ev.target.closest("[data-c]"); if (b) done(b.dataset.c === "1"); });
+      box.querySelector('[data-c="0"]').focus({ preventScroll: true });
+      box.addEventListener("keydown", (ev) => { if (ev.key === "Escape") done(false); });
+      setTimeout(() => document.addEventListener("pointerdown", out, true), 0);
+    });
   }
   // Gerät einschalten und warten, bis es bereit ist (Home Connect lehnt sonst Programmwahl/Start ab)
   // Rückfrage im Kartenstil: "Gerät ist aus – einschalten?"

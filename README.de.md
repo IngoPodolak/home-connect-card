@@ -34,6 +34,7 @@ Eine Home-Assistant-Dashboard-Karte für **Home-Connect-Geräte** (Bosch, Siemen
 - **Günstigster Start** für Spülmaschine, Waschmaschine und Trockner, berechnet aus der Strompreis-Prognose (Tibber, EPEX Spot, Nordpool …) und der Programmdauer.
 - **Planen**: Ist ein Gerät aus, lässt sich ein Programm als Termin im Kalender planen; eine Automation sendet es zur geplanten Zeit ans Gerät.
 - **Kompakt-Ansicht** als Bubble-Button mit **Schnellwahl-Knöpfen** je Gerät (Start/Pause, Ein/Aus, Licht, Zieltemperatur bzw. Zielfeuchte, Modus, Lüfter, Station …).
+- **Sicherheitsabfrage beim Ausschalten**: Läuft ein Programm, fragt die Karte nach, bevor das Gerät ausgeschaltet wird – in der großen Ansicht, der Kompakt-Ansicht und der Übersichtskarte.
 - **Demo-Modus** für alle Gerätetypen, zum Ausprobieren ohne echtes Gerät.
 - Deutsch und Englisch, richtet sich nach der HA-Sprache.
 
