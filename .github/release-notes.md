@@ -1,5 +1,6 @@
-### Safety question for "Stop" as well
-- Cancelling a running program with the stop button now asks "Really cancel the program?" first, like switching off. "Keep running" or tapping outside keeps it running.
-- Applies to every appliance with programs (oven, dishwasher, washer, dryer, coffee machine …), in the full view, the compact view and the overview card.
+### Appearance switcher no longer edits dashboards
+- `hc-style-card` no longer loads and rewrites the dashboard configuration when you apply a style. It only stores your own choice per user and dashboard in Home Assistant user data.
+- Bubble Cards follow the style when you enable the `hc_glass` module in them yourself; the README explains how. The sheet shows how many Bubble Cards on the dashboard do not use the module yet.
+- README examples use a placeholder device id.
 
 Not affiliated with BSH Hausgeräte GmbH or Home Connect.

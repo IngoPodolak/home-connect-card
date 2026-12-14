@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.22.1";
+const HC_VERSION = "1.22.2";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -4704,8 +4704,8 @@ const HC_BG_BUILTIN = [
 ];
 function hcBgUrl(id) { return `${photoBase().replace(/\/images$/, "")}/backgrounds/${id.slice(2)}.jpg`; }
 const HC_STY = {
-  de: { title: "Darstellung", style: "Stil", none: "Standard", frosted: "Frosted Glass", liquid: "Liquid Glass", glow: "Window Glow", transp: "Transparenz", blur: "Unschärfe", bg: "Hintergrund", nobg: "Keiner", upload: "Foto hochladen", url: "Bild-Adresse (URL)", apply: "Übernehmen", cancel: "Abbrechen", saving: "Speichere Dashboard …", saved: "Dashboard umgestellt", err: "Fehler: ", hint: "Gilt nur für dich und nur für dieses Dashboard – auf allen deinen Geräten." },
-  en: { title: "Appearance", style: "Style", none: "Default", frosted: "Frosted glass", liquid: "Liquid glass", glow: "Window glow", transp: "Transparency", blur: "Blur", bg: "Background", nobg: "None", upload: "Upload photo", url: "Image URL", apply: "Apply", cancel: "Cancel", saving: "Saving dashboard …", saved: "Dashboard updated", err: "Error: ", hint: "Applies only to you and only to this dashboard – on all your devices." },
+  de: { title: "Darstellung", style: "Stil", none: "Standard", frosted: "Frosted Glass", liquid: "Liquid Glass", glow: "Window Glow", transp: "Transparenz", blur: "Unschärfe", bg: "Hintergrund", nobg: "Keiner", upload: "Foto hochladen", url: "Bild-Adresse (URL)", apply: "Übernehmen", cancel: "Abbrechen", saving: "Speichere …", saved: "Darstellung gespeichert", nomod: "{n} Bubble Cards auf diesem Dashboard haben das Modul „hc_glass“ noch nicht und behalten ihren bisherigen Stil.", howto: "So aktivierst du es", err: "Fehler: ", hint: "Gilt nur für dich und nur für dieses Dashboard – auf allen deinen Geräten." },
+  en: { title: "Appearance", style: "Style", none: "Default", frosted: "Frosted glass", liquid: "Liquid glass", glow: "Window glow", transp: "Transparency", blur: "Blur", bg: "Background", nobg: "None", upload: "Upload photo", url: "Image URL", apply: "Apply", cancel: "Cancel", saving: "Saving …", saved: "Appearance saved", nomod: "{n} Bubble Cards on this dashboard do not use the \"hc_glass\" module yet and keep their current style.", howto: "How to enable it", err: "Error: ", hint: "Applies only to you and only to this dashboard – on all your devices." },
 };
 const HC_GLASS_MODS = ["frosted_glass", "liquid_glass_2", "light_window_glow", "hc_glow_separator"];
 const HC_LIQUID_OK = ["button", "calendar", "climate", "cover", "media-player", "select", "separator"];
@@ -4947,6 +4947,7 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
       <input type="file" accept="image/*" hidden>
       <div class="urlrow" style="margin-top:8px"><input type="text" placeholder="${L.url}" class="url"><button data-url="1">OK</button></div></div>
       <div class="lbl">${L.hint}</div>
+      ${(() => { const n = this._bubbleWithoutModule(); return n ? `<div class="lbl" style="color:#f0a35e">${L.nomod.replace("{n}", n)} <a href="https://github.com/IngoPodolak/home-connect-card#appearance-switcher" target="_blank" rel="noopener" style="color:#f0a35e">${L.howto}</a></div>` : ""; })()}
       <div class="act"><button data-x="cancel">${L.cancel}</button><button class="pri" data-x="apply">${L.apply}</button></div>
     </div>`;
     this.shadowRoot.appendChild(ov);
@@ -5008,6 +5009,12 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
     if (strict) return null;
     return document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot?.querySelector("ha-panel-lovelace")?.shadowRoot?.querySelector("hui-root")?.shadowRoot?.querySelector("hui-view-container") || null;
   }
+  // Bubble Cards auf diesem Dashboard, in denen das Modul "hc_glass" noch nicht aktiviert ist (nur lesen, nichts ändern)
+  _bubbleWithoutModule() {
+    const view = this._findView(); if (!view) return 0;
+    return this._deep("bubble-card", view.shadowRoot || view).concat(this._deep("bubble-card", view))
+      .filter((el, i, arr) => arr.indexOf(el) === i && el.config && !(el.config.modules || []).includes("hc_glass")).length;
+  }
   _close(ov, keep) {
     ov.remove();
     if (!keep) this._activate(this._config);
@@ -5020,28 +5027,8 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
     if (!this._hass) return;
     this._toast(L.saving);
     try {
-      // 1) Dashboard einmalig vorbereiten: alle Bubble Cards bekommen das Modul "hc_glass" (Stil kommt dann pro Nutzer)
-      const url_path = this._dash();
-      const cfg = await this._hass.callWS({ type: "lovelace/config", url_path: url_path === "lovelace" ? null : url_path });
-      let changed = false;
-      const fix = (c) => {
-        if (!c || typeof c !== "object") return c;
-        if (c.type === "custom:home-connect-card" && c.glass) { delete c.glass; changed = true; }
-        if (c.type === "custom:bubble-card") {
-          const before = JSON.stringify(c.modules || []);
-          const mods = (c.modules || []).filter((m) => !HC_GLASS_MODS.includes(m));
-          mods.push("hc_glass");
-          c.modules = [...new Set(mods)];
-          if ((c.card_type || "button") === "button" && !c.light_window_glow) { c.light_window_glow = { rgb_off_left: [255, 255, 255], rgb_off_right: [255, 255, 255] }; if (String(c.entity || "").startsWith("light.")) c.light_window_glow.light_entity = c.entity; changed = true; }
-          if (JSON.stringify(c.modules) !== before) changed = true;
-        }
-        for (const k of ["cards", "card"]) if (c[k]) c[k] = Array.isArray(c[k]) ? c[k].map(fix) : fix(c[k]);
-        if (Array.isArray(c.sections)) c.sections = c.sections.map(fix);
-        return c;
-      };
-      cfg.views = (cfg.views || []).map(fix);
-      if (changed) await this._hass.callWS({ type: "lovelace/config/save", url_path: url_path === "lovelace" ? null : url_path, config: cfg });
-      // 2) Einstellung nur für diesen Nutzer und dieses Dashboard speichern
+      // Nur die eigene Einstellung speichern (pro Nutzer und Dashboard). Die Dashboard-Konfiguration wird nie verändert:
+      // Bubble Cards übernehmen den Stil über das Modul "hc_glass", das man selbst in den Karten aktiviert (siehe README).
       const vals = { style: d.style, transparency: d.transparency, blur: d.blur, background: d.background ?? null, images: d.images || [], kiosk: !!this._config.kiosk };
       await this._storeUser(vals);
       this._config = { ...this._base, ...vals };

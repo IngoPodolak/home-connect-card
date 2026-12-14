@@ -60,11 +60,11 @@ Die Karte lässt sich komplett im Editor einrichten. YAML-Beispiele:
 ```yaml
 # Vollständige Ansicht (z. B. in einem Pop-up)
 type: custom:home-connect-card
-device: "384050532704003972"   # wird im Editor ausgewählt
+device: "012345678901234567"   # wird im Editor ausgewählt
 
 # Kompakte Kachel, öffnet ein Bubble-Card-Pop-up
 type: custom:home-connect-card
-device: "384050532704003972"
+device: "012345678901234567"
 layout: compact
 navigation_path: "#backofen"
 
@@ -119,7 +119,7 @@ name: Backofen
 icon: mdi:stove
 cards:
   - type: custom:home-connect-card
-    device: "384050532704003972"
+    device: "012345678901234567"
 ```
 
 Eine Kompakt-Karte mit `navigation_path: "#backofen"` irgendwo im Dashboard öffnet es.
@@ -132,10 +132,35 @@ Eine Kompakt-Karte mit `navigation_path: "#backofen"` irgendwo im Dashboard öff
 type: custom:home-connect-overview
 title: Läuft gerade
 devices:            # optional, leer = alle Home-Connect-Geräte
-  - device: "384050532704003972"
+  - device: "012345678901234567"
     navigation_path: "#backofen"
   - entity: vacuum.saugroboter
 show: active        # oder: all
+```
+
+## Stil-Umschalter
+
+`custom:hc-style-card` ist ein kleiner runder Knopf für den Kopfbereich des Dashboards. Er öffnet ein Fenster für Stil (Standard, Frosted Glass, Liquid Glass, Window Glow), Transparenz, Unschärfe und Hintergrund (eingebaute Bilder, Verläufe, eigene Uploads).
+
+- Die Auswahl wird **pro Nutzer und pro Dashboard** in den Home-Assistant-Benutzerdaten gespeichert (`frontend/set_user_data`). Andere Nutzer behalten ihre eigene Darstellung.
+- **Die Dashboard-Konfiguration wird nie verändert.** Home-Connect-Karten und andere Standardkarten übernehmen den Stil sofort.
+- **Bubble Cards** übernehmen den Stil nur mit dem Modul `hc_glass`. Das aktivierst du selbst, einmal je Bubble Card:
+  1. Modul einmalig importieren: eine beliebige Bubble Card im Editor öffnen, **Module** → **Aus YAML importieren** wählen, den Inhalt von [`bubble-modules/hc_glass.yaml`](bubble-modules/hc_glass.yaml) einfügen und mit **Modul importieren** bestätigen.
+  2. In jeder Bubble Card **HC Glass** einschalten (Karten-Editor → **Module**), oder per YAML:
+     ```yaml
+     type: custom:bubble-card
+     modules:
+       - hc_glass
+     ```
+  3. Für Window Glow bei Buttons `light_window_glow` in der Karte einstellen, wie beim Bubble-Card-Modul beschrieben.
+
+  Das Fenster zeigt an, wie viele Bubble Cards auf dem Dashboard das Modul noch nicht nutzen.
+
+```yaml
+type: custom:hc-style-card
+style: frosted        # Vorgabe für Nutzer ohne eigene Auswahl: none, frosted, liquid, glow
+transparency: 60
+blur: 20
 ```
 
 ## Benachrichtigungen

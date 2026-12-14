@@ -2,7 +2,7 @@ hc_glass:
     name: "HC Glass (pro Nutzer)"
     version: "v1.1"
     creator: "Home Connect Card"
-    link: "https://github.com/IngoPodolak/home-connect-card-"
+    link: "https://github.com/IngoPodolak/home-connect-card"
     supported:
         - button
         - separator

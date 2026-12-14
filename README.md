@@ -60,11 +60,11 @@ Everything can be set up in the visual editor. YAML examples:
 ```yaml
 # Full view (e.g. inside a pop-up)
 type: custom:home-connect-card
-device: "384050532704003972"   # chosen in the editor
+device: "012345678901234567"   # chosen in the editor
 
 # Compact tile that opens a Bubble Card pop-up
 type: custom:home-connect-card
-device: "384050532704003972"
+device: "012345678901234567"
 layout: compact
 navigation_path: "#oven"
 
@@ -119,7 +119,7 @@ name: Oven
 icon: mdi:stove
 cards:
   - type: custom:home-connect-card
-    device: "384050532704003972"
+    device: "012345678901234567"
 ```
 
 Put a compact card with `navigation_path: "#oven"` anywhere on the dashboard to open it.
@@ -132,10 +132,35 @@ Put a compact card with `navigation_path: "#oven"` anywhere on the dashboard to 
 type: custom:home-connect-overview
 title: Running now
 devices:            # optional, empty = all Home Connect appliances
-  - device: "384050532704003972"
+  - device: "012345678901234567"
     navigation_path: "#oven"
   - entity: vacuum.robot
 show: active        # or: all
+```
+
+## Appearance switcher
+
+`custom:hc-style-card` is a small round button for the dashboard header area. It opens a sheet to choose a style (Default, Frosted glass, Liquid glass, Window glow), transparency, blur and a background (built-in pictures, gradients, your own uploads).
+
+- The choice is stored **per user and per dashboard** in your Home Assistant user data (`frontend/set_user_data`). Other users keep their own look.
+- **The dashboard configuration is never changed.** Home Connect cards and other standard cards follow the style right away.
+- **Bubble Cards** follow the style only if they use the `hc_glass` module. Enable it yourself, once per Bubble Card:
+  1. Import the module once: open any Bubble Card in the editor, go to **Modules**, choose **Import from YAML**, paste the content of [`bubble-modules/hc_glass.yaml`](bubble-modules/hc_glass.yaml) and confirm with **Import module**.
+  2. Turn on **HC Glass** in each Bubble Card (card editor → **Modules**), or add it in YAML:
+     ```yaml
+     type: custom:bubble-card
+     modules:
+       - hc_glass
+     ```
+  3. For Window glow on buttons, configure `light_window_glow` in the card as described by the Bubble Card module.
+
+  The sheet shows how many Bubble Cards on the dashboard do not use the module yet.
+
+```yaml
+type: custom:hc-style-card
+style: frosted        # default for users who have not chosen yet: none, frosted, liquid, glow
+transparency: 60
+blur: 20
 ```
 
 ## Notifications
