@@ -73,6 +73,10 @@ trigger:
       - finished
       - Finished
       - BSH.Common.EnumType.OperationState.Finished
+    # Kurze Verbindungsabbrüche (unavailable/unknown) lösen keine erneute Meldung aus
+    not_from:
+      - unavailable
+      - unknown
     id: finished
   - trigger: state
     entity_id: !input refill_sensors
@@ -87,6 +91,10 @@ trigger:
       - Present
       - BSH.Common.EnumType.EventPresentState.Present
       - ConsumerProducts.CoffeeMaker.EnumType.WaterTankState.Empty
+    # Kurze Verbindungsabbrüche (unavailable/unknown) lösen keine erneute Meldung aus
+    not_from:
+      - unavailable
+      - unknown
     id: alert
   - trigger: state
     entity_id: !input full_sensors
@@ -96,6 +104,10 @@ trigger:
       - Full
       - present
       - BSH.Common.EnumType.EventPresentState.Present
+    # Kurze Verbindungsabbrüche (unavailable/unknown) lösen keine erneute Meldung aus
+    not_from:
+      - unavailable
+      - unknown
     id: alert
 
 variables:
