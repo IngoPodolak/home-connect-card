@@ -1,4 +1,5 @@
-### Compact view: time with symbol
-- The time on the right of the compact view (and the overview card) now has a symbol: a flag for the time until the program ends, a clock for the time until a delayed start begins. A delayed start now also shows its countdown there.
+### Fix
+- Hob: the integrations do not report cooking-zone timers, only an already elapsed program time. The card no longer shows "0 min" and a full progress bar for a running hob; it simply shows that it is running.
+- In general, a remaining time of zero or less is no longer shown.
 
 Not affiliated with BSH Hausgeräte GmbH or Home Connect.

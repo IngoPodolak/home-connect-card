@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.22.3";
+const HC_VERSION = "1.22.4";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -682,9 +682,12 @@ function buildModel(hass, g, cfg, lang) {
     src(endt);
   }
   model.remaining = model.running ? remaining : null;
+  // Kochfeld: die Integrationen melden die Kochzonen-Timer nicht, nur eine abgelaufene Programm-Restzeit (0) – dann gar nichts anzeigen
+  if (model.remaining != null && model.remaining <= 0) model.remaining = null;
   model.estDuration = !model.running && remaining ? remaining : null;
   const pv = prog && prog.avail ? parseFloat(prog.st.state) : NaN;
   model.progress = model.running && !isNaN(pv) ? Math.max(0, Math.min(100, pv)) : (status === "finished" ? 100 : null);
+  if (model.type === "hob" && model.remaining == null) model.progress = null; // Kochfeld meldet nur 100 % ohne echte Laufzeit
   model.end = model.remaining != null ? new Date(Date.now() + model.remaining * 1000) : null;
   const si = P("startIn");
   if (si && si.avail && status === "delayedstart") model.startsIn = toSeconds(si.st);
