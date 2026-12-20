@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.22.2";
+const HC_VERSION = "1.22.3";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -1874,6 +1874,8 @@ const ICON = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', door: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="15" cy="12" r="1"/>',
   turn: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
   play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+  clockstart: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M4 4l3 2M20 4l-3 2"/>',
   rec: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>',
   alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -2603,6 +2605,7 @@ button{font:inherit;color:inherit}
 .name{font-size:15px;font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .state{font-size:13px;color:var(--hc-muted);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .val{position:relative;font-size:15px;font-weight:700;color:var(--hc-accent);padding:0 6px;white-space:nowrap}
+.val.vt{display:inline-flex;align-items:center;gap:4px}.val.vt svg{flex:none;opacity:.85}
 .sub{position:relative;height:44px;min-width:44px;border-radius:22px;background:var(--hc-s2);border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;flex:none}
 .sub.on{background:color-mix(in srgb,var(--hc-accent) 28%,transparent);color:var(--hc-accent)}
 .sub.small{height:32px;padding:0 10px;font-weight:500}
@@ -3133,6 +3136,7 @@ class HomeConnectCard extends HTMLElement {
     const pb = R.querySelector(".pill .pbar i");
     if (pb && m.progress != null) { pb.style.width = `${m.progress}%`; pb.parentElement.setAttribute("aria-valuenow", Math.round(m.progress)); }
     if (m.remaining != null) set(".hc-rem", fmtDur(m.remaining, this.lang));
+    if (m.startsIn) set(".hc-sin", fmtDur(m.startsIn, this.lang));
     if (m.end) set(".hc-end", fmtClock(m.end));
     if (m.temp?.current != null) set(".hc-temp", `${m.temp.current}`);
     else if (m.camTemp != null) set(".hc-camtemp", `${m.camTemp}`);
@@ -3217,7 +3221,11 @@ class HomeConnectCard extends HTMLElement {
     const icon = TYPE_META[m.type]?.icon || "generic";
     const off = ["off", "inactive", "offline"].includes(m.status);
     const done = m.status === "finished";
-    const right = m.running && m.remaining != null ? `<span class="val hc-rem">${esc(fmtDur(m.remaining, this.lang))}</span>` : "";
+    // Zeit rechts mit Symbol: Fahne = Restzeit bis zum Ende, Uhr mit Pfeil = Zeit bis zum Start
+    const right = m.status === "delayedstart" && m.startsIn
+      ? `<span class="val vt" title="${esc(T.starts_in)}">${ic("clockstart", 15, 2)}<span class="hc-sin">${esc(fmtDur(m.startsIn, this.lang))}</span></span>`
+      : m.running && m.remaining != null
+        ? `<span class="val vt" title="${esc(T.remaining || "")}">${ic("flag", 15, 2)}<span class="hc-rem">${esc(fmtDur(m.remaining, this.lang))}</span></span>` : "";
     const cam = m.camera ? `<button class="sub" data-act="cam" aria-label="${esc(T.camera)}">${ic("camera", 18)}</button>` : "";
     // Fortschritt: Balken unten und/oder Hintergrundfüllung (compact_progress: bar | fill | both | none)
     const cpMode = ["bar", "fill", "both", "none"].includes(this._config.compact_progress) ? this._config.compact_progress : "fill";
