@@ -1,3 +1,5 @@
-## Fix
+## Stronger colors for cars and 3D printers
 
-- 3D printer tile: on narrow tiles the remaining time and progress stay visible; the camera button is hidden instead.
+- Compact tiles: the fill level is now shown in full color, the empty part is lightly tinted – also for hybrids (battery and fuel halves) and 3D printer progress.
+- Text and icon on a filled tile turn white for contrast.
+- Pop-up: same colors (green battery, orange fuel, purple printer), ring tracks tinted in the device color.
