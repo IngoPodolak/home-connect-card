@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.24.1";
+const HC_VERSION = "1.24.2";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3365,6 +3365,7 @@ const VP_STYLE = `
 .pill .vfl{position:absolute;top:3px;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;opacity:.9;pointer-events:none}
 .pill .vstripe{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 8px,transparent 8px 14px)!important;background-size:28px 28px;animation:vmove 1s linear infinite}
 @keyframes vmove{to{background-position:28px 0}}
+@container (max-width:360px){.pill.compact.vpc:has(.qs) .val{display:inline-flex}.pill.compact.vpc .qs{display:none}}
 .vbolt{animation:vpulse 1.6s ease-in-out infinite;transform-origin:62px 62px}
 .vair{animation:vrise 2.2s ease-in-out infinite}
 .phead{animation:vhead 2.4s ease-in-out infinite}
@@ -5725,7 +5726,7 @@ Object.assign(HomeConnectCard.prototype, {
     const bar = prog && (cp === "bar" || cp === "both") ? `<div class="pbar ${m.pstatus === "pause" ? "paused" : ""}"><i style="width:${m.progress}%"></i></div>` : "";
     const vfill = m.profile === "vehicle" && cp !== "none" ? this._vpCarFill(m) : "";
     const cam = m.camera ? `<div class="qs"><button class="qb" data-act="cam" aria-label="${esc(T.camera)}">${ic("camera", 18)}</button></div>` : "";
-    return `<div class="pill compact" data-act="tap" role="button" tabindex="0" ${done ? 'style="box-shadow:inset 0 0 0 2px var(--hc-accent)"' : ""}>${fill}${bar}${vfill}
+    return `<div class="pill compact vpc" data-act="tap" role="button" tabindex="0" ${done ? 'style="box-shadow:inset 0 0 0 2px var(--hc-accent)"' : ""}>${fill}${bar}${vfill}
       <div class="ico ${active ? "" : "idle"}" ${done ? 'style="background:var(--hc-accent);color:#141414"' : ""}>${ic(done ? "check" : icon, 22, done ? 2.2 : 1.8)}</div>
       <div class="txt"><span class="name">${esc(m.name)}</span><span class="state hc-state">${esc(m.statusText || "")}</span></div>${this._vpCompactRight(m, T)}${m.profile === "printer" && this._config.sub_buttons !== false ? cam : ""}</div>`;
   },
