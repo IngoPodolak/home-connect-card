@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.24.0";
+const HC_VERSION = "1.24.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -2903,7 +2903,7 @@ const MODULES = ["banner", "hero", "actions", "camera", "graph", "programs", "co
 /* ================= Fahrzeuge & 3D-Drucker (markenoffen) ================= */
 const VP_I18N = {
   de: {
-    t_car: "Auto", t_printer3d: "3D-Drucker", e_xdev: "Weitere Geräte (z. B. zweite Integration fürs selbe Auto)", e_tank: "Tankgröße in Litern (falls nur Liter gemeldet werden)", e_picture: "Bild (URL, optional)",
+    t_car: "Auto", t_printer3d: "3D-Drucker", e_hfill: "Hybrid: Füllstand in der Kachel", hf_icons: "Hälften mit Symbol und Prozent", hf_split: "Hälften nebeneinander", hf_stack: "Zwei Streifen übereinander", hf_sides: "Akku von links, Tank von rechts", hf_bar: "Geteilter Balken unten", hf_range: "Anteil nach Reichweite", e_xdev: "Weitere Geräte (z. B. zweite Integration fürs selbe Auto)", e_tank: "Tankgröße in Litern (falls nur Liter gemeldet werden)", e_picture: "Bild (URL, optional)",
     v_range: "Reichweite", v_range_total: "Reichweite gesamt", v_battery: "Akku", v_tank: "Tank", v_odo: "Kilometerstand", v_target: "Ziel", v_charging: "Lädt", v_charge_done: "Fertig um", v_plugged: "Stecker verbunden",
     v_locked: "Verriegelt", v_unlocked: "Entriegelt", v_lock: "Verriegeln", v_unlock: "Entriegeln", v_doors_closed: "Türen zu", v_windows_closed: "Fenster zu", v_trunk_closed: "Kofferraum zu", v_hood_closed: "Motorhaube zu", v_roof_closed: "Dach zu",
     v_open: "{p} offen", v_p_door: "Tür", v_p_fl: "Fahrertür", v_p_fr: "Beifahrertür", v_p_rl: "Tür hinten links", v_p_rr: "Tür hinten rechts", v_p_window: "Fenster", v_p_trunk: "Kofferraum", v_p_hood: "Motorhaube", v_p_roof: "Dach", v_n_open: "{n} Öffnungen offen",
@@ -2915,7 +2915,7 @@ const VP_I18N = {
     p_stop_title: "Druck wirklich abbrechen?", p_stop_text: "„{p}“ wird abgebrochen und kann nicht fortgesetzt werden.", p_keep: "Weiterdrucken", p_error_t: "Drucker meldet einen Fehler", p_error_d: "Bitte am Drucker prüfen.", p_left: "linke Düse", p_right: "rechte Düse", p_hours: "Betriebsstunden",
   },
   en: {
-    t_car: "Car", t_printer3d: "3D printer", e_xdev: "More devices (e.g. a second integration for the same car)", e_tank: "Tank size in litres (if only litres are reported)", e_picture: "Picture (URL, optional)",
+    t_car: "Car", t_printer3d: "3D printer", e_hfill: "Hybrid: fill level in the tile", hf_icons: "Halves with icon and percent", hf_split: "Halves side by side", hf_stack: "Two stripes stacked", hf_sides: "Battery from left, fuel from right", hf_bar: "Split bar at the bottom", hf_range: "Share by range", e_xdev: "More devices (e.g. a second integration for the same car)", e_tank: "Tank size in litres (if only litres are reported)", e_picture: "Picture (URL, optional)",
     v_range: "Range", v_range_total: "Total range", v_battery: "Battery", v_tank: "Fuel", v_odo: "Odometer", v_target: "Target", v_charging: "Charging", v_charge_done: "Done at", v_plugged: "Plugged in",
     v_locked: "Locked", v_unlocked: "Unlocked", v_lock: "Lock", v_unlock: "Unlock", v_doors_closed: "Doors closed", v_windows_closed: "Windows closed", v_trunk_closed: "Trunk closed", v_hood_closed: "Hood closed", v_roof_closed: "Roof closed",
     v_open: "{p} open", v_p_door: "Door", v_p_fl: "Driver door", v_p_fr: "Passenger door", v_p_rl: "Rear left door", v_p_rr: "Rear right door", v_p_window: "Window", v_p_trunk: "Trunk", v_p_hood: "Hood", v_p_roof: "Roof", v_n_open: "{n} openings open",
@@ -3360,13 +3360,18 @@ const VP_STYLE = `
 .camov{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,12,15,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;color:#fff;pointer-events:none}
 .vpcam .camrf{top:10px;bottom:auto}
 .camov .vbar{background:rgba(255,255,255,.18)}.camov .lbl{color:rgba(255,255,255,.75)}
+.pill .vf{position:absolute;left:0;top:0;bottom:0;transition:width 1s linear}
+.pill .vfb{position:absolute;left:14px;right:14px;bottom:4px;height:4px;border-radius:2px;background:var(--hc-s2);overflow:hidden}.pill .vfb i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.pill .vfl{position:absolute;top:3px;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;opacity:.9;pointer-events:none}
+.pill .vstripe{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 8px,transparent 8px 14px)!important;background-size:28px 28px;animation:vmove 1s linear infinite}
+@keyframes vmove{to{background-position:28px 0}}
 .vbolt{animation:vpulse 1.6s ease-in-out infinite;transform-origin:62px 62px}
 .vair{animation:vrise 2.2s ease-in-out infinite}
 .phead{animation:vhead 2.4s ease-in-out infinite}
 @keyframes vpulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes vrise{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 @keyframes vhead{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
-@media (prefers-reduced-motion:reduce){.vbolt,.vair,.phead{animation:none}}
+@media (prefers-reduced-motion:reduce){.vbolt,.vair,.phead,.pill .vstripe{animation:none}}
 `;
 const VEH_MODULES = ["banner", "hero", "actions", "location", "service"];
 const PRN_MODULES = ["banner", "hero", "actions", "filament", "camera"];
@@ -5142,6 +5147,7 @@ class HomeConnectCardEditor extends HTMLElement {
       { name: "hide", selector: { select: { multiple: true, mode: "list", options: MODULES.map((m) => ({ value: m, label: T[`m_${m}`] || m })) } } },
       { name: "extra_entities", selector: { entity: { multiple: true } } },
       { name: "extra_devices", selector: { device: { multiple: true } } },
+      { name: "hybrid_fill", selector: { select: { mode: "dropdown", options: ["icons", "split", "stack", "sides", "bar", "range"].map((v) => ({ value: v, label: T[`hf_${v}`] })) } } },
       { name: "tank_size", selector: { number: { min: 0, max: 200, step: 1, mode: "box", unit_of_measurement: "l" } } },
       { name: "picture", selector: { text: {} } },
       { name: "entities", type: "expandable", title: T.e_roles, schema: [
@@ -5153,7 +5159,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, tank_size: T.e_tank, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, hybrid_fill: T.e_hfill, tank_size: T.e_tank, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
@@ -5659,12 +5665,43 @@ Object.assign(HomeConnectCard.prototype, {
     if (p2 != null) s += `<circle cx="84" cy="84" r="66" fill="none" stroke="var(--hc-s1)" stroke-width="7"/><circle cx="84" cy="84" r="66" fill="none" stroke="${col2}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C2 * p2 / 100).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 84 84)" opacity="${p2 > 0 ? 1 : 0}"/>`;
     return `${s}</svg>`;
   },
+  // Füllstand als Hintergrund: E-Auto = Akku, Verbrenner = Tank, Hybrid geteilt (hybrid_fill)
+  _vpCarFill(m) {
+    const G = "var(--hc-accent)", A = "#ffb547", R = "var(--hc-bad)";
+    const cl = (v) => Math.max(0, Math.min(100, v || 0));
+    const fc = (v) => (v != null && v < 15 ? R : A);
+    const mix = (c, p) => `color-mix(in srgb,${c} ${p}%,transparent)`;
+    const box = (st, extra = "") => `<div class="vf ${extra}" style="${st}"></div>`;
+    const soc = m.soc, fuel = m.fuel;
+    const charge = m.charging ? "vstripe" : "";
+    if (m.drive === "ev" || (m.drive === "phev" && fuel == null)) return soc == null ? "" : box(`width:${cl(soc)}%;background:${mix(G, m.charging ? 28 : 22)}`, charge);
+    if (m.drive === "ice" || soc == null) return fuel == null ? "" : box(`width:${cl(fuel)}%;background:${mix(fc(fuel), fuel < 15 ? 30 : 22)}`);
+    const mode = ["stack", "sides", "bar", "range", "icons", "split"].includes(this._config.hybrid_fill) ? this._config.hybrid_fill : "icons";
+    if (mode === "stack") return box(`bottom:50%;width:${cl(soc)}%;background:${mix(G, 22)}`, charge) + box(`top:50%;width:${cl(fuel)}%;background:${mix(fc(fuel), 22)}`);
+    if (mode === "sides") return box(`width:${cl(soc) / 2}%;background:${mix(G, 22)}`, charge) + box(`left:auto;right:0;width:${cl(fuel) / 2}%;background:${mix(fc(fuel), 22)}`);
+    if (mode === "bar") return `<div class="vfb" style="right:calc(50% + 3px)"><i style="width:${cl(soc)}%;background:${G}"></i></div><div class="vfb" style="left:calc(50% + 3px)"><i style="width:${cl(fuel)}%;background:${fc(fuel)}"></i></div>`;
+    if (mode === "range" && m.rangeE != null && m.rangeF != null && soc > 0 && fuel > 0) {
+      const maxE = m.rangeE / (soc / 100), maxF = m.rangeF / (fuel / 100), tot = maxE + maxF;
+      const wE = (m.rangeE / tot) * 100, wF = (m.rangeF / tot) * 100;
+      return box(`width:${wE}%;background:${mix(G, 35)}`, charge) + box(`left:${wE}%;width:${wF}%;background:${mix(fc(fuel), 22)}`);
+    }
+    // Hälften (split) bzw. Hälften mit Symbol und Prozent (icons)
+    const icons = mode === "icons";
+    const out = [];
+    if (icons) out.push(box(`width:calc(50% - 1px);background:${mix(G, 8)}`), box(`left:calc(50% + 1px);right:0;background:${mix(A, 8)}`));
+    out.push(box(`width:calc(${cl(soc) / 2}% - 1px);background:${mix(G, 22)}`, charge), box(`left:calc(50% + 1px);width:${cl(fuel) / 2}%;background:${mix(fc(fuel), 22)}`));
+    if (!icons) out.push(box("left:50%;width:2px;margin-left:-1px;background:var(--hc-deep)"));
+    else out.push(`<span class="vfl" style="right:calc(50% + 8px);color:${G}">${ic(m.charging ? "bolt" : "battery", 13, 2)}${Math.round(soc)} %</span><span class="vfl" style="left:calc(50% + 8px);color:${fc(fuel)}">${ic("fuel", 13, 2)}${Math.round(fuel)} %</span>`);
+    return out.join("");
+  },
   _vpCompactRight(m, T) {
     const n = (v, u) => `${esc(vpFmt(v, 0, this.lang))}<span class="u">&nbsp;${u}</span>`;
     const sep = '<span class="u">&nbsp;·&nbsp;</span>';
     if (m.profile === "vehicle") {
       if (m.opens?.some((o) => o.open)) return `<span class="val vt" style="color:var(--hc-warn)">${ic("alert", 16, 2)}</span>`;
       const out = [];
+      const iconsMode = m.drive === "phev" && m.soc != null && m.fuel != null && this._config.compact_progress !== "none" && (!this._config.hybrid_fill || this._config.hybrid_fill === "icons");
+      if (iconsMode) return m.range != null ? `<span class="val vt vpv">${n(m.range, "km")}</span>` : "";
       if (m.drive !== "ice" && m.soc != null) out.push(`${ic(m.charging ? "bolt" : "battery", 15, 2)}${n(m.soc, "%")}`);
       if (m.drive !== "ev" && (m.fuel != null || m.fuelL != null)) out.push(`${ic("fuel", 15, 2)}${m.fuel != null ? n(m.fuel, "%") : n(m.fuelL, "l")}`);
       const s = out.join("&nbsp;");
@@ -5686,8 +5723,9 @@ Object.assign(HomeConnectCard.prototype, {
     const prog = m.profile === "printer" && m.running && m.progress != null;
     const fill = prog && (cp === "fill" || cp === "both") ? `<div class="fill" style="width:${m.progress}%"></div>` : "";
     const bar = prog && (cp === "bar" || cp === "both") ? `<div class="pbar ${m.pstatus === "pause" ? "paused" : ""}"><i style="width:${m.progress}%"></i></div>` : "";
+    const vfill = m.profile === "vehicle" && cp !== "none" ? this._vpCarFill(m) : "";
     const cam = m.camera ? `<div class="qs"><button class="qb" data-act="cam" aria-label="${esc(T.camera)}">${ic("camera", 18)}</button></div>` : "";
-    return `<div class="pill compact" data-act="tap" role="button" tabindex="0" ${done ? 'style="box-shadow:inset 0 0 0 2px var(--hc-accent)"' : ""}>${fill}${bar}
+    return `<div class="pill compact" data-act="tap" role="button" tabindex="0" ${done ? 'style="box-shadow:inset 0 0 0 2px var(--hc-accent)"' : ""}>${fill}${bar}${vfill}
       <div class="ico ${active ? "" : "idle"}" ${done ? 'style="background:var(--hc-accent);color:#141414"' : ""}>${ic(done ? "check" : icon, 22, done ? 2.2 : 1.8)}</div>
       <div class="txt"><span class="name">${esc(m.name)}</span><span class="state hc-state">${esc(m.statusText || "")}</span></div>${this._vpCompactRight(m, T)}${m.profile === "printer" && this._config.sub_buttons !== false ? cam : ""}</div>`;
   },
