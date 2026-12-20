@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.23.1";
+const HC_VERSION = "1.23.2";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -36,7 +36,7 @@ const I18N = {
     run: "Läuft", pause: "Pausiert", finished: "Fertig", ready: "Bereit", inactive: "Aus", off: "Aus",
     delayedstart: "Startet später", actionrequired: "Aktion nötig", error: "Fehler", aborting: "Bricht ab",
     offline: "Nicht verbunden", standby: "Standby",
-    remaining: "Restzeit", zone: "Kochzone", zone_on: "an, ohne Timer", ends: "Fertig um", progress: "Fortschritt", starts_in: "Start in",
+    remaining: "Restzeit", zone: "Kochzone", zone_on: "an, ohne Timer", residual: "Restwärme", ends: "Fertig um", progress: "Fortschritt", starts_in: "Start in",
     program: "Programm", programs: "Programme", search: "Suchen …", results: "Treffer", no_results: "Keine Treffer",
     tab_fav: "Favoriten", tab_dish: "Gerichte", tab_heat: "Heizarten", tab_micro: "Mikrowelle", tab_steam: "Dampf",
     tab_clean: "Pflege", tab_drink: "Getränke", tab_world: "Kaffeewelt", tab_prog: "Programme",
@@ -84,7 +84,7 @@ const I18N = {
     run: "Running", pause: "Paused", finished: "Finished", ready: "Ready", inactive: "Off", off: "Off",
     delayedstart: "Delayed start", actionrequired: "Action required", error: "Error", aborting: "Aborting",
     offline: "Not connected", standby: "Standby",
-    remaining: "Remaining", zone: "Zone", zone_on: "on, no timer", ends: "Ends at", progress: "Progress", starts_in: "Starts in",
+    remaining: "Remaining", zone: "Zone", zone_on: "on, no timer", residual: "Residual heat", ends: "Ends at", progress: "Progress", starts_in: "Starts in",
     program: "Program", programs: "Programs", search: "Search …", results: "results", no_results: "No results",
     tab_fav: "Favorites", tab_dish: "Dishes", tab_heat: "Heating", tab_micro: "Microwave", tab_steam: "Steam",
     tab_clean: "Care", tab_drink: "Drinks", tab_world: "Coffee world", tab_prog: "Programs",
@@ -2631,6 +2631,10 @@ button{font:inherit;color:inherit}
 .state{font-size:13px;color:var(--hc-muted);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .val{position:relative;font-size:15px;font-weight:700;color:var(--hc-accent);padding:0 6px;white-space:nowrap}
 .val.vt{display:inline-flex;align-items:center;gap:4px}.val.vt svg{flex:none;opacity:.85}
+.zones{gap:12px}.zrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.zrow .zt{display:flex;flex-direction:column;gap:2px;min-width:0}.zrow .zt b{font-size:15px}
+.zrow .zv{display:flex;align-items:center;gap:5px;color:var(--hc-accent)}.zrow .zv b{font-size:17px}
+.zbar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--hc-s2);overflow:hidden}.zbar i{display:block;height:100%;background:var(--hc-accent);border-radius:3px;transition:width .6s}
 .sub{position:relative;height:44px;min-width:44px;border-radius:22px;background:var(--hc-s2);border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;flex:none}
 .sub.on{background:color-mix(in srgb,var(--hc-accent) 28%,transparent);color:var(--hc-accent)}
 .sub.small{height:32px;padding:0 10px;font-weight:500}
@@ -3413,7 +3417,14 @@ class HomeConnectCard extends HTMLElement {
     return `<div class="box banner" ${b.kind === "error" ? 'style="--hc-accent:var(--hc-bad)"' : ""}><div class="row"><div class="ico">${ic(icon, 22)}</div><div class="txt"><span class="btitle">${esc(b.title)}</span><span class="btext">${esc(b.text || "")}</span></div></div>${btns}</div>`;
   }
   _m_hero(m, T, color) {
-    if (["hob"].includes(m.type) && !m.demo) return "";
+    if (["hob"].includes(m.type) && !m.demo) {
+      // Kochfeld: aktive Kochzonen mit Stufe, Timer (Rest / eingestellt) und Fortschritt
+      if (!m.zones?.length) return "";
+      return `<div class="box zones">${m.zones.map((z) => `<div class="zrow">
+        <div class="zt"><b>${esc(z.label)}</b><span class="lbl">${z.level ? `${esc(T.level || "Stufe")} ${esc(z.level)}` : z.heat ? esc(T.residual || "Restwärme") : ""}</span></div>
+        <div class="zv">${z.remaining ? `${ic("flag", 14, 2)}<b class="hc-z${z.id}">${esc(fmtDur(z.remaining, this.lang))}</b>${z.duration ? `<span class="lbl">/ ${esc(fmtDur(z.duration, this.lang))}</span>` : ""}` : `<span class="lbl">${esc(T.zone_on || "an")}</span>`}</div>
+        ${z.remaining && z.progress != null ? `<div class="zbar"><i style="width:${Math.max(0, Math.min(100, z.progress))}%"></i></div>` : ""}</div>`).join("")}</div>`;
+    }
     const kind = animKind(m);
     const always = (["fridge", "freezer", "winecooler", "hood", "hob"].includes(m.type) && !["off", "offline", "inactive"].includes(m.status))
       || (["climate", "humidifier", "fan"].includes(m.profile) && m.status === "run") || (m.profile && m.program?.canon === "cleaning") || (m.profile && m.program?.canon === "mowing");
