@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.23.0";
+const HC_VERSION = "1.23.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3431,7 +3431,7 @@ class HomeConnectCard extends HTMLElement {
     }
     if (!m.profile && m.running && m.remaining != null) info.push(`<div><div class="lbl">${esc(T.remaining)}</div><div class="big hc-rem">${esc(fmtDur(m.remaining, this.lang))}</div></div>`);
     if (m.running && m.end) info.push(`<div><div class="lbl">${esc(T.ends)}</div><div class="mid hc-end">${fmtClock(m.end)}</div></div>`);
-    if (m.type === "hob" && m.zones?.length) m.zones.slice(0, 4).forEach((z) => info.push(`<div><div class="lbl">${esc(z.label)}${z.level ? ` · ${esc(T.level || "Stufe")} ${esc(z.level)}` : ""}</div><div class="mid">${z.remaining ? `${ic("flag", 13, 2)} <span class="hc-z${z.id}">${esc(fmtDur(z.remaining, this.lang))}</span>` : esc(T.zone_on || "an")}</div></div>`));
+    if (m.type === "hob" && m.zones?.length) m.zones.slice(0, 4).forEach((z) => info.push(`<div><div class="lbl">${esc(z.label)}${z.level ? ` · ${esc(T.level || "Stufe")} ${esc(z.level)}` : ""}</div><div class="mid">${z.remaining ? `${ic("flag", 13, 2)} <span class="hc-z${z.id}">${esc(fmtDur(z.remaining, this.lang))}</span>${z.duration ? ` <span class="lbl">/ ${esc(fmtDur(z.duration, this.lang))}</span>` : ""}` : esc(T.zone_on || "an")}</div></div>`));
     if (m.startsIn) info.push(`<div><div class="lbl">${esc(T.starts_in)}</div><div class="mid">${esc(fmtDur(m.startsIn, this.lang))}</div></div>`);
     if (m.temp?.current != null && ["oven", "warmingdrawer", "cookprocessor"].includes(m.type)) info.push(`<div><div class="lbl">${esc(T.temperature)}</div><div class="mid"><span class="hc-temp">${m.temp.current}</span> °C${m.temp.target && m.running ? ` <span class="lbl">/ ${esc(T.target)} ${m.temp.target} °C</span>` : ""}</div></div>`);
     if (m.browning != null && (m.running || m.banner?.kind === "dish")) info.push(`<div><div class="lbl">${esc(T.browning)}</div><div class="mid row" style="gap:6px">${esc(T.level)} ${m.browning}<span class="brw">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= m.browning ? "on" : ""}"></i>`).join("")}</span></div></div>`);
