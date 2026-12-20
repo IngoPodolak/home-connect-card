@@ -1,6 +1,6 @@
 # Home Connect Card
 
-Eine Home-Assistant-Dashboard-Karte für **Home-Connect-Geräte** (Bosch, Siemens, Neff, Gaggenau …) im Stil der [Bubble Card](https://github.com/Clooos/Bubble-Card): eine kompakte Kachel für die Übersicht und eine ausführliche Ansicht, gemacht für Bubble-Card-Pop-ups. Sie funktioniert auch mit Saugrobotern, Mährobotern, Klimaanlagen und Luftbefeuchtern anderer Integrationen.
+Eine Home-Assistant-Dashboard-Karte für **Home-Connect-Geräte** (Bosch, Siemens, Neff, Gaggenau …) im Stil der [Bubble Card](https://github.com/Clooos/Bubble-Card): eine kompakte Kachel für die Übersicht und eine ausführliche Ansicht, gemacht für Bubble-Card-Pop-ups. Sie funktioniert auch mit Saugrobotern, Mährobotern, Klimaanlagen, Luftbefeuchtern, Autos und 3D-Druckern anderer Integrationen.
 
 🇬🇧 [English README](README.md)
 
@@ -186,6 +186,10 @@ Im Editor eine **Hauptentität** (`vacuum`, `lawn_mower`, `climate`, `humidifier
 | Klimaanlage | Tuya | Ist/Soll, Modus, Lüfter, Lamellen, Profile, Optionen, Farbe je Modus, Animation mit schwenkenden Lamellen |
 | Luftreiniger / Ventilator | Demo-Daten | PM2.5-Ring in der Farbe der Luftqualität, Stufe, Modi, Schwenken, Filter, Display, Optionen |
 | Luftbefeuchter | Dreo | Ist-/Zielfeuchte, Modus, Nebelstufe, Wassertank (Füllstand bzw. Warnung „leer“, wenn das Gerät ihn meldet), Temperatur, Display, Optionen; Animation mit Nebel und Wasserstand |
+| Auto | Seat/Cupra (MQTT, EU-Datenportal), Tibber, BMW CarData | Elektro, Hybrid und Verbrenner: Akku- und Tank-Ring (Hybrid als Doppelring, Ladeziel als Markierung), Reichweite, Kilometerstand, Laden mit Leistung und Ende, Verriegelung, Türen/Fenster/Kofferraum/Motorhaube/Dach mit Draufsicht, sobald etwas offen ist, Klima, Standort, Service-Termine (überfällig markiert), Verbrauch, Außentemperatur |
+| 3D-Drucker | Bambu Lab | Fortschritts-Ring mit Titelbild oder wachsendem Modell, Restzeit, Fertig um, Schicht, Temperaturen (Düse – auch zwei Düsen –, Bett, Kammer), AMS/Filament mit Farbe und Restmenge, Pause/Fortsetzen/Abbrechen (mit Rückfrage), Licht, Kamera mit eingeblendetem Fortschritt |
+
+Auto und 3D-Drucker werden am Gerät erkannt (oder per `device_type: car` / `printer3d`). Liefern mehrere Integrationen Daten fürs selbe Auto, wählt man das Haupt-Gerät als `ha_device` und die übrigen unter `extra_devices` – die Karte nimmt jeden Wert aus der ersten Quelle, die ihn hat. Meldet ein Auto den Tank nur in Litern, setzt `tank_size` (Liter) den Ring in Prozent. `picture` zeigt ein eigenes Fahrzeug- oder Druckerbild; ein Bild-Entität der Integration wird sonst automatisch genommen. Unter-Geräte wie AMS-Einheiten werden beim Drucker automatisch einbezogen. Demo: `demo: car` bzw. `demo: printer3d`.
 
 Weitere Marken (Ecovacs, SwitchBot, Roomba, Gardena, Bosch Indego, Worx Landroid, Daikin, Midea, Sensibo, Xiaomi/Smartmi, Dreame-Luftbefeuchter …) laufen über dieselben Profile, sofern ihre Integration die üblichen HA-Entitäten anbietet.
 

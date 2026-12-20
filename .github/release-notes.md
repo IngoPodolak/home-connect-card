@@ -1,7 +1,18 @@
-### Hob: cooking-zone timers
-- With Home Connect Local, the hob card now reads the cooking zones: active zones, power level and the zone timer.
-- The compact view shows the remaining time of the zone timer that ends next (flag symbol); the full view lists the active zones with level and remaining time, and the ring shows the timer progress.
-- Without a zone timer, no time is shown.
-- The full view shows a box with the active zones: level, remaining / set timer (e.g. "6 min / 15 min") and a progress bar.
+## New: cars and 3D printers
 
-Not affiliated with BSH Hausgeräte GmbH or Home Connect.
+Two new profiles for devices from other integrations, each with a compact tile and a full pop-up view.
+
+**Car** – electric, hybrid and combustion, brand-independent:
+- Battery and fuel ring (hybrid as a double ring, charge target as a marker), range, odometer
+- Charging with power, end time and remaining time; charge target adjustable if the integration offers it
+- Lock state, doors, windows, trunk, hood and roof – a top view appears as soon as something is open
+- Climate, charging and lock buttons when the integration provides them, location, service dates (overdue highlighted), consumption, outside temperature
+- `extra_devices` combines several integrations for the same car; `tank_size` turns litres into a percentage; `picture` sets your own image
+
+**3D printer** – brand-independent (tested with Bambu Lab):
+- Progress ring with cover image or a growing model, remaining time, end time, layer
+- Temperatures for nozzle (also dual nozzle), bed and chamber
+- AMS / filament slots with color and remaining amount; sub-devices are included automatically
+- Pause / resume / cancel (with confirmation), light, camera with progress overlay
+
+Demos: `demo: car` and `demo: printer3d`.

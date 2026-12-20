@@ -1,6 +1,6 @@
 # Home Connect Card
 
-A Home Assistant dashboard card for **Home Connect appliances** (Bosch, Siemens, Neff, Gaggenau …) in the style of the [Bubble Card](https://github.com/Clooos/Bubble-Card): a compact tile for your overview and a full detail view made for Bubble Card pop-ups. It also works with robot vacuums, robot mowers, air conditioners and humidifiers from other integrations.
+A Home Assistant dashboard card for **Home Connect appliances** (Bosch, Siemens, Neff, Gaggenau …) in the style of the [Bubble Card](https://github.com/Clooos/Bubble-Card): a compact tile for your overview and a full detail view made for Bubble Card pop-ups. It also works with robot vacuums, robot mowers, air conditioners, humidifiers, cars and 3D printers from other integrations.
 
 🇩🇪 [Deutsche Anleitung](README.de.md)
 
@@ -186,6 +186,10 @@ Pick a **main entity** (`vacuum`, `lawn_mower`, `climate`, `humidifier`, `fan`) 
 | Air conditioner | Tuya | Current/target temperature, mode, fan, swing, presets, options, color per mode, animated louvres |
 | Air purifier / fan | demo data | PM2.5 ring colored by air quality, speed, preset modes, oscillation, filter, display, options |
 | Humidifier | Dreo | Current/target humidity, mode, mist level, water tank (level or "empty" warning, if the device reports it), temperature, display, options; animation with mist and water level |
+| Car | Seat/Cupra (MQTT, EU data portal), Tibber, BMW CarData | Electric, hybrid and combustion: battery and fuel ring (hybrid as double ring, charge target as marker), range, odometer, charging with power and end time, lock state, doors/windows/trunk/hood/roof with a top view as soon as something is open, climate, location, service dates (overdue highlighted), consumption, outside temperature |
+| 3D printer | Bambu Lab | Progress ring with cover image or growing model, remaining time, end time, layer, temperatures (nozzle – also dual nozzle –, bed, chamber), AMS/filament with color and remaining amount, pause/resume/cancel (with confirmation), light, camera with progress overlay |
+
+Cars and 3D printers are detected from the device (or set `device_type: car` / `printer3d`). If several integrations provide data for the same car, pick the main device as `ha_device` and the others under `extra_devices` – the card takes each value from the first source that has it. If a car reports fuel only in litres, `tank_size` (litres) turns the ring into a percentage. `picture` shows your own vehicle or printer image; otherwise an image entity of the integration is used automatically. Sub-devices such as AMS units are included automatically for printers. Demo: `demo: car` or `demo: printer3d`.
 
 Other brands (Ecovacs, SwitchBot, Roomba, Gardena, Bosch Indego, Worx Landroid, Daikin, Midea, Sensibo, Xiaomi/Smartmi, Dreame humidifiers …) use the same profiles, as long as their integration provides the usual Home Assistant entities.
 

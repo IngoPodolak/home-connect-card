@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.23.2";
+const HC_VERSION = "1.24.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -1175,13 +1175,20 @@ Object.assign(I18N.en, PROFILE_I18N.en);
 Object.assign(TYPE_META, { lawnmower: { color: "#7cc35a", icon: "mower" }, aircon: { color: "#4fb7ff", icon: "aircon" }, humidifier: { color: "#5ac8fa", icon: "humidifier" }, purifier: { color: "#7bd389", icon: "purifier" } });
 
 let _gfdCache = new Map();
-function groupFromDevice(hass, deviceId, extra = []) {
-  const ck = `${deviceId}|${extra.join(",")}`;
+function groupFromDevice(hass, deviceId, extra = [], xdev = []) {
+  const ck = `${deviceId}|${extra.join(",")}|${xdev.join(",")}`;
   const c = _gfdCache.get(ck);
   if (c && c.e === hass.entities && c.d === hass.devices) return c.g;
   const dev = deviceId ? hass.devices?.[deviceId] : null;
   const ents = [];
   if (deviceId) for (const e of Object.values(hass.entities || {})) if (e.device_id === deviceId && !e.hidden) ents.push({ eid: e.entity_id, platform: e.platform, rank: 0, reg: e, devName: dev });
+  // weitere gewählte Geräte (z. B. zweite Integration fürs selbe Auto) und Unter-Geräte (z. B. AMS am 3D-Drucker)
+  const kids = deviceId ? Object.values(hass.devices || {}).filter((d) => d.via_device_id === deviceId).map((d) => d.id) : [];
+  for (const [ids, child] of [[xdev, false], [kids, true]]) for (const id of ids) {
+    if (!id || id === deviceId) continue;
+    const dv = hass.devices?.[id];
+    for (const e of Object.values(hass.entities || {})) if (e.device_id === id && !e.hidden && !ents.some((x) => x.eid === e.entity_id)) ents.push({ eid: e.entity_id, platform: e.platform, rank: child ? 1 : 0, reg: e, devName: dv, child });
+  }
   for (const id of extra) if (id && !ents.some((x) => x.eid === id)) ents.push({ eid: id, platform: hass.entities?.[id]?.platform || "extra", rank: 0, reg: hass.entities?.[id] || { entity_id: id }, devName: dev });
   const first = ents[0];
   const g = {
@@ -1609,7 +1616,7 @@ function graphSeries(hass, g, main, T) {
 /* ------------------------------------------------------------------ */
 /* Demo-Modelle                                                        */
 /* ------------------------------------------------------------------ */
-const DEMO_TYPES = ["oven", "microwave", "dishwasher", "washer", "dryer", "washerdryer", "coffee", "fridge", "freezer", "winecooler", "hob", "hood", "warmingdrawer", "cookprocessor", "cleaningrobot", "lawnmower", "aircon", "humidifier", "purifier"];
+const DEMO_TYPES = ["oven", "microwave", "dishwasher", "washer", "dryer", "washerdryer", "coffee", "fridge", "freezer", "winecooler", "hob", "hood", "warmingdrawer", "cookprocessor", "cleaningrobot", "lawnmower", "aircon", "humidifier", "purifier", "car", "printer3d"];
 function demoModel(type, lang, cfg, state) {
   const T = I18N[lang];
   const cycle = 240; // Sekunden
@@ -2893,6 +2900,477 @@ select option{background:var(--card-background-color,#1c1e22);color:var(--hc-tex
 /* ------------------------------------------------------------------ */
 const MODULES = ["banner", "hero", "actions", "camera", "graph", "programs", "controls", "idos", "options", "consumables", "more"];
 
+/* ================= Fahrzeuge & 3D-Drucker (markenoffen) ================= */
+const VP_I18N = {
+  de: {
+    t_car: "Auto", t_printer3d: "3D-Drucker", e_xdev: "Weitere Geräte (z. B. zweite Integration fürs selbe Auto)", e_tank: "Tankgröße in Litern (falls nur Liter gemeldet werden)", e_picture: "Bild (URL, optional)",
+    v_range: "Reichweite", v_range_total: "Reichweite gesamt", v_battery: "Akku", v_tank: "Tank", v_odo: "Kilometerstand", v_target: "Ziel", v_charging: "Lädt", v_charge_done: "Fertig um", v_plugged: "Stecker verbunden",
+    v_locked: "Verriegelt", v_unlocked: "Entriegelt", v_lock: "Verriegeln", v_unlock: "Entriegeln", v_doors_closed: "Türen zu", v_windows_closed: "Fenster zu", v_trunk_closed: "Kofferraum zu", v_hood_closed: "Motorhaube zu", v_roof_closed: "Dach zu",
+    v_open: "{p} offen", v_p_door: "Tür", v_p_fl: "Fahrertür", v_p_fr: "Beifahrertür", v_p_rl: "Tür hinten links", v_p_rr: "Tür hinten rechts", v_p_window: "Fenster", v_p_trunk: "Kofferraum", v_p_hood: "Motorhaube", v_p_roof: "Dach", v_n_open: "{n} Öffnungen offen",
+    v_climate: "Klima", v_climate_on: "Klima läuft", v_charge_start: "Laden", v_charge_stop: "Laden stoppen", v_map: "Karte", v_away: "Unterwegs", v_location: "Standort",
+    v_power: "Leistung", v_outside: "Außen", v_cons: "Verbrauch", v_oil: "Ölstand", v_tire: "Reifen", v_service: "Service", v_inspection: "Inspektion", v_oilchange: "Ölwechsel", v_hu: "HU / AU", v_service_gen: "Wartung",
+    v_due_in: "in {d} Tagen", v_due_over: "seit {d} Tagen überfällig", v_due_km: "in {k} km", v_overdue: "fällig", v_today: "heute", v_more: "Weitere Aktionen", v_charge_target: "Ladeziel", v_ready: "Bereit",
+    p_printing: "Druckt", p_prepare: "Vorbereiten", p_paused: "Pausiert", p_finished: "Fertig", p_error: "Fehler", p_idle: "Bereit", p_offline: "Offline", p_layer: "Schicht", p_last: "Letzter Druck", p_duration: "Dauer", p_material: "Material",
+    p_nozzle: "Düse", p_nozzle_l: "Düse links", p_nozzle_r: "Düse rechts", p_active: "aktiv", p_bed: "Bett", p_chamber: "Kammer", p_filament: "Filament", p_empty: "leer", p_progress: "Fortschritt", p_pause: "Pause", p_resume: "Fortsetzen", p_cancel: "Abbrechen",
+    p_stop_title: "Druck wirklich abbrechen?", p_stop_text: "„{p}“ wird abgebrochen und kann nicht fortgesetzt werden.", p_keep: "Weiterdrucken", p_error_t: "Drucker meldet einen Fehler", p_error_d: "Bitte am Drucker prüfen.", p_left: "linke Düse", p_right: "rechte Düse", p_hours: "Betriebsstunden",
+  },
+  en: {
+    t_car: "Car", t_printer3d: "3D printer", e_xdev: "More devices (e.g. a second integration for the same car)", e_tank: "Tank size in litres (if only litres are reported)", e_picture: "Picture (URL, optional)",
+    v_range: "Range", v_range_total: "Total range", v_battery: "Battery", v_tank: "Fuel", v_odo: "Odometer", v_target: "Target", v_charging: "Charging", v_charge_done: "Done at", v_plugged: "Plugged in",
+    v_locked: "Locked", v_unlocked: "Unlocked", v_lock: "Lock", v_unlock: "Unlock", v_doors_closed: "Doors closed", v_windows_closed: "Windows closed", v_trunk_closed: "Trunk closed", v_hood_closed: "Hood closed", v_roof_closed: "Roof closed",
+    v_open: "{p} open", v_p_door: "Door", v_p_fl: "Driver door", v_p_fr: "Passenger door", v_p_rl: "Rear left door", v_p_rr: "Rear right door", v_p_window: "Window", v_p_trunk: "Trunk", v_p_hood: "Hood", v_p_roof: "Roof", v_n_open: "{n} openings open",
+    v_climate: "Climate", v_climate_on: "Climate on", v_charge_start: "Charge", v_charge_stop: "Stop charging", v_map: "Map", v_away: "Away", v_location: "Location",
+    v_power: "Power", v_outside: "Outside", v_cons: "Consumption", v_oil: "Oil level", v_tire: "Tyres", v_service: "Service", v_inspection: "Inspection", v_oilchange: "Oil change", v_hu: "MOT", v_service_gen: "Maintenance",
+    v_due_in: "in {d} days", v_due_over: "{d} days overdue", v_due_km: "in {k} km", v_overdue: "due", v_today: "today", v_more: "More actions", v_charge_target: "Charge target", v_ready: "Ready",
+    p_printing: "Printing", p_prepare: "Preparing", p_paused: "Paused", p_finished: "Finished", p_error: "Error", p_idle: "Ready", p_offline: "Offline", p_layer: "Layer", p_last: "Last print", p_duration: "Duration", p_material: "Material",
+    p_nozzle: "Nozzle", p_nozzle_l: "Left nozzle", p_nozzle_r: "Right nozzle", p_active: "active", p_bed: "Bed", p_chamber: "Chamber", p_filament: "Filament", p_empty: "empty", p_progress: "Progress", p_pause: "Pause", p_resume: "Resume", p_cancel: "Cancel",
+    p_stop_title: "Really cancel the print?", p_stop_text: "\"{p}\" will be cancelled and cannot be resumed.", p_keep: "Keep printing", p_error_t: "Printer reports an error", p_error_d: "Please check the printer.", p_left: "left nozzle", p_right: "right nozzle", p_hours: "Operating hours",
+  },
+};
+Object.assign(I18N.de, VP_I18N.de);
+Object.assign(I18N.en, VP_I18N.en);
+Object.assign(TYPE_META, { car: { color: "#3fbf8f", icon: "car" }, printer3d: { color: "#9d8cff", icon: "printer" } });
+Object.assign(ICON, {
+  car: '<path d="M5 17H4a1 1 0 0 1-1-1v-3.4a2 2 0 0 1 .6-1.4L6 8.8l1.5-3.1A2 2 0 0 1 9.3 4.5h5.4a2 2 0 0 1 1.8 1.2L18 8.8l2.4 2.4a2 2 0 0 1 .6 1.4V16a1 1 0 0 1-1 1h-1M8.3 17h7.4M6 8.8h12"/><circle cx="6.5" cy="17" r="1.8"/><circle cx="17.5" cy="17" r="1.8"/>',
+  printer: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 7.5h16M9 7.5v3.5h6V7.5M11 11v2h2v-2M7.5 17.5h9"/>',
+  fuel: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8.5h2a2 2 0 0 1 2 2v5.5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+  battery: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/>',
+  unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/>',
+  vdoor: '<path d="M5 20V9l5-5h8a1.5 1.5 0 0 1 1.5 1.5V20zM5 12.5h14.5M14 15.5h2"/>',
+  vwin: '<path d="M4 14l4.5-8H18a2 2 0 0 1 2 2v6zM4 14v6h16v-6"/>',
+  vtrunk: '<path d="M3 15h18v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM5 15l2-6h10l2 6"/>',
+  pin: '<path d="M12 21.5s7-6.6 7-11.5a7 7 0 0 0-14 0c0 4.9 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2l3.3 3.3 5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  service: '<path d="M12 8v4l2.5 2.5M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4"/>',
+  nozzle: '<path d="M8 3h8v6l-2 3h-4L8 9zM11 12v3h2v-3M12 18v3"/>',
+  bed: '<path d="M3 15h18M5 15v4M19 15v4M7 11.5h10"/>',
+  chamber: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
+  plug: '<path d="M9 2.5v5M15 2.5v5M6 7.5h12v3.5a6 6 0 0 1-12 0zM12 17v4.5"/>',
+  spool: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+});
+
+// Welche Art von Gerät? Auto / 3D-Drucker – nur für frei gewählte HA-Geräte
+function vpKind(g, cfg) {
+  if (cfg.device_type === "car" || cfg.device_type === "printer3d") return cfg.device_type;
+  if (cfg.device_type || !g || !g.generic) return null;
+  const doms = new Set(g.entities.map((e) => e.domain));
+  if (doms.has("vacuum") || doms.has("lawn_mower")) return null;
+  const ks = g.entities.map((e) => e.k || "");
+  const cnt = (rx) => ks.filter((k) => rx.test(k)).length;
+  const dev = norm((g.devices || []).map((d) => `${d.dev?.manufacturer || ""} ${d.dev?.model || ""}`).join(" "));
+  const pr = cnt(/nozzle|duse|hotend|extruder|bed_?temp|druckbett|heater_bed|print_?(progress|status|stage|state)|druck(fortschritt|status)|current_layer|aktuelle_schicht|filament/);
+  if (pr >= 2 || (pr >= 1 && /printer|drucker|bambu|prusa|creality|elegoo|anycubic|voron|klipper|octoprint|moonraker|snapmaker|flashforge|qidi|ultimaker/.test(dev))) return "printer3d";
+  const strong = cnt(/odometer|mileage|kilometerstand|reichweite|_range|range_|fuel|kraftstoff|tankinhalt|tank_(level|primary)/);
+  const car = cnt(/odometer|mileage|kilometerstand|reichweite|range|fuel|kraftstoff|tankinhalt|tank_(level|primary)|state_of_charge|charging_connector|ladestatus|door|tur_|window|fenster|tire|reifen/);
+  if (strong >= 1 && car >= 3) return "car";
+  return null;
+}
+function vpCtx(g) {
+  const used = new Set();
+  const own = g.entities.filter((e) => !e.child);
+  const pickIn = (list, fn) => {
+    for (const pass of [true, false]) {
+      const e = list.find((x) => !used.has(x.eid) && x.st && (!pass || x.avail) && fn(x));
+      if (e) { used.add(e.eid); return e; }
+    }
+    return null;
+  };
+  return {
+    used, own,
+    pick: (fn) => pickIn(own, fn),
+    pickAll: (fn) => { const r = own.filter((x) => !used.has(x.eid) && x.st && fn(x)); r.forEach((x) => used.add(x.eid)); return r; },
+  };
+}
+const vpNum = (e) => { const v = parseFloat(e?.st?.state); return e?.avail && !isNaN(v) ? v : null; };
+const vpUnit = (e) => String(e?.st?.attributes?.unit_of_measurement || "").trim();
+const vpDc = (e) => e?.st?.attributes?.device_class || "";
+const vpTs = (e) => { if (!e?.avail) return null; const t = Date.parse(e.st.state); return isNaN(t) ? null : t; };
+const vpFmt = (v, d = 0, lang = "de") => (v == null ? "–" : Number(v).toLocaleString(lang === "de" ? "de-DE" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
+const VP_POS = [["fl", /front_?left|left_?front|vorn_?links|vorne_?links|links_?vorn|driver|fahrer(?!zeug)/], ["fr", /front_?right|right_?front|vorn_?rechts|vorne_?rechts|rechts_?vorn|passenger|beifahrer/], ["rl", /rear_?left|left_?(back|rear)|back_?left|hinten_?links|links_?hinten/], ["rr", /rear_?right|right_?(back|rear)|back_?right|hinten_?rechts|rechts_?hinten/]];
+const vpPos = (k) => (VP_POS.find(([, rx]) => rx.test(k)) || [null])[0];
+const vpPart = (k) => (/trunk|tailgate|boot|kofferraum|heckklappe|liftgate|hatch/.test(k) ? "trunk" : /hood|bonnet|motorhaube|frunk/.test(k) ? "hood" : /roof|dach|cabrio|convertible/.test(k) ? "roof" : /window|fenster/.test(k) ? "window" : "door");
+
+function buildVehicleModel(hass, g, cfg, lang) {
+  const T = I18N[lang];
+  const { pick, pickAll, own } = vpCtx(g);
+  const S = (e) => e.domain === "sensor";
+  const pct = (e) => vpUnit(e) === "%";
+  const dist = (e) => vpDc(e) === "distance" || /^(km|mi|m)$/i.test(vpUnit(e));
+  const km = (e) => { let v = vpNum(e); if (v == null) return null; const u = vpUnit(e).toLowerCase(); if (u === "m") v /= 1000; else if (u === "mi") v *= 1.609344; return v; };
+  const NOAUX = /12_?v|starter|boardnet|bordnetz|aux|phone|handy|key|schlussel|tracker|voltage|spannung|health|gesundheit|range|reichweite|soll|target|ziel|limit|minimum|nachladung/;
+  const m = {
+    type: "car", profile: "vehicle", name: cfg.name || g.name, key: g.key, demo: false, source: "ext",
+    platformLabel: (own.find((e) => e.avail && e.platform && e.platform !== "extra")?.platform || "").replace(/_/g, " ").toUpperCase(),
+    programs: [], options: [], consumables: [], controls: {}, actions: {}, more: [], counters: [], svcActions: [], info: [], temp: {},
+  };
+  // Energie
+  const soc = pick((e) => S(e) && pct(e) && (vpDc(e) === "battery" || /soc|state_of_charge|ladezustand|ladestand|akku|battery_level|batteriestand|charge_level|hv_?batt/.test(e.k)) && !NOAUX.test(e.k));
+  const fuel = pick((e) => S(e) && pct(e) && /fuel|kraftstoff|tank|benzin|diesel|petrol|gasoline/.test(e.k) && !/range|reichweite|adblue|water|wasser|consum|verbrauch/.test(e.k));
+  const fuelL = fuel ? null : pick((e) => S(e) && (vpDc(e) === "volume_storage" || /^l$/i.test(vpUnit(e))) && /fuel|kraftstoff|tank/.test(e.k));
+  const RX_NOT = /at_?100|max|full|voll|adblue|prognose|forecast|wahrend|during|threshold|schwell/;
+  const rE = pick((e) => S(e) && dist(e) && /range|reichweite/.test(e.k) && /electric|elektr|_ev|ev_|battery|batter|akku|secondary|hv_/.test(e.k) && !RX_NOT.test(e.k));
+  const rF = pick((e) => S(e) && dist(e) && /range|reichweite/.test(e.k) && /fuel|gas|gazoline|petrol|benzin|diesel|combust|verbrenn|primary|tank|engine/.test(e.k) && !/secondary|electric|elektr/.test(e.k) && !RX_NOT.test(e.k));
+  const rT = pick((e) => S(e) && dist(e) && /range|reichweite/.test(e.k) && !RX_NOT.test(e.k));
+  m.soc = vpNum(soc); m.fuel = vpNum(fuel); m.fuelL = vpNum(fuelL);
+  if (m.fuel == null && m.fuelL != null && +cfg.tank_size > 0) m.fuel = Math.min(100, (m.fuelL / +cfg.tank_size) * 100);
+  m.rangeE = km(rE); m.rangeF = km(rF);
+  const hasE = m.soc != null || m.rangeE != null, hasF = fuel || fuelL || m.rangeF != null;
+  m.drive = cfg.drive || (hasE && hasF ? "phev" : hasE ? "ev" : "ice");
+  let rt = km(rT);
+  if (rt != null && m.drive === "ev" && m.rangeE == null) { m.rangeE = rt; rt = null; }
+  if (rt != null && m.drive === "ice" && m.rangeF == null) { m.rangeF = rt; rt = null; }
+  m.range = rt ?? (m.rangeE != null && m.rangeF != null ? m.rangeE + m.rangeF : m.rangeE ?? m.rangeF);
+  m.odo = km(pick((e) => S(e) && /odometer|mileage|kilometerstand|km_?stand|odo_|total_?distance|gesamtkilometer/.test(e.k)));
+  // Laden
+  const chB = pick((e) => e.domain === "binary_sensor" && (vpDc(e) === "battery_charging" || (/charging|ladestatus|ladevorgang|ladt/.test(e.k) && !/cable|kabel|plug|stecker|connector|flap|klappe/.test(e.k))));
+  const chS = chB ? null : pick((e) => S(e) && /charging_?(state|status)|charge_?state|ladestatus|ladevorgang/.test(e.k) && !/type|art|mode|modus|connector/.test(e.k));
+  m.charging = chB ? chB.st.state === "on" : chS ? /^(charging|laden|ladt|in_?progress|active|on|true|charge|fast_?charging|ac|dc|conservation)$/i.test(chS.st.state) : false;
+  const plB = pick((e) => e.domain === "binary_sensor" && (vpDc(e) === "plug" || /plug|stecker|cable_?connected|kabel/.test(e.k)));
+  const plS = plB ? null : pick((e) => S(e) && /connector_?state|plug_?state|steckerstatus|external_power|cable/.test(e.k));
+  m.plugged = plB ? plB.st.state === "on" : plS ? /connected|plugged|verbunden|station|locked|ready/i.test(plS.st.state) && !/disconn|unplug|getrennt|^not/i.test(plS.st.state) : m.charging;
+  const chP = pick((e) => S(e) && (vpDc(e) === "power" || /^(k?w)$/i.test(vpUnit(e))) && /charg|lade/.test(e.k));
+  if (chP && vpNum(chP) != null) m.chargePower = vpUnit(chP).toLowerCase() === "w" ? vpNum(chP) / 1000 : vpNum(chP);
+  const chT = pick((e) => S(e) && vpDc(e) === "duration" && /charg|lade/.test(e.k) && /left|remain|rest|verbleib|time|dauer|zeit/.test(e.k));
+  const sec = chT ? toSeconds(chT.st) : null;
+  m.chargeLeft = sec != null && sec > 0 ? sec : null;
+  const chE = pick((e) => S(e) && vpDc(e) === "timestamp" && /charg|lade/.test(e.k) && /estimat|complet|end|finish|reached|fertig|ende/.test(e.k));
+  const te = vpTs(chE);
+  m.chargeEnd = te && te > Date.now() ? te : m.chargeLeft ? Date.now() + m.chargeLeft * 1000 : null;
+  const tgt = pick((e) => ["sensor", "number"].includes(e.domain) && pct(e) && /target|soll|ziel|limit|max_?soc|charge_?limit/.test(e.k) && /charg|lade|soc|batter|akku|zustand/.test(e.k));
+  m.target = vpNum(tgt);
+  if (tgt?.domain === "number" && tgt.avail) m.targetCtl = { entity: tgt.eid, min: +tgt.st.attributes.min || 0, max: +tgt.st.attributes.max || 100, step: +tgt.st.attributes.step || 5 };
+  const chSw = pick((e) => e.domain === "switch" && /charg|lade/.test(e.k) && !/limit|port|flap|klappe|plug|stecker|socket/.test(e.k));
+  if (chSw) m.chargeSw = { entity: chSw.eid, on: chSw.st.state === "on", avail: chSw.avail };
+  // Schloss
+  const lk = pick((e) => e.domain === "lock" && !/charg|port|flap|klappe|cable|kabel/.test(e.k));
+  if (lk) m.lock = { entity: lk.eid, ctl: lk.avail, state: lk.st.state === "locked" ? "locked" : ["unlocked", "open"].includes(lk.st.state) ? "unlocked" : null };
+  else {
+    const lb = pick((e) => e.domain === "binary_sensor" && vpDc(e) === "lock" && !vpPos(e.k) && !/trunk|tailgate|boot|kofferraum|hood|bonnet|motorhaube|charg|flap|klappe|tank|fuel/.test(e.k));
+    const ls = lb ? null : pick((e) => S(e) && /lock|verriegel|zustand_der_turen|status_der_turen|doors_?locked|door_?lock/.test(e.k) && !vpPos(e.k));
+    if (lb) m.lock = { state: lb.st.state === "on" ? "unlocked" : lb.st.state === "off" ? "locked" : null };
+    else if (ls) { const v = norm(ls.st.state); m.lock = { state: /^(secured|locked|lock|verriegelt|closed_?locked|double_?locked|true)$/.test(v) ? "locked" : /unlock|entriegelt|open|selective|false/.test(v) ? "unlocked" : null }; }
+  }
+  pickAll((e) => e.domain === "binary_sensor" && vpDc(e) === "lock"); // Einzelschlösser nicht weiter auswerten
+  // Öffnungen
+  const opens = [];
+  pickAll((e) => e.domain === "binary_sensor" && ["door", "opening", "window", "garage_door"].includes(vpDc(e)) && !/charg|lade|flap|klappe|tank|port/.test(e.k))
+    .forEach((e) => opens.push({ part: vpDc(e) === "window" ? "window" : vpPart(e.k), pos: vpPos(e.k), open: e.st.state === "on", avail: e.avail }));
+  pickAll((e) => S(e) && /window|fenster|roof|dach|sunroof/.test(e.k) && (/^(open|closed|intermediate|tilt|ajar|geoffnet|geschlossen|closedsecured|opensecured)/i.test(e.st.state) || /open/.test(vpUnit(e))))
+    .forEach((e) => { const v = norm(e.st.state); const p = /open/.test(vpUnit(e)) ? (vpNum(e) || 0) > 0 : /^(open|intermediate|tilt|ajar|geoffnet|opensecured)/.test(v); opens.push({ part: /roof|dach/.test(e.k) ? "roof" : "window", pos: vpPos(e.k), open: p, avail: e.avail }); });
+  m.opens = opens.filter((o) => o.avail);
+  // Klima, Ort, Bild
+  const cl = pick((e) => e.domain === "climate");
+  const clSw = cl ? null : pick((e) => ["switch", "button"].includes(e.domain) && /climat|klima|preheat|standheiz|vorklima|precondition|aircon|hvac|defrost|heater/.test(e.k));
+  const clS = pick((e) => S(e) && /climati[sz]ation_?(state|status)|klimatisierung|climate_?state/.test(e.k));
+  const clOn = cl ? !["off", "unavailable"].includes(cl.st.state) : clSw?.domain === "switch" ? clSw.st.state === "on" : clS ? !/^(off|aus|inactive|idle|false|none)$/i.test(clS.st.state) : false;
+  if (cl || clSw) m.climate = { entity: (cl || clSw).eid, domain: (cl || clSw).domain, on: clOn, avail: (cl || clSw).avail };
+  m.climateOn = clOn;
+  const trk = pick((e) => e.domain === "device_tracker");
+  if (trk) {
+    let n = trk.st.state;
+    if (n === "home") n = T.home || (lang === "de" ? "Zuhause" : "Home");
+    else if (n === "not_home") n = T.v_away;
+    else { const z = Object.values(hass.states).find((s) => s.entity_id.startsWith("zone.") && norm(s.attributes.friendly_name) === norm(n)); if (z) n = z.attributes.friendly_name; }
+    m.loc = { entity: trk.eid, name: trk.avail ? n : null, addr: trk.st.attributes.address || trk.st.attributes.formatted_address || null };
+  }
+  const img = pick((e) => e.domain === "image" && e.avail && e.st.attributes.entity_picture && !/qr|map|karte/.test(e.k));
+  m.picture = cfg.picture || img?.st.attributes.entity_picture || null;
+  // Kacheln
+  const tiles = [];
+  const add = (label, val, unit) => { if (val != null && val !== "") tiles.push({ label, value: val, unit }); };
+  if (m.charging && m.chargePower != null) add(T.v_power, vpFmt(m.chargePower, 1, lang), "kW");
+  const ot = pick((e) => S(e) && vpDc(e) === "temperature" && /outside|aussen|ambient|exterior|outdoor/.test(e.k));
+  add(T.v_outside, ot && vpNum(ot) != null ? vpFmt(vpNum(ot), 0, lang) : null, "°C");
+  const cf = pick((e) => S(e) && /l\/100|liter|l per/i.test(vpUnit(e)) && /consum|verbrauch/.test(e.k));
+  const ce = pick((e) => S(e) && /kwh\/100/i.test(vpUnit(e)) && /consum|verbrauch/.test(e.k));
+  const both = m.drive === "phev" && cf && ce;
+  if (m.drive !== "ev") add(both ? `${T.v_cons} ${T.v_tank}` : T.v_cons, cf && vpNum(cf) != null ? vpFmt(vpNum(cf), 1, lang) : null, "l/100km");
+  if (m.drive !== "ice") add(both ? `${T.v_cons} ${T.v_battery}` : T.v_cons, ce && vpNum(ce) != null ? vpFmt(vpNum(ce), 1, lang) : null, "kWh/100km");
+  const oil = pick((e) => S(e) && pct(e) && /oil|olstand|ol_?level|motorol/.test(e.k) && !/service|inspection|wechsel|change/.test(e.k));
+  add(T.v_oil, oil && vpNum(oil) != null ? vpFmt(vpNum(oil), 0, lang) : null, "%");
+  const tires = pickAll((e) => S(e) && (vpDc(e) === "pressure" || /bar|psi|kpa/i.test(vpUnit(e))) && /tire|tyre|reifen|wheel|rad/.test(e.k)).map((e) => ({ v: vpNum(e), u: vpUnit(e) })).filter((x) => x.v != null);
+  if (tires.length) { const mn = tires.reduce((a, b) => (b.v < a.v ? b : a)); add(T.v_tire, vpFmt(mn.v, /bar/i.test(mn.u) ? 1 : 0, lang), mn.u); }
+  m.tiles = tiles;
+  // Service
+  const svc = new Map();
+  pickAll((e) => S(e) && /inspection|inspektion|service|wartung|oil|olwechsel|ol_?service|cbs|_hu_|tuv|abgas|vehicle_?check/.test(e.k) && !/threshold|schwellwert|anzahl|count|meldungen|condition_based|teleservice|verfugbarkeit|level|stand/.test(e.k))
+    .forEach((e) => {
+      const kind = /oil|olwechsel|ol_/.test(e.k) ? "oil" : /_hu_|tuv|abgas|vehicle_?check/.test(e.k) ? "hu" : /inspection|inspektion/.test(e.k) ? "insp" : "gen";
+      const it = svc.get(kind) || { kind }; svc.set(kind, it);
+      const dcl = vpDc(e), u = vpUnit(e).toLowerCase();
+      if (dcl === "timestamp" || dcl === "date") { const t = vpTs(e); if (t) it.date = t; }
+      else if (dcl === "duration" || u === "d") { const s = toSeconds(e.st); if (s != null) it.days = Math.round(s / 86400); }
+      else if (dist(e) || /distanz|distance|km/.test(e.k)) { const k = vpNum(e); if (k != null) it.km = k; }
+    });
+  const now = Date.now();
+  m.service = [...svc.values()].map((it) => {
+    const days = it.date ? Math.round((it.date - now) / 86400000) : it.days;
+    if (days == null && it.km == null) return null;
+    return { kind: it.kind, label: { oil: T.v_oilchange, hu: T.v_hu, insp: T.v_inspection, gen: T.v_service_gen }[it.kind], days, date: it.date || (it.days != null ? now + it.days * 86400000 : null), km: it.km != null && it.km > 0 ? it.km : null, due: days != null ? days <= 0 : false, soon: days != null && days > 0 && days <= 30 };
+  }).filter(Boolean).sort((a, b) => (b.due - a.due) || ((a.days ?? 9e9) - (b.days ?? 9e9)));
+  // Weitere Knöpfe (Hupe, Licht, Aktualisieren …)
+  m.buttons = pickAll((e) => e.domain === "button" && e.avail && !e.cat).slice(0, 6).map((e) => ({ entity: e.eid, label: e.name }));
+  // Zustand
+  const open = m.opens.filter((o) => o.open);
+  const pn = (o) => (o.part === "door" && o.pos ? T[`v_p_${o.pos}`] : T[`v_p_${o.part}`]);
+  m.openText = open.length === 1 ? T.v_open.replace("{p}", pn(open[0])) : open.length > 1 ? T.v_n_open.replace("{n}", open.length) : null;
+  m.status = m.charging ? "charging" : open.length ? "open" : "idle";
+  m.running = m.charging;
+  m.ringPct = m.drive === "ice" ? m.fuel : m.soc;
+  m.progress = null;
+  const parts = [];
+  if (m.openText) parts.push(m.openText);
+  if (m.charging) { parts.push(T.v_charging); if (m.chargeEnd) parts.push(`${lang === "de" ? "fertig" : "done"} ${fmtClock(new Date(m.chargeEnd))}`); else if (m.chargePower) parts.push(`${vpFmt(m.chargePower, 1, lang)} kW`); }
+  else {
+    if (m.lock?.state && !m.openText) parts.push(m.lock.state === "locked" ? T.v_locked : T.v_unlocked);
+    if (m.loc?.name) parts.push(m.loc.name);
+    if (m.plugged && m.drive !== "ice") parts.push(T.v_plugged);
+    if (m.climateOn) parts.push(T.v_climate_on);
+  }
+  if (!parts.length) parts.push(T.v_ready);
+  m.statusText = parts.join(" · ");
+  return m;
+}
+
+const VP_PST = [[/^(printing|running|druckt|busy|in_?progress|started|resum|print)/, "run"], [/prepar|heat|slic|init|warm|calib|homing|level|vorbereit|aufheiz|download/, "prepare"], [/paus/, "pause"], [/finish|complet|done|fertig|success/, "finished"], [/fail|error|fehler|cancel|abort|stopped/, "error"], [/idle|standby|ready|operational|bereit|online|available|leerlauf|^on$/, "idle"], [/offline|disconnect|unavail|^off$/, "offline"]];
+function vpPrintStatus(v) { const s = norm(v); for (const [rx, k] of VP_PST) if (rx.test(s)) return k; return null; }
+function buildPrinterModel(hass, g, cfg, lang) {
+  const T = I18N[lang];
+  const { pick, own } = vpCtx(g);
+  const S = (e) => e.domain === "sensor";
+  const temp = (e) => S(e) && (vpDc(e) === "temperature" || /°c|°f/i.test(vpUnit(e)));
+  const m = {
+    type: "printer3d", profile: "printer", name: cfg.name || g.name, key: g.key, demo: false, source: "ext",
+    platformLabel: [...new Set(own.map((e) => e.platform).filter((p) => p && p !== "extra"))].slice(0, 1).map((p) => p.replace(/_/g, " ").toUpperCase()).join(""),
+    programs: [], options: [], consumables: [], controls: {}, actions: {}, more: [], counters: [], svcActions: [], info: [], temp: {},
+  };
+  const stE = pick((e) => S(e) && /print_?(status|state)|druckstatus|current_?state|printer_?state|job_?state|state_?message|print_?stage/.test(e.k) && !/ams|dry|trock|sd_|filament|wechsel/.test(e.k));
+  const prB = stE ? null : pick((e) => e.domain === "binary_sensor" && /printing|druckt/.test(e.k));
+  const stage = pick((e) => S(e) && /current_?stage|arbeitsschritt|print_?sub_?stage/.test(e.k));
+  const online = pick((e) => e.domain === "binary_sensor" && (vpDc(e) === "connectivity" || /online|connected/.test(e.k)));
+  let st = stE ? vpPrintStatus(stE.st.state) : prB ? (prB.st.state === "on" ? "run" : "idle") : null;
+  if (!st && stE && !stE.avail) st = "offline";
+  if (online && online.st.state === "off") st = "offline";
+  const prg = pick((e) => S(e) && vpUnit(e) === "%" && /progress|fortschritt|completion|percent|job_?percentage/.test(e.k) && !/download|trock|dry|upload|filament|ams/.test(e.k));
+  const rem = pick((e) => S(e) && (vpDc(e) === "duration" || /^(s|min|h|d)$/.test(vpUnit(e))) && /remaining|verbleib|time_?left|restzeit|time_?remaining|eta/.test(e.k) && !/dry|trock/.test(e.k));
+  const endE = pick((e) => S(e) && vpDc(e) === "timestamp" && /end_?time|endzeit|finish|completion|estimated|eta/.test(e.k));
+  const ela = pick((e) => S(e) && (vpDc(e) === "duration" || /^(s|min|h)$/.test(vpUnit(e))) && /elapsed|verstrichen|print_?time|druckzeit|print_?duration/.test(e.k) && !/remaining|verbleib|total|gesamt/.test(e.k));
+  const lyT = pick((e) => S(e) && /total_?layer|gesamtzahl_der_schichten|layer_?total|total_?layers|layer_?count|schichten_?gesamt/.test(e.k));
+  const lyC = pick((e) => S(e) && /current_?layer|aktuelle_?schicht|layer_?current|^sensor\.[a-z0-9_]*_layer( |$)|schicht/.test(e.k));
+  const job = pick((e) => S(e) && /task_?name|name_der_aufgabe|job_?name|print_?name|current_?print|subtask|projekt/.test(e.k))
+    || pick((e) => S(e) && /file_?name|dateiname|current_?file|gcode/.test(e.k) && !/download|heruntergeladen/.test(e.k));
+  const wt = pick((e) => S(e) && vpUnit(e) === "g" && /weight|gewicht/.test(e.k) && !/remaining|tray|spool/.test(e.k));
+  const ln = pick((e) => S(e) && vpUnit(e) === "m" && /length|lange/.test(e.k));
+  const hours = pick((e) => S(e) && /total_?usage|gesamtnutzung|print_?hours|betriebsstunden|total_?print_?time/.test(e.k));
+  const rawStage = stage?.avail ? String(stage.st.state) : "";
+  if (st === "run" && rawStage && !/^(printing|print|druckt|idle|none|unknown)$/i.test(rawStage) && vpPrintStatus(rawStage) === "prepare") st = "prepare";
+  m.pstatus = st || "idle";
+  m.status = { run: "run", prepare: "run", pause: "pause", finished: "finished", error: "error", idle: "ready", offline: "offline" }[m.pstatus];
+  m.running = ["run", "prepare", "pause"].includes(m.pstatus);
+  m.progress = vpNum(prg);
+  const rs = rem ? toSeconds(rem.st) : null;
+  m.remaining = m.running && rs != null && rs > 0 ? rs : null;
+  const te = vpTs(endE);
+  m.end = m.running ? (te && te > Date.now() - 60000 ? new Date(te) : m.remaining ? new Date(Date.now() + m.remaining * 1000) : null) : null;
+  m.elapsed = ela ? toSeconds(ela.st) : null;
+  m.layer = vpNum(lyC); m.layers = vpNum(lyT);
+  if (m.layers != null && m.layers <= 0) m.layers = null;
+  let jn = job?.avail ? String(job.st.state) : "";
+  jn = jn.split(/[\\/]/).pop().replace(/\.(gcode|3mf|bgcode|gco|g)$/i, "").replace(/\.gcode$/i, "");
+  m.job = /^(plate_\d+|unknown|none|)$/i.test(jn) ? null : jn;
+  m.program = { label: m.job || T.p_printing };
+  m.weight = vpNum(wt) > 0 ? vpNum(wt) : null; m.length = vpNum(ln) > 0 ? vpNum(ln) : null;
+  m.hours = hours ? toSeconds(hours.st) : null;
+  m.phase = rawStage && m.pstatus === "prepare" ? cap(rawStage.replace(/_/g, " ")) : null;
+  // Temperaturen
+  const TG = /target|ziel|soll|setpoint/;
+  const nz = (side) => {
+    const sideRx = side === "l" ? /left|links|linke/ : side === "r" ? /right|rechts|rechte/ : null;
+    const base = (e) => temp(e) && /nozzle|duse|hotend|extruder|tool\d?/.test(e.k) && (sideRx ? sideRx.test(e.k) : !/left|links|linke|right|rechts|rechte/.test(e.k));
+    const cur = pick((e) => base(e) && !TG.test(e.k)), tg = pick((e) => base(e) && TG.test(e.k));
+    return cur ? { cur: vpNum(cur), tgt: vpNum(tg) } : null;
+  };
+  const nl = nz("l"), nr = nz("r"), n0 = nz(null);
+  const actN = pick((e) => S(e) && /active_?nozzle|aktive_?duse|active_?extruder|active_?tool/.test(e.k));
+  const an = actN?.avail ? (/left|links|^0$/i.test(actN.st.state) ? "l" : /right|rechts|^1$/i.test(actN.st.state) ? "r" : null) : null;
+  const bedC = pick((e) => temp(e) && /bed|bett|heater_?bed|plate/.test(e.k) && !TG.test(e.k)), bedT = pick((e) => temp(e) && /bed|bett|heater_?bed|plate/.test(e.k) && TG.test(e.k));
+  const chC = pick((e) => temp(e) && /chamber|kammer|druckraum|enclosure|gehause/.test(e.k) && !TG.test(e.k)), chT = pick((e) => temp(e) && /chamber|kammer|druckraum|enclosure/.test(e.k) && TG.test(e.k));
+  const temps = [];
+  if (nl && nr) { temps.push({ k: "nozzle", label: T.p_nozzle_l, cur: nl.cur, tgt: nl.tgt, act: an === "l" }); temps.push({ k: "nozzle", label: T.p_nozzle_r, cur: nr.cur, tgt: nr.tgt, act: an === "r" }); }
+  else if (n0 || nl || nr) { const n = n0 || nl || nr; temps.push({ k: "nozzle", label: T.p_nozzle, cur: n.cur, tgt: n.tgt }); }
+  if (bedC) temps.push({ k: "bed", label: T.p_bed, cur: vpNum(bedC), tgt: vpNum(bedT) });
+  if (chC) temps.push({ k: "chamber", label: T.p_chamber, cur: vpNum(chC), tgt: vpNum(chT) || null });
+  m.temps = temps.filter((t) => t.cur != null);
+  // Licht, Kamera, Titelbild, Knöpfe
+  const lt = pick((e) => e.domain === "light" && e.avail && !/bed|bett|heiz/.test(e.k)) || pick((e) => e.domain === "switch" && /light|licht|beleuchtung|led|lamp/.test(e.k));
+  if (lt) m.light = { control: lt.avail, on: lt.st.state === "on", entity: lt.eid, domain: lt.domain };
+  const cam = pick((e) => e.domain === "camera");
+  if (cam) m.camera = cam.eid;
+  const cover = pick((e) => e.domain === "image" && e.avail && e.st.attributes.entity_picture && /cover|titel|thumbnail|preview|vorschau|model_?image/.test(e.k));
+  m.cover = cover ? cover.st.attributes.entity_picture : cfg.picture || null;
+  const bt = (rx) => pick((e) => e.domain === "button" && rx.test(e.k) && !/dry|trock|ams|filament|unload|load/.test(e.k));
+  m.actions = { pause: bt(/pause/)?.eid, resume: bt(/resume|fortsetz|continue/)?.eid, stop: bt(/stop|abbrech|cancel|abort/)?.eid };
+  const err = pick((e) => e.domain === "binary_sensor" && /print_?error|druckfehler|printer_?error/.test(e.k));
+  if (m.pstatus === "error" || err?.st.state === "on") m.banner = { kind: "error", title: T.p_error_t, text: T.p_error_d };
+  // Filament (eigene Einträge und Unter-Geräte wie AMS / externe Spule)
+  const trays = g.entities.filter((e) => e.st && e.domain === "sensor" && typeof e.st.attributes.color === "string" && /^#[0-9a-f]{6}/i.test(e.st.attributes.color)
+    && ("remain" in e.st.attributes || "tray_uuid" in e.st.attributes || "type" in e.st.attributes) && !/active_?(slot|tray|spool)|aktiver_?slot|aktive_?spule|extruder|in_?use/.test(e.k));
+  const groups = new Map();
+  for (const e of trays) {
+    const a = e.st.attributes, dev = e.devName;
+    const gk = e.reg?.device_id || "main";
+    if (!groups.has(gk)) {
+      const dents = e.child ? g.entities.filter((x) => x.reg?.device_id === e.reg?.device_id && x.st) : [];
+      const hum = dents.find((x) => vpDc(x) === "humidity" || (/humid|feucht/.test(x.k) && vpUnit(x) === "%"));
+      const tmp = dents.find((x) => vpDc(x) === "temperature" && !/dry|trock/.test(x.k));
+      const noz = dents.find((x) => /connected_?nozzle|verbundene_?duse|nozzle/.test(x.k) && /left|right|links|rechts/i.test(x.st.state));
+      groups.set(gk, { label: dev ? (dev.model && !/^(none|null)$/i.test(dev.model) ? dev.model : (dev.name_by_user || dev.name)) : T.p_filament, hum: vpNum(hum), temp: vpNum(tmp), nozzle: noz ? (/left|links/i.test(noz.st.state) ? T.p_left : T.p_right) : null, slots: [] });
+    }
+    const col = a.color.slice(0, 7), alpha = a.color.length >= 9 ? parseInt(a.color.slice(7, 9), 16) : 255;
+    const empty = a.empty === true || /^(empty|leer|none)$/i.test(e.st.state) || alpha === 0;
+    const r = +a.remain;
+    groups.get(gk).slots.push({ color: empty ? null : col, name: empty ? T.p_empty : (a.type && a.type !== "Empty" ? `${String(a.name || e.st.state).replace(/^(bambu|generic)\s+/i, "")}` : e.st.state), remain: !empty && r >= 0 && a.remain_enabled !== false ? r : null, active: a.active === true || a.in_use === true, slot: +a.slot || null });
+  }
+  m.filament = [...groups.values()].filter((x) => x.slots.length).map((x) => ({ ...x, slots: x.slots.sort((a, b) => (a.slot || 0) - (b.slot || 0)) }));
+  // Status-Text
+  const P = { run: T.p_printing, prepare: m.phase || T.p_prepare, pause: T.p_paused, finished: T.p_finished, error: T.p_error, idle: T.p_idle, offline: T.p_offline }[m.pstatus];
+  const parts = [P];
+  if (m.running && m.job) parts.push(m.job);
+  else if (m.pstatus === "finished" && te) parts.push(fmtClock(new Date(te)));
+  else if (m.pstatus === "idle") { const b = m.temps.find((t) => t.k === "bed"); if (b) parts.push(`${T.p_bed} ${Math.round(b.cur)} °C`); }
+  m.statusText = parts.join(" · ");
+  m.ringPct = m.pstatus === "finished" ? 100 : m.progress;
+  return m;
+}
+// Demo: echte Erkennung mit erfundenen Zuständen
+function vpDemo(kind, lang, cfg) {
+  const t = Date.now() / 1000;
+  const S = {};
+  const add = (eid, state, attrs = {}) => { S[eid] = { entity_id: eid, state: String(state), attributes: { friendly_name: eid.split(".")[1].replace(/_/g, " "), ...attrs } }; };
+  if (kind === "car") {
+    const soc = Math.round(40 + ((t / 6) % 40));
+    add("sensor.demo_battery_level", soc, { unit_of_measurement: "%", device_class: "battery" });
+    add("sensor.demo_fuel_level", 59, { unit_of_measurement: "%" });
+    add("sensor.demo_range_electric", Math.round(soc * 0.45), { unit_of_measurement: "km", device_class: "distance" });
+    add("sensor.demo_range_fuel", 290, { unit_of_measurement: "km", device_class: "distance" });
+    add("sensor.demo_odometer", 62549, { unit_of_measurement: "km", device_class: "distance" });
+    add("binary_sensor.demo_charging", "on", { device_class: "battery_charging" });
+    add("binary_sensor.demo_plug", "on", { device_class: "plug" });
+    add("sensor.demo_charging_power", 3.6, { unit_of_measurement: "kW", device_class: "power" });
+    add("sensor.demo_charging_time_left", Math.round((80 - soc) * 4), { unit_of_measurement: "min", device_class: "duration" });
+    add("sensor.demo_target_soc", 80, { unit_of_measurement: "%" });
+    add("lock.demo_doors", "locked");
+    add("binary_sensor.demo_door_front_left", "off", { device_class: "door" });
+    add("binary_sensor.demo_door_front_right", "off", { device_class: "door" });
+    add("binary_sensor.demo_trunk", "off", { device_class: "door" });
+    add("binary_sensor.demo_window_front_left", "off", { device_class: "window" });
+    add("sensor.demo_outside_temperature", 9, { unit_of_measurement: "°C", device_class: "temperature" });
+    add("sensor.demo_inspection_due", new Date(Date.now() + 259 * 86400000).toISOString(), { device_class: "timestamp" });
+    add("device_tracker.demo_position", "home");
+  } else {
+    const p = Math.round((t / 3) % 100);
+    add("sensor.demo_print_status", "running");
+    add("sensor.demo_print_progress", p, { unit_of_measurement: "%" });
+    add("sensor.demo_remaining_time", Math.round((100 - p) * 2.4), { unit_of_measurement: "min", device_class: "duration" });
+    add("sensor.demo_current_layer", Math.round(p * 3.7));
+    add("sensor.demo_total_layer_count", 370);
+    add("sensor.demo_task_name", "Benchy");
+    add("sensor.demo_nozzle_temperature", 220, { unit_of_measurement: "°C", device_class: "temperature" });
+    add("sensor.demo_nozzle_target_temperature", 220, { unit_of_measurement: "°C", device_class: "temperature" });
+    add("sensor.demo_bed_temperature", 55, { unit_of_measurement: "°C", device_class: "temperature" });
+    add("sensor.demo_bed_target_temperature", 55, { unit_of_measurement: "°C", device_class: "temperature" });
+    add("sensor.demo_chamber_temperature", 25, { unit_of_measurement: "°C", device_class: "temperature" });
+    add("light.demo_chamber_light", "on");
+    add("button.demo_pause", "unknown"); add("button.demo_stop", "unknown");
+    [["#2d2d2d", "PLA Matte", 78], ["#f5f5f5", "PLA Basic", 35], ["#e0332f", "PLA Basic", 92], ["#00000000", "Empty", -1]].forEach(([c, n, r], i) =>
+      add(`sensor.demo_ams_slot_${i + 1}`, n, { color: c, name: n, type: n === "Empty" ? "Empty" : "PLA", remain: r, active: i === 1, slot: i + 1, empty: n === "Empty" }));
+  }
+  const hass = { states: S };
+  const g = { key: `demo-${kind}`, name: cfg.name || I18N[lang][`t_${kind}`], generic: true, devices: [], platforms: [],
+    entities: Object.keys(S).map((eid) => ({ eid, platform: "demo", rank: 0, reg: { entity_id: eid }, devName: null })) };
+  enrich(hass, g);
+  const m = kind === "car" ? buildVehicleModel(hass, g, { ...cfg, name: g.name }, lang) : buildPrinterModel(hass, g, { ...cfg, name: g.name }, lang);
+  m.demo = true; m.platformLabel = "DEMO";
+  return m;
+}
+// Fahrzeug von oben mit markierten Öffnungen
+function vpTopView(opens, col) {
+  const o = (part, pos) => opens.some((x) => x.open && x.part === part && (!pos || !x.pos || x.pos === pos));
+  const W = "var(--hc-warn)";
+  const side = (x, y, p, part = "door") => `<path d="M${x} ${y}v34" stroke="${o(part, p) ? W : col}" stroke-width="${o(part, p) ? 6 : 3}" stroke-linecap="round"/>${o(part, p) ? `<circle cx="${x < 60 ? x - 9 : x + 9}" cy="${y + 17}" r="7" fill="${W}"/><text x="${x < 60 ? x - 9 : x + 9}" y="${y + 21}" font-size="10" font-weight="800" text-anchor="middle" fill="#141414">!</text>` : ""}`;
+  return `<svg class="vtop" width="110" height="196" viewBox="0 0 120 210" aria-hidden="true">
+    <rect x="22" y="8" width="76" height="194" rx="30" fill="color-mix(in srgb,${col} 12%,transparent)" stroke="${col}" stroke-width="2.5"/>
+    <path d="M30 30 Q60 18 90 30" stroke="${o("hood") ? W : col}" stroke-width="${o("hood") ? 6 : 2.5}" fill="none" stroke-linecap="round"/>
+    <rect x="32" y="44" width="56" height="34" rx="8" fill="${o("window") ? "color-mix(in srgb,var(--hc-warn) 45%,transparent)" : "var(--hc-s2)"}"/>
+    <rect x="34" y="88" width="52" height="40" rx="6" fill="${o("roof") ? "color-mix(in srgb,var(--hc-warn) 45%,transparent)" : "transparent"}" stroke="var(--hc-s2)" stroke-width="2"/>
+    <rect x="32" y="138" width="56" height="26" rx="8" fill="var(--hc-s2)"/>
+    <path d="M32 184 Q60 194 88 184" stroke="${o("trunk") ? W : col}" stroke-width="${o("trunk") ? 6 : 2.5}" fill="none" stroke-linecap="round"/>
+    ${side(22, 70, "fl")}${side(98, 70, "fr")}${side(22, 116, "rl")}${side(98, 116, "rr")}
+  </svg>`;
+}
+function vpCarArt(col, m) {
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+  <path d="M14 74 L22 56 Q26 48 36 47 L50 46 Q56 36 66 34 L82 34 Q92 34 98 44 L104 54 Q110 56 110 64 L110 74 Z" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M54 47 Q60 39 67 38 L80 38 Q88 38 92 46 L94 50 Z" fill="${col}" fill-opacity=".3"/>
+  <circle cx="34" cy="76" r="10" fill="var(--hc-card)" stroke="${col}" stroke-width="3"/><circle cx="90" cy="76" r="10" fill="var(--hc-card)" stroke="${col}" stroke-width="3"/>
+  <circle cx="34" cy="76" r="3.5" fill="${col}"/><circle cx="90" cy="76" r="3.5" fill="${col}"/>
+  ${m.charging ? `<path class="vbolt" d="M64 50 53 66h8l-2 11 11-16h-8z" fill="#ffd24a" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/>` : ""}
+  ${m.plugged && m.drive !== "ice" ? `<path d="M110 62 Q118 62 118 72 L118 100" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="3 4"/>` : ""}
+  ${m.climateOn ? `<path class="vair" d="M44 24q4-5 0-10M60 22q4-5 0-10M76 24q4-5 0-10" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : ""}
+  </svg>`;
+}
+function vpPrinterArt(col, pct) {
+  const h = Math.round(40 * Math.max(0, Math.min(100, pct || 0)) / 100);
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+  <rect x="18" y="14" width="84" height="92" rx="12" fill="${col}" fill-opacity=".1" stroke="${col}" stroke-width="3"/>
+  <path d="M18 30h84" stroke="${col}" stroke-width="3"/>
+  <rect x="30" y="40" width="60" height="4" rx="2" fill="${col}" fill-opacity=".6"/>
+  <g class="phead"><path d="M54 44h12l-3 7h-6z" fill="${col}"/></g>
+  <rect x="38" y="${90 - h}" width="44" height="${h}" rx="3" fill="${col}" fill-opacity=".45"/>
+  ${Array.from({ length: Math.floor(h / 5) }, (_, i) => `<path d="M38 ${90 - i * 5}h44" stroke="#000" stroke-opacity=".25" stroke-width="1"/>`).join("")}
+  <path d="M28 92h64" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+}
+const VP_STYLE = `
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.vtile{background:var(--hc-s1);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.vtile .v{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vtile .v small{font-size:12px;font-weight:500;color:var(--hc-muted)}
+.vtile .lbl{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtile.act{box-shadow:inset 0 0 0 2px var(--hc-accent)}
+.vchips{display:flex;flex-wrap:wrap;gap:8px}
+.vchip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:99px;background:var(--hc-s1);font-size:12.5px;font-weight:600;color:color-mix(in srgb,var(--hc-ok) 45%,var(--hc-text))}
+.vchip.warn{background:color-mix(in srgb,var(--hc-warn) 18%,transparent);color:color-mix(in srgb,var(--hc-warn) 70%,var(--hc-text))}
+.vchip.neu{color:var(--hc-text)}
+.vsplit{display:flex;gap:16px}.vsplit .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.vbars{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.vbar{height:8px;border-radius:4px;background:var(--hc-s2);position:relative}.vbar i{display:block;height:100%;border-radius:4px}
+.vbar .tg{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--hc-text);border-radius:1px}
+.vsec{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vrow{display:flex;align-items:center;gap:12px}.vrow .t{flex:1;min-width:0;display:flex;flex-direction:column}.vrow .t b{font-size:14px}
+.vacts{display:flex;gap:8px}.vacts .abtn{flex:1;min-width:0;padding:0 10px;font-size:14px}
+.vslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.vslot{background:var(--hc-s1);border-radius:16px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;text-align:center;min-width:0}
+.vslot b{font-size:11.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vslot .vsw{width:30px;height:30px;border-radius:50%;position:relative;overflow:hidden;border:2px solid var(--hc-line)}
+.vslot .vsw i{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.5)}
+.vslot.empty .vsw{border-style:dashed}.vslot.act{box-shadow:inset 0 0 0 2px var(--hc-accent)}
+.vstep{display:flex;align-items:center;gap:6px}
+.vcover{width:104px;height:104px;margin:8px;border-radius:50%;object-fit:cover;display:block;background:var(--hc-s1)}
+.vpic{width:120px;height:120px;object-fit:contain;display:block}
+.camov{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,12,15,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;color:#fff;pointer-events:none}
+.vpcam .camrf{top:10px;bottom:auto}
+.camov .vbar{background:rgba(255,255,255,.18)}.camov .lbl{color:rgba(255,255,255,.75)}
+.vbolt{animation:vpulse 1.6s ease-in-out infinite;transform-origin:62px 62px}
+.vair{animation:vrise 2.2s ease-in-out infinite}
+.phead{animation:vhead 2.4s ease-in-out infinite}
+@keyframes vpulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes vrise{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes vhead{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
+@media (prefers-reduced-motion:reduce){.vbolt,.vair,.phead{animation:none}}
+`;
+const VEH_MODULES = ["banner", "hero", "actions", "location", "service"];
+const PRN_MODULES = ["banner", "hero", "actions", "filament", "camera"];
+
 class HomeConnectCard extends HTMLElement {
   constructor() {
     super();
@@ -3075,7 +3553,7 @@ class HomeConnectCard extends HTMLElement {
     const c = this._config;
     const extra = Array.isArray(c.extra_entities) ? c.extra_entities : [];
     if (c.entity) return groupFromDevice(this._hass, this._hass.entities?.[c.entity]?.device_id, [c.entity, ...extra]);
-    if (c.ha_device) return groupFromDevice(this._hass, c.ha_device, extra);
+    if (c.ha_device) return groupFromDevice(this._hass, c.ha_device, extra, Array.isArray(c.extra_devices) ? c.extra_devices : c.extra_devices ? [c.extra_devices] : []);
     const groups = discover(this._hass);
     const want = c.device;
     const g = groups.find((x) => x.key === want || x.name === want || x.devices.some((d) => d.id === want)) || null;
@@ -3122,10 +3600,15 @@ class HomeConnectCard extends HTMLElement {
       try { return this._model(); } finally { this._hass = real; this._planHassActive = false; }
     }
     const cfg = this._config;
+    if (cfg.demo === "car" || cfg.demo === "printer3d") return vpDemo(cfg.demo, this.lang, cfg);
     if (cfg.demo) return demoModel(cfg.demo, this.lang, cfg, this._ui);
     const g = this._group();
     if (!g) return null;
     enrich(this._hass, g);
+    const vk = vpKind(g, cfg);
+    if (vk === "car") return buildVehicleModel(this._hass, g, cfg, this.lang);
+    if (vk === "printer3d") return buildPrinterModel(this._hass, g, cfg, this.lang);
+    if (g.entities.some((e) => e.child)) g.entities = g.entities.filter((e) => !e.child);
     const main = (cfg.entity && g.entities.find((e) => e.eid === cfg.entity && MAIN_DOMAINS.includes(e.domain))) || MAIN_DOMAINS.map((d) => g.entities.find((e) => e.domain === d)).find(Boolean);
     if (main && (g.generic || cfg.entity)) return buildProfileModel(this._hass, g, cfg, this.lang, main);
     return buildModel(this._hass, g, cfg, this.lang);
@@ -3151,6 +3634,8 @@ class HomeConnectCard extends HTMLElement {
     const T = I18N[this.lang];
     const live = m ? { state: this._statusText(m, T) } : null;
     const sm = m && { ...m, camTime: null, end: null, remaining: m.remaining != null, progress: m.progress != null, temp: m.temp ? { ...m.temp, current: m.temp.current != null } : null, camTemp: m.camTemp != null, statusText: null, zones: m.zones ? m.zones.map((z) => ({ ...z, remaining: z.remaining != null, progress: null })) : null };
+    if (sm && m.profile === "printer") Object.assign(sm, { temps: (m.temps || []).map((t) => ({ k: t.k, label: t.label, act: t.act, tgt: t.tgt })), layer: m.layer != null, elapsed: null, end: null, ringPct: null, filament: (m.filament || []).map((f) => ({ ...f, temp: null, hum: null })) });
+    if (sm && m.profile === "vehicle") Object.assign(sm, { chargeLeft: m.chargeLeft != null, chargeEnd: m.chargeEnd != null });
     const sig = JSON.stringify([sm, this._config.glass ? 0 : JSON.stringify(this._glass()), this._plansSig, this._plan && { c: this._plan.calls.length, w: this._plan.when }, this._ui.tab, this._ui.demoSel, this._config, this._hass?.themes?.darkMode, this.lang]);
     if (sig === this._sig) { this._updateLive(m, live); return; }
     this._sig = sig;
@@ -3171,6 +3656,12 @@ class HomeConnectCard extends HTMLElement {
     if (m.temp?.current != null) set(".hc-temp", `${m.temp.current}`);
     else if (m.camTemp != null) set(".hc-camtemp", `${m.camTemp}`);
     if (live) set(".hc-state", live.state);
+    if (m.profile === "printer") {
+      (m.temps || []).forEach((t, i) => set(`.hc-t${i}`, `${Math.round(t.cur)}`));
+      if (m.layer != null) set(".hc-layer", `${m.layer}`);
+      if (m.progress != null) { set(".hc-pct", `${Math.round(m.progress)} %`); R.querySelectorAll(".hc-pb").forEach((el) => { el.style.width = `${m.progress}%`; }); }
+    }
+    if (m.profile === "vehicle") { if (m.chargeEnd) set(".hc-vend", fmtClock(new Date(m.chargeEnd))); if (m.chargeLeft) set(".hc-rem", fmtDur(m.chargeLeft, this.lang)); }
     const arc = R.querySelector(".hc-arc");
     if (arc) {
       const C = 2 * Math.PI * 78;
@@ -3197,9 +3688,18 @@ class HomeConnectCard extends HTMLElement {
     const glass = this._glass();
     this._glassNow = glass;
     const glowOn = glass?.style === "glow" && (m.running || ["run", "pause", "delayedstart", "actionrequired", "cleaning", "heat", "cool"].includes(m.status) || (["climate", "humidifier", "fan"].includes(m.profile) && m.status === "run")) ? hcRgb(color) : null;
-    let html = `<style>${STYLE}:host{--hc-accent:${esc(color)}}${hcGlassCss(glass, glowOn)}</style>`;
+    const vp = m.profile === "vehicle" || m.profile === "printer";
+    let html = `<style>${STYLE}${vp ? VP_STYLE : ""}:host{--hc-accent:${esc(color)}}${hcGlassCss(glass, glowOn)}</style>`;
     if (cfg.layout === "compact") {
-      html += this._compact(m, T);
+      html += vp ? this._vpCompact(m, T) : this._compact(m, T);
+    } else if (vp) {
+      const parts = [this._vpHeader(m, T)];
+      for (const mod of m.profile === "vehicle" ? VEH_MODULES : PRN_MODULES) {
+        if (hide.has(mod)) continue;
+        const out = this[`_vp_${mod}`]?.call(this, m, T, color);
+        if (out) parts.push(out);
+      }
+      html += `<div class="wrap" lang="${this.lang}">${parts.join("")}</div><div class="toast"></div>`;
     } else {
       const parts = [this._header(m, T)];
       if (this._plan) parts.push(this._m_plan(m, T));
@@ -4172,6 +4672,7 @@ class HomeConnectCard extends HTMLElement {
   }
   _action(act, el) {
     const m = this._m; if (!m) return;
+    if ((m.profile === "vehicle" || m.profile === "printer") && this._vpAction(act, el)) return;
     const a = m.actions;
     switch (act) {
       case "tap":
@@ -4640,6 +5141,9 @@ class HomeConnectCardEditor extends HTMLElement {
       { name: "camera_hint", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: T.ch_auto }, { value: "show", label: T.ch_show }, { value: "hide", label: T.ch_hide }] } } },
       { name: "hide", selector: { select: { multiple: true, mode: "list", options: MODULES.map((m) => ({ value: m, label: T[`m_${m}`] || m })) } } },
       { name: "extra_entities", selector: { entity: { multiple: true } } },
+      { name: "extra_devices", selector: { device: { multiple: true } } },
+      { name: "tank_size", selector: { number: { min: 0, max: 200, step: 1, mode: "box", unit_of_measurement: "l" } } },
+      { name: "picture", selector: { text: {} } },
       { name: "entities", type: "expandable", title: T.e_roles, schema: [
         ["camera", "camera"], ["battery", "sensor"], ["error", "sensor"], ["op", "sensor"], ["remaining", "sensor"], ["progress", "sensor"],
         ["selectedProg", "select"], ["power", "switch"], ["light", "light"], ["cavity", "sensor"], ["setpoint", "number"], ["duration", "number"],
@@ -4649,7 +5153,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, tank_size: T.e_tank, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
@@ -5146,6 +5650,206 @@ class HomeConnectOverview extends HTMLElement {
     for (const el of Object.values(this._cards)) el.hass = this._hass;
   }
 }
+/* Darstellung Fahrzeuge & 3D-Drucker */
+Object.assign(HomeConnectCard.prototype, {
+  _vpRing(pct, color, { p2 = null, col2 = null, target = null } = {}) {
+    const C = 2 * Math.PI * 78, C2 = 2 * Math.PI * 66, p = pct ?? 0;
+    let s = `<svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true"><circle cx="84" cy="84" r="78" fill="none" stroke="var(--hc-s2)" stroke-width="8"/><circle class="hc-arc" opacity="${p > 0 ? 1 : 0}" cx="84" cy="84" r="78" fill="none" stroke="${esc(color)}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 84 84)"/>`;
+    if (target != null) { const a = (target / 100) * 2 * Math.PI - Math.PI / 2; s += `<line x1="${(84 + 71 * Math.cos(a)).toFixed(1)}" y1="${(84 + 71 * Math.sin(a)).toFixed(1)}" x2="${(84 + 85 * Math.cos(a)).toFixed(1)}" y2="${(84 + 85 * Math.sin(a)).toFixed(1)}" stroke="var(--hc-text)" stroke-width="3" stroke-linecap="round"/>`; }
+    if (p2 != null) s += `<circle cx="84" cy="84" r="66" fill="none" stroke="var(--hc-s1)" stroke-width="7"/><circle cx="84" cy="84" r="66" fill="none" stroke="${col2}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C2 * p2 / 100).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 84 84)" opacity="${p2 > 0 ? 1 : 0}"/>`;
+    return `${s}</svg>`;
+  },
+  _vpCompactRight(m, T) {
+    const n = (v, u) => `${esc(vpFmt(v, 0, this.lang))}<span class="u">&nbsp;${u}</span>`;
+    const sep = '<span class="u">&nbsp;·&nbsp;</span>';
+    if (m.profile === "vehicle") {
+      if (m.opens?.some((o) => o.open)) return `<span class="val vt" style="color:var(--hc-warn)">${ic("alert", 16, 2)}</span>`;
+      const out = [];
+      if (m.drive !== "ice" && m.soc != null) out.push(`${ic(m.charging ? "bolt" : "battery", 15, 2)}${n(m.soc, "%")}`);
+      if (m.drive !== "ev" && (m.fuel != null || m.fuelL != null)) out.push(`${ic("fuel", 15, 2)}${m.fuel != null ? n(m.fuel, "%") : n(m.fuelL, "l")}`);
+      const s = out.join("&nbsp;");
+      return s || m.range != null ? `<span class="val vt vpv">${s}${m.range != null ? `${s ? sep : ""}${n(m.range, "km")}` : ""}</span>` : "";
+    }
+    const ps = m.pstatus;
+    if (ps === "finished") return "";
+    if (ps === "error") return `<span class="val vt" style="color:var(--hc-bad)">${ic("alert", 16, 2)}</span>`;
+    if (ps === "pause") return `<span class="val vt">${ic("pause", 15, 2.4)}${m.progress != null ? `<span class="hc-pct">${Math.round(m.progress)} %</span>` : ""}</span>`;
+    if (m.running && m.remaining != null) return `<span class="val vt vpv">${ic("flag", 15, 2)}<span class="hc-rem">${esc(fmtDur(m.remaining, this.lang))}</span>${m.progress != null ? `${sep}<span class="hc-pct">${Math.round(m.progress)} %</span>` : ""}</span>`;
+    if (m.running && m.progress != null) return `<span class="val vt"><span class="hc-pct">${Math.round(m.progress)} %</span></span>`;
+    return "";
+  },
+  _vpCompact(m, T) {
+    const icon = TYPE_META[m.type]?.icon || "generic";
+    const active = m.profile === "vehicle" ? (m.charging || m.climateOn || m.opens?.some((o) => o.open)) : (m.running || ["finished", "error"].includes(m.pstatus));
+    const done = m.pstatus === "finished";
+    const cp = ["bar", "fill", "both", "none"].includes(this._config.compact_progress) ? this._config.compact_progress : "fill";
+    const prog = m.profile === "printer" && m.running && m.progress != null;
+    const fill = prog && (cp === "fill" || cp === "both") ? `<div class="fill" style="width:${m.progress}%"></div>` : "";
+    const bar = prog && (cp === "bar" || cp === "both") ? `<div class="pbar ${m.pstatus === "pause" ? "paused" : ""}"><i style="width:${m.progress}%"></i></div>` : "";
+    const cam = m.camera ? `<div class="qs"><button class="qb" data-act="cam" aria-label="${esc(T.camera)}">${ic("camera", 18)}</button></div>` : "";
+    return `<div class="pill compact" data-act="tap" role="button" tabindex="0" ${done ? 'style="box-shadow:inset 0 0 0 2px var(--hc-accent)"' : ""}>${fill}${bar}
+      <div class="ico ${active ? "" : "idle"}" ${done ? 'style="background:var(--hc-accent);color:#141414"' : ""}>${ic(done ? "check" : icon, 22, done ? 2.2 : 1.8)}</div>
+      <div class="txt"><span class="name">${esc(m.name)}</span><span class="state hc-state">${esc(m.statusText || "")}</span></div>${this._vpCompactRight(m, T)}${m.profile === "printer" && this._config.sub_buttons !== false ? cam : ""}</div>`;
+  },
+  _vpHeader(m, T) {
+    const icon = TYPE_META[m.type]?.icon || "generic";
+    const off = m.pstatus === "offline";
+    let btn = "";
+    if (m.profile === "vehicle" && m.lock?.entity && m.lock.ctl) btn = `<button class="sub ${m.lock.state === "locked" ? "on" : ""}" data-act="vlock" aria-label="${esc(m.lock.state === "locked" ? T.v_unlock : T.v_lock)}" title="${esc(m.lock.state === "locked" ? T.v_unlock : T.v_lock)}">${ic(m.lock.state === "locked" ? "lock" : "unlock", 18, 2)}</button>`;
+    if (m.profile === "printer" && m.light) btn = `<button class="sub ${m.light.on ? "on" : ""}" data-act="light" aria-label="${esc(T.light)}" ${m.light.control ? "" : "disabled"}>${ic("bulb", 18)}</button>`;
+    return `<div class="pill" style="cursor:default"><div class="ico ${off ? "off" : ""}">${ic(icon, 22)}</div>
+      <div class="txt"><span class="name">${esc(m.name)}</span><span class="state hc-state">${esc(m.statusText || "")}</span></div>${this._badge(m, T)}${btn}</div>`;
+  },
+  _vp_banner(m, T) { return this._m_banner(m, T); },
+  _vp_hero(m, T, color) {
+    const L = this.lang;
+    const tile = (label, v, unit, cls = "", icon = "") => `<div class="vtile ${cls}"><span class="lbl">${icon ? ic(icon, 13, 2) : ""}${esc(label)}</span><span class="v">${v}${unit ? ` <small>${esc(unit)}</small>` : ""}</span></div>`;
+    if (m.profile === "printer") {
+      const info = [];
+      const ps = m.pstatus;
+      if (m.running) {
+        if (m.remaining != null) info.push(`<div><div class="lbl">${esc(T.remaining)}</div><div class="big hc-rem">${esc(fmtDur(m.remaining, L))}</div></div>`);
+        if (m.end) info.push(`<div><div class="lbl">${esc(T.ends)}</div><div class="mid hc-end">${fmtClock(m.end)}</div></div>`);
+        if (m.layer != null) info.push(`<div><div class="lbl">${esc(T.p_layer)}</div><div class="mid"><span class="hc-layer">${m.layer}</span>${m.layers ? ` <span class="lbl">/ ${m.layers}</span>` : ""}</div></div>`);
+        if (m.progress != null) info.push(`<div><div class="lbl">${esc(T.p_progress)}</div><div class="mid hc-pct">${Math.round(m.progress)} %</div></div>`);
+        if (m.phase) info.push(`<div><div class="lbl">${esc(T.phase)}</div><div class="mid">${esc(m.phase)}</div></div>`);
+      } else {
+        if (m.job) info.push(`<div><div class="lbl">${esc(T.p_last)}</div><div class="mid">${esc(m.job)}</div></div>`);
+        if (ps === "finished" && m.elapsed) info.push(`<div><div class="lbl">${esc(T.p_duration)}</div><div class="mid">${esc(fmtDur(m.elapsed, L))}</div></div>`);
+        if (m.weight || m.length) info.push(`<div><div class="lbl">${esc(T.p_material)}</div><div class="mid">${[m.weight ? `${vpFmt(m.weight, 0, L)} g` : "", m.length ? `${vpFmt(m.length, 1, L)} m` : ""].filter(Boolean).join(" · ")}</div></div>`);
+        if (!info.length) info.push(`<div><div class="mid">${esc(m.statusText)}</div></div>`);
+        if (m.hours) info.push(`<div><div class="lbl">${esc(T.p_hours)}</div><div class="mid">${vpFmt(m.hours / 3600, 0, L)} h</div></div>`);
+      }
+      const col = ps === "finished" ? "var(--hc-ok)" : ps === "error" ? "var(--hc-bad)" : ps === "pause" ? "var(--hc-warn)" : color;
+      const inner = m.cover ? `<img class="vcover" src="${esc(m.cover)}" alt="" onerror="this.style.display='none'">` : vpPrinterArt(col, ps === "finished" ? 100 : m.progress);
+      const temps = (m.temps || []).map((t, i) => tile(t.label, `<span class="hc-t${i}">${Math.round(t.cur)}</span>`, t.tgt ? `/ ${Math.round(t.tgt)} °C` : "°C", t.act ? "act" : "", t.k === "bed" ? "bed" : t.k === "chamber" ? "chamber" : "nozzle")).join("");
+      return `<div class="box"><div class="hero"><div class="ring">${this._vpRing(m.ringPct, col)}<div class="inner ${m.running && ps !== "pause" ? "" : "paused"}" style="display:grid;place-items:center">${inner}</div></div><div class="info">${info.join("")}</div></div>${temps ? `<div class="vgrid">${temps}</div>` : ""}</div>`;
+    }
+    // Fahrzeug
+    const G = "var(--hc-ok)", A = "#ffb547";
+    const ice = m.drive === "ice", phev = m.drive === "phev";
+    const outer = ice ? m.fuel : m.soc;
+    const ring = this._vpRing(outer, ice ? A : color, { p2: phev && m.fuel != null ? m.fuel : null, col2: A, target: !ice && m.target != null && m.target < 100 ? m.target : null });
+    const inner = m.picture ? `<img class="vpic" src="${esc(m.picture)}" alt="" onerror="this.style.display='none'">` : vpCarArt(ice ? A : color, m);
+    const info = [];
+    const km = (v) => `${vpFmt(v, 0, L)} km`;
+    if (m.charging) {
+      info.push(`<div><div class="lbl">${esc(T.v_battery)}</div><div class="big">${m.soc != null ? `${Math.round(m.soc)} %` : "–"}</div>${m.target != null ? `<div class="lbl">${esc(T.v_target)} ${Math.round(m.target)} %</div>` : ""}</div>`);
+      if (m.rangeE != null || m.range != null) info.push(`<div><div class="lbl">${esc(T.v_range)}</div><div class="mid">${km(m.rangeE ?? m.range)}</div></div>`);
+      if (m.chargeEnd) info.push(`<div><div class="lbl">${esc(T.v_charge_done)}</div><div class="mid"><span class="hc-vend">${fmtClock(new Date(m.chargeEnd))}</span>${m.chargeLeft ? ` <span class="lbl">· <span class="hc-rem">${esc(fmtDur(m.chargeLeft, L))}</span></span>` : ""}</div></div>`);
+    } else {
+      if (m.range != null) info.push(`<div><div class="lbl">${esc(phev ? T.v_range_total : T.v_range)}</div><div class="big">${km(m.range)}</div></div>`);
+      if (phev) info.push(`<div class="vsplit"><div><div class="lbl"><span class="dot" style="background:${color}"></span>${esc(T.v_battery)}</div><div class="mid">${m.soc != null ? `${Math.round(m.soc)} %` : "–"}</div>${m.rangeE != null ? `<div class="lbl">${km(m.rangeE)}</div>` : ""}</div><div><div class="lbl"><span class="dot" style="background:${A}"></span>${esc(T.v_tank)}</div><div class="mid">${m.fuel != null ? `${Math.round(m.fuel)} %` : m.fuelL != null ? `${vpFmt(m.fuelL, 0, L)} l` : "–"}</div>${m.rangeF != null ? `<div class="lbl">${km(m.rangeF)}</div>` : ""}</div></div>`);
+      else if (ice) info.push(`<div><div class="lbl">${esc(T.v_tank)}</div><div class="${m.range == null ? "big" : "mid"}">${m.fuel != null ? `${Math.round(m.fuel)} %` : m.fuelL != null ? `${vpFmt(m.fuelL, 0, L)} l` : "–"}</div></div>`);
+      else info.push(`<div><div class="lbl">${esc(T.v_battery)}</div><div class="${m.range == null ? "big" : "mid"}">${m.soc != null ? `${Math.round(m.soc)} %` : "–"}</div></div>`);
+      if (m.odo != null) info.push(`<div><div class="lbl">${esc(T.v_odo)}</div><div class="mid">${km(m.odo)}</div></div>`);
+    }
+    // Status-Chips
+    const chips = [];
+    const ch = (ok, icon, txtOk, txtBad) => chips.push(`<span class="vchip ${ok ? "" : "warn"}">${ic(icon, 14, 2)}${esc(ok ? txtOk : txtBad)}</span>`);
+    if (m.lock?.state) ch(m.lock.state === "locked", m.lock.state === "locked" ? "lock" : "unlock", T.v_locked, T.v_unlocked);
+    const grp = (parts) => m.opens.filter((o) => parts.includes(o.part));
+    const pn = (o) => (o.part === "door" && o.pos ? T[`v_p_${o.pos}`] : T[`v_p_${o.part}`]);
+    [["door", "vdoor", T.v_doors_closed], ["window", "vwin", T.v_windows_closed], ["trunk", "vtrunk", T.v_trunk_closed], ["hood", "vtrunk", T.v_hood_closed], ["roof", "vwin", T.v_roof_closed]].forEach(([p, icn, okT]) => {
+      const list = grp([p]); if (!list.length) return;
+      const op = list.filter((o) => o.open);
+      ch(!op.length, icn, okT, op.length === 1 ? T.v_open.replace("{p}", pn(op[0])) : T.v_open.replace("{p}", `${op.length}× ${T[`v_p_${p}`]}`));
+    });
+    if (m.charging) chips.push(`<span class="vchip neu">${ic("bolt", 14, 2)}${esc(T.v_charging)}</span>`);
+    else if (m.plugged && !ice) chips.push(`<span class="vchip neu">${ic("plug", 14, 2)}${esc(T.v_plugged)}</span>`);
+    if (m.climateOn) chips.push(`<span class="vchip neu">${ic("fan", 14, 2)}${esc(T.v_climate_on)}</span>`);
+    const anyOpen = m.opens.some((o) => o.open);
+    const top = anyOpen ? `<div class="vrow" style="align-items:center">${vpTopView(m.opens, color)}<div class="vchips" style="flex:1">${chips.join("")}</div></div>` : chips.length ? `<div class="vchips">${chips.join("")}</div>` : "";
+    const tiles = (m.tiles || []).map((t) => tile(t.label, esc(t.value), t.unit)).join("");
+    return `<div class="box"><div class="hero"><div class="ring">${ring}<div class="inner" style="display:grid;place-items:center">${inner}</div></div><div class="info">${info.join("")}</div></div>${top}${tiles ? `<div class="vgrid">${tiles}</div>` : ""}</div>`;
+  },
+  _vp_actions(m, T) {
+    const b = [];
+    if (m.profile === "printer") {
+      const a = m.actions;
+      if (m.pstatus === "pause" && a.resume) b.push(`<button class="abtn pri" data-act="resume">${ic("play", 18, 2.2)}${esc(T.p_resume)}</button>`);
+      else if (m.running && a.pause) b.push(`<button class="abtn" data-act="pause">${ic("pause", 18, 2.4)}${esc(T.p_pause)}</button>`);
+      if (m.running && a.stop) b.push(`<button class="abtn" data-act="pstop">${ic("stop", 18, 2.2)}${esc(T.p_cancel)}</button>`);
+      if (m.pstatus === "finished" && m.timelapse?.url) b.push(`<button class="abtn" data-act="tlplay">${ic("play", 18, 2.2)}${esc(T.tl_play)}</button>`);
+      return b.length ? `<div class="vacts">${b.join("")}</div>` : "";
+    }
+    if (m.lock?.entity && m.lock.ctl) b.push(`<button class="abtn" data-act="vlock">${ic(m.lock.state === "locked" ? "unlock" : "lock", 18, 2)}${esc(m.lock.state === "locked" ? T.v_unlock : T.v_lock)}</button>`);
+    if (m.climate?.avail) b.push(`<button class="abtn ${m.climateOn ? "pri" : ""}" data-act="vclimate">${ic("fan", 18, 2)}${esc(T.v_climate)}</button>`);
+    if (m.chargeSw?.avail && m.drive !== "ice") b.push(`<button class="abtn ${m.chargeSw.on ? "pri" : ""}" data-act="vcharge">${ic(m.chargeSw.on ? "stop" : "bolt", 18, 2)}${esc(m.chargeSw.on ? T.v_charge_stop : T.v_charge_start)}</button>`);
+    const row = b.length ? `<div class="vacts">${b.slice(0, 3).join("")}</div>` : "";
+    const tgt = m.targetCtl ? `<div class="box" style="gap:10px"><div class="vsec"><span class="lbl">${esc(T.v_charge_target)}</span><div class="vstep"><button class="stepbtn" data-act="vtarget" data-step="-1" aria-label="−">${ic("minus", 16, 2.2)}</button><b style="min-width:52px;text-align:center">${Math.round(m.target)} %</b><button class="stepbtn" data-act="vtarget" data-step="1" aria-label="+">${ic("plus", 16, 2.2)}</button></div></div><div class="vbar"><i style="width:${m.soc ?? 0}%;background:var(--hc-accent)"></i><span class="tg" style="left:${m.target}%"></span></div></div>` : "";
+    const more = m.buttons?.length ? `<div class="vchips">${m.buttons.map((x, i) => `<button class="chip" data-act="vbtn" data-i="${i}">${ic("play", 14, 2)}${esc(x.label)}</button>`).join("")}</div>` : "";
+    return row + tgt + more;
+  },
+  _vp_location(m, T) {
+    if (!m.loc) return "";
+    return `<div class="box" style="gap:6px"><div class="vrow"><span style="color:#4fb7ff">${ic("pin", 20, 2)}</span><div class="t"><b>${esc(m.loc.name || "–")}</b>${m.loc.addr ? `<span class="lbl">${esc(m.loc.addr)}</span>` : `<span class="lbl">${esc(T.v_location)}</span>`}</div><button class="sub small" data-act="vmap">${esc(T.v_map)}</button></div></div>`;
+  },
+  _vp_service(m, T) {
+    if (!m.service?.length) return "";
+    const L = this.lang;
+    const rows = m.service.map((s) => {
+      const d = s.days;
+      const when = d == null ? "" : d === 0 ? T.v_today : d > 0 ? T.v_due_in.replace("{d}", vpFmt(d, 0, L)) : T.v_due_over.replace("{d}", vpFmt(-d, 0, L));
+      const date = s.date ? new Date(s.date).toLocaleDateString(L === "de" ? "de-DE" : "en-GB") : "";
+      const sub = [when, s.km ? T.v_due_km.replace("{k}", vpFmt(s.km, 0, L)) : "", d != null && d > 0 ? date : ""].filter(Boolean).join(" · ");
+      return `<div class="vrow"><span style="color:${s.due ? "var(--hc-warn)" : "var(--hc-muted)"}">${ic(s.kind === "oil" ? "wrench" : "service", 18, 2)}</span><div class="t"><b>${esc(s.label)}</b><span class="lbl">${esc(sub)}</span></div>${s.due ? `<span class="vchip warn">${esc(T.v_overdue)}</span>` : ""}</div>`;
+    }).join("");
+    return `<div class="box" style="gap:10px"><span class="lbl">${esc(T.v_service)}</span>${rows}</div>`;
+  },
+  _vp_filament(m, T) {
+    const groups = (m.filament || []).filter((gr) => gr.slots.some((s) => s.color));
+    if (!groups.length) return "";
+    return groups.map((gr) => {
+      const meta = [gr.temp != null ? `${vpFmt(gr.temp, 0, this.lang)} °C` : "", gr.hum != null ? `${vpFmt(gr.hum, 0, this.lang)} %` : ""].filter(Boolean).join(" · ");
+      const slots = gr.slots.map((s) => `<div class="vslot ${s.active ? "act" : ""} ${s.color ? "" : "empty"}"><div class="vsw" style="background:${s.color || "transparent"}">${s.color && s.remain != null ? `<i style="height:${100 - Math.max(0, Math.min(100, s.remain))}%"></i>` : ""}</div><b>${esc(s.name)}</b><span class="lbl">${s.remain != null ? `${Math.round(s.remain)} %` : "&nbsp;"}</span></div>`).join("");
+      return `<div class="box" style="gap:10px"><div class="vsec"><span class="lbl">${esc(gr.label)}${meta ? ` · ${esc(meta)}` : ""}</span>${gr.nozzle ? `<span class="lbl">${esc(gr.nozzle)}</span>` : ""}</div><div class="vslots">${slots}</div></div>`;
+    }).join("");
+  },
+  _vp_camera(m, T) {
+    let out = this._m_camera(m, T);
+    if (!out || !m.running || m.progress == null) return out;
+    const L = this.lang;
+    const ov = `<div class="camov"><div class="vsec"><b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.job || T.p_printing)}</b><b class="hc-pct">${Math.round(m.progress)} %</b></div><div class="vbar"><i class="hc-pb" style="width:${m.progress}%;background:var(--hc-accent)"></i></div><div class="vsec"><span class="lbl">${m.remaining != null ? `${ic("flag", 12, 2)} <span class="hc-rem">${esc(fmtDur(m.remaining, L))}</span>` : ""}</span><span class="lbl">${m.end ? `${esc(T.ends)} <span class="hc-end">${fmtClock(m.end)}</span>` : ""}</span></div></div>`;
+    out = out.replace('<div class="cam" data-act="cam"', '<div class="cam vpcam" data-act="cam"');
+    const i = out.indexOf('<button class="sub camrf"');
+    return i > 0 ? out.slice(0, i) + ov + out.slice(i) : out;
+  },
+  _vpAction(act, el) {
+    const m = this._m; if (!m) return false;
+    const T = I18N[this.lang];
+    const demo = () => { this._toast(T.demo_note); return true; };
+    switch (act) {
+      case "vlock": if (m.demo) return demo(); if (m.lock?.entity) this._call("lock", m.lock.state === "locked" ? "unlock" : "lock", { entity_id: m.lock.entity }); return true;
+      case "vclimate": {
+        if (m.demo) return demo();
+        const c = m.climate; if (!c) return true;
+        if (c.domain === "button") this._call("button", "press", { entity_id: c.entity });
+        else if (c.domain === "climate") this._call("climate", m.climateOn ? "turn_off" : "turn_on", { entity_id: c.entity });
+        else this._call("homeassistant", m.climateOn ? "turn_off" : "turn_on", { entity_id: c.entity });
+        return true;
+      }
+      case "vcharge": if (m.demo) return demo(); if (m.chargeSw) this._call("switch", m.chargeSw.on ? "turn_off" : "turn_on", { entity_id: m.chargeSw.entity }); return true;
+      case "vtarget": {
+        if (m.demo) return demo();
+        const c = m.targetCtl; if (!c) return true;
+        const v = Math.max(c.min, Math.min(c.max, Math.round(((m.target || 0) + (+el.dataset.step) * c.step) / c.step) * c.step));
+        this._call("number", "set_value", { entity_id: c.entity, value: v }); return true;
+      }
+      case "vbtn": if (m.demo) return demo(); { const b = m.buttons?.[+el.dataset.i]; if (b) this._call("button", "press", { entity_id: b.entity }); } return true;
+      case "vmap": if (m.demo) return demo(); if (m.loc?.entity) this._moreInfo(m.loc.entity); return true;
+      case "pstop": {
+        if (m.demo) return demo();
+        if (!m.actions.stop) return true;
+        this._confirm(el, { icon: "stop", title: T.p_stop_title, text: T.p_stop_text.replace("{p}", m.job || T.p_printing), ok: T.p_cancel, no: T.p_keep, danger: true })
+          .then((yes) => { if (yes) this._call("button", "press", { entity_id: m.actions.stop }); });
+        return true;
+      }
+      default: return false;
+    }
+  },
+});
+
 if (!customElements.get("home-connect-overview")) customElements.define("home-connect-overview", HomeConnectOverview);
 if (!customElements.get("hc-style-card")) customElements.define("hc-style-card", HcStyleCard);
 if (!customElements.get("home-connect-card")) customElements.define("home-connect-card", HomeConnectCard);
