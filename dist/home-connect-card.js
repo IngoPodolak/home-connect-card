@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.22.4";
+const HC_VERSION = "1.23.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -36,7 +36,7 @@ const I18N = {
     run: "Läuft", pause: "Pausiert", finished: "Fertig", ready: "Bereit", inactive: "Aus", off: "Aus",
     delayedstart: "Startet später", actionrequired: "Aktion nötig", error: "Fehler", aborting: "Bricht ab",
     offline: "Nicht verbunden", standby: "Standby",
-    remaining: "Restzeit", ends: "Fertig um", progress: "Fortschritt", starts_in: "Start in",
+    remaining: "Restzeit", zone: "Kochzone", zone_on: "an, ohne Timer", ends: "Fertig um", progress: "Fortschritt", starts_in: "Start in",
     program: "Programm", programs: "Programme", search: "Suchen …", results: "Treffer", no_results: "Keine Treffer",
     tab_fav: "Favoriten", tab_dish: "Gerichte", tab_heat: "Heizarten", tab_micro: "Mikrowelle", tab_steam: "Dampf",
     tab_clean: "Pflege", tab_drink: "Getränke", tab_world: "Kaffeewelt", tab_prog: "Programme",
@@ -84,7 +84,7 @@ const I18N = {
     run: "Running", pause: "Paused", finished: "Finished", ready: "Ready", inactive: "Off", off: "Off",
     delayedstart: "Delayed start", actionrequired: "Action required", error: "Error", aborting: "Aborting",
     offline: "Not connected", standby: "Standby",
-    remaining: "Remaining", ends: "Ends at", progress: "Progress", starts_in: "Starts in",
+    remaining: "Remaining", zone: "Zone", zone_on: "on, no timer", ends: "Ends at", progress: "Progress", starts_in: "Starts in",
     program: "Program", programs: "Programs", search: "Search …", results: "results", no_results: "No results",
     tab_fav: "Favorites", tab_dish: "Dishes", tab_heat: "Heating", tab_micro: "Microwave", tab_steam: "Steam",
     tab_clean: "Care", tab_drink: "Drinks", tab_world: "Coffee world", tab_prog: "Programs",
@@ -687,7 +687,29 @@ function buildModel(hass, g, cfg, lang) {
   model.estDuration = !model.running && remaining ? remaining : null;
   const pv = prog && prog.avail ? parseFloat(prog.st.state) : NaN;
   model.progress = model.running && !isNaN(pv) ? Math.max(0, Math.min(100, pv)) : (status === "finished" ? 100 : null);
-  if (model.type === "hob" && model.remaining == null) model.progress = null; // Kochfeld meldet nur 100 % ohne echte Laufzeit
+  // Kochfeld: Kochzonen (Home Connect Local liefert je Zone Status, Leistungsstufe, Timer-Restzeit und Fortschritt)
+  if (model.type === "hob") {
+    const zmap = {};
+    for (const e of g.entities) {
+      const mm = /zone_(\d{3})_(state|remaining_program_time|duration|power_level|program_progress)$/.exec(e.eid.split(".")[1] || "");
+      if (!mm || !e.st) continue;
+      (zmap[mm[1]] = zmap[mm[1]] || { id: mm[1] })[mm[2]] = e.st;
+      src(e);
+    }
+    const zones = Object.values(zmap).map((z) => {
+      const rem = z.remaining_program_time ? toSeconds(z.remaining_program_time) : null;
+      const dur = z.duration ? toSeconds(z.duration) : null;
+      const st = z.state?.state, lvl = z.power_level?.state;
+      const pr = parseFloat(z.program_progress?.state);
+      return { id: z.id, label: `${T.zone || "Kochzone"} ${z.id[0]}`, active: st === "active" || (rem > 0), heat: st === "residuelheat",
+        remaining: rem > 0 ? rem : null, duration: dur > 0 ? dur : null, progress: rem > 0 && !isNaN(pr) ? pr : null,
+        level: lvl && !BAD.has(lvl) && lvl !== "off" ? lvl.replace(/^boost/, "Boost ") : null };
+    }).filter((z) => z.active).sort((x, y) => (x.remaining ?? 1e9) - (y.remaining ?? 1e9));
+    model.zones = zones;
+    const timed = zones.find((z) => z.remaining);
+    if (timed) { model.remaining = timed.remaining; model.progress = timed.progress; model.end = new Date(Date.now() + timed.remaining * 1000); model.timerZone = timed.label; }
+  }
+  if (model.type === "hob" && model.remaining == null) model.progress = null; // ohne Kochzonen-Timer gibt es keine echte Laufzeit
   model.end = model.remaining != null ? new Date(Date.now() + model.remaining * 1000) : null;
   const si = P("startIn");
   if (si && si.avail && status === "delayedstart") model.startsIn = toSeconds(si.st);
@@ -3124,7 +3146,7 @@ class HomeConnectCard extends HTMLElement {
     }
     const T = I18N[this.lang];
     const live = m ? { state: this._statusText(m, T) } : null;
-    const sm = m && { ...m, camTime: null, end: null, remaining: m.remaining != null, progress: m.progress != null, temp: m.temp ? { ...m.temp, current: m.temp.current != null } : null, camTemp: m.camTemp != null, statusText: null };
+    const sm = m && { ...m, camTime: null, end: null, remaining: m.remaining != null, progress: m.progress != null, temp: m.temp ? { ...m.temp, current: m.temp.current != null } : null, camTemp: m.camTemp != null, statusText: null, zones: m.zones ? m.zones.map((z) => ({ ...z, remaining: z.remaining != null, progress: null })) : null };
     const sig = JSON.stringify([sm, this._config.glass ? 0 : JSON.stringify(this._glass()), this._plansSig, this._plan && { c: this._plan.calls.length, w: this._plan.when }, this._ui.tab, this._ui.demoSel, this._config, this._hass?.themes?.darkMode, this.lang]);
     if (sig === this._sig) { this._updateLive(m, live); return; }
     this._sig = sig;
@@ -3140,6 +3162,7 @@ class HomeConnectCard extends HTMLElement {
     if (pb && m.progress != null) { pb.style.width = `${m.progress}%`; pb.parentElement.setAttribute("aria-valuenow", Math.round(m.progress)); }
     if (m.remaining != null) set(".hc-rem", fmtDur(m.remaining, this.lang));
     if (m.startsIn) set(".hc-sin", fmtDur(m.startsIn, this.lang));
+    (m.zones || []).forEach((z) => { if (z.remaining) set(`.hc-z${z.id}`, fmtDur(z.remaining, this.lang)); });
     if (m.end) set(".hc-end", fmtClock(m.end));
     if (m.temp?.current != null) set(".hc-temp", `${m.temp.current}`);
     else if (m.camTemp != null) set(".hc-camtemp", `${m.camTemp}`);
@@ -3408,6 +3431,7 @@ class HomeConnectCard extends HTMLElement {
     }
     if (!m.profile && m.running && m.remaining != null) info.push(`<div><div class="lbl">${esc(T.remaining)}</div><div class="big hc-rem">${esc(fmtDur(m.remaining, this.lang))}</div></div>`);
     if (m.running && m.end) info.push(`<div><div class="lbl">${esc(T.ends)}</div><div class="mid hc-end">${fmtClock(m.end)}</div></div>`);
+    if (m.type === "hob" && m.zones?.length) m.zones.slice(0, 4).forEach((z) => info.push(`<div><div class="lbl">${esc(z.label)}${z.level ? ` · ${esc(T.level || "Stufe")} ${esc(z.level)}` : ""}</div><div class="mid">${z.remaining ? `${ic("flag", 13, 2)} <span class="hc-z${z.id}">${esc(fmtDur(z.remaining, this.lang))}</span>` : esc(T.zone_on || "an")}</div></div>`));
     if (m.startsIn) info.push(`<div><div class="lbl">${esc(T.starts_in)}</div><div class="mid">${esc(fmtDur(m.startsIn, this.lang))}</div></div>`);
     if (m.temp?.current != null && ["oven", "warmingdrawer", "cookprocessor"].includes(m.type)) info.push(`<div><div class="lbl">${esc(T.temperature)}</div><div class="mid"><span class="hc-temp">${m.temp.current}</span> °C${m.temp.target && m.running ? ` <span class="lbl">/ ${esc(T.target)} ${m.temp.target} °C</span>` : ""}</div></div>`);
     if (m.browning != null && (m.running || m.banner?.kind === "dish")) info.push(`<div><div class="lbl">${esc(T.browning)}</div><div class="mid row" style="gap:6px">${esc(T.level)} ${m.browning}<span class="brw">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= m.browning ? "on" : ""}"></i>`).join("")}</span></div></div>`);
