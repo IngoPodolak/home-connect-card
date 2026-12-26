@@ -144,6 +144,7 @@ show: active        # or: all
 
 - The choice is stored **per user and per dashboard** in your Home Assistant user data (`frontend/set_user_data`). Other users keep their own look.
 - **The dashboard configuration is never changed.** Home Connect cards and other standard cards follow the style right away.
+- **OLED and Smart mirror** always use a black background. The chosen picture stays saved and returns with the other designs.
 - **A single card** can have its own design: `design: mirror` (`dark`, `light`, `oled`, `mirror`, `frosted`, `frosted_light`, `liquid`, `glow`), or set it in the card editor.
 - **Bubble Cards** follow Dark, Light, OLED, Smart mirror and Frosted light without a module. They follow the three glass styles only if they use the `hc_glass` module. Enable it yourself, once per Bubble Card:
   1. Import the module once: open any Bubble Card in the editor, go to **Modules**, choose **Import from YAML**, paste the content of [`bubble-modules/hc_glass.yaml`](bubble-modules/hc_glass.yaml) and confirm with **Import module**.

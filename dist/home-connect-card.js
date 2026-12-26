@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.25.1";
+const HC_VERSION = "1.25.2";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -5333,9 +5333,10 @@ const HC_BG_BUILTIN = [
   { id: "b:bg-aurora", name: "Polarlicht" }, { id: "b:bg-silk", name: "Seide" },
 ];
 function hcBgUrl(id) { return `${photoBase().replace(/\/images$/, "")}/backgrounds/${id.slice(2)}.jpg`; }
+const HC_BLACK = (style) => style === "oled" || style === "mirror";
 const HC_STY = {
-  de: { title: "Darstellung", style: "Design", ...HA_DESIGN.NAMES.de, transp: "Transparenz", blur: "Unschärfe", bg: "Hintergrund", nobg: "Keiner", upload: "Foto hochladen", url: "Bild-Adresse (URL)", apply: "Übernehmen", cancel: "Abbrechen", saving: "Speichere …", saved: "Darstellung gespeichert", nomod: "{n} Bubble Cards auf diesem Dashboard haben das Modul „hc_glass“ noch nicht und behalten ihren bisherigen Stil.", howto: "So aktivierst du es", err: "Fehler: ", hint: "Gilt nur für dich und nur für dieses Dashboard – auf allen deinen Geräten." },
-  en: { title: "Appearance", style: "Design", ...HA_DESIGN.NAMES.en, transp: "Transparency", blur: "Blur", bg: "Background", nobg: "None", upload: "Upload photo", url: "Image URL", apply: "Apply", cancel: "Cancel", saving: "Saving …", saved: "Appearance saved", nomod: "{n} Bubble Cards on this dashboard do not use the \"hc_glass\" module yet and keep their current style.", howto: "How to enable it", err: "Error: ", hint: "Applies only to you and only to this dashboard – on all your devices." },
+  de: { title: "Darstellung", style: "Design", ...HA_DESIGN.NAMES.de, transp: "Transparenz", blur: "Unschärfe", bg: "Hintergrund", nobg: "Keiner", black: "Der Hintergrund ist bei OLED und Smart Mirror immer schwarz. Dein Foto kommt bei den anderen Designs wieder.", upload: "Foto hochladen", url: "Bild-Adresse (URL)", apply: "Übernehmen", cancel: "Abbrechen", saving: "Speichere …", saved: "Darstellung gespeichert", nomod: "{n} Bubble Cards auf diesem Dashboard haben das Modul „hc_glass“ noch nicht und behalten ihren bisherigen Stil.", howto: "So aktivierst du es", err: "Fehler: ", hint: "Gilt nur für dich und nur für dieses Dashboard – auf allen deinen Geräten." },
+  en: { title: "Appearance", style: "Design", ...HA_DESIGN.NAMES.en, transp: "Transparency", blur: "Blur", bg: "Background", nobg: "None", black: "OLED and Smart mirror always use a black background. Your picture returns with the other designs.", upload: "Upload photo", url: "Image URL", apply: "Apply", cancel: "Cancel", saving: "Saving …", saved: "Appearance saved", nomod: "{n} Bubble Cards on this dashboard do not use the \"hc_glass\" module yet and keep their current style.", howto: "How to enable it", err: "Error: ", hint: "Applies only to you and only to this dashboard – on all your devices." },
 };
 const HC_GLASS_MODS = ["frosted_glass", "liquid_glass_2", "light_window_glow", "hc_glow_separator"];
 const HC_LIQUID_OK = ["button", "calendar", "climate", "cover", "media-player", "select", "separator"];
@@ -5410,7 +5411,8 @@ class HcStyleCard extends HTMLElement {
     this._rbT = setTimeout(() => window.dispatchEvent(new CustomEvent("bubble-card-module-updated", { detail: { id: "hc_glass" } })), 30);
   }
   _applyBg(bg) {
-    const css = this._bgCss(bg) || HA_DESIGN.bg((this._draft && this.shadowRoot.querySelector(".hcsov") ? this._draft : this._config)?.style);
+    // OLED und Smart Mirror sind immer schwarz. Das gewählte Foto bleibt gespeichert und kommt bei den anderen Designs wieder.
+    const st = (this._draft && this.shadowRoot.querySelector(".hcsov") ? this._draft : this._config)?.style, css = HC_BLACK(st) ? "#000000" : this._bgCss(bg) || HA_DESIGN.bg(st);
     for (const el of this._deep("hui-view-background", document.querySelector("home-assistant")?.shadowRoot)) {
       if (css) el.style.setProperty("--view-background", css, "important");
       else if (bg === "") el.style.setProperty("--view-background", "none", "important");
@@ -5560,7 +5562,7 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
       @keyframes up{from{transform:translateY(30px);opacity:0}}
       h3{margin:0;font-size:18px;font-weight:700}.lbl{font-size:12px;color:#a0a6af}
       .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-      .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gl.no{display:none}
+      .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gl.no,.blk.no,.bgw.no{display:none}
       .st{border:0;border-radius:18px;background:rgba(255,255,255,.06);color:#f2f3f5;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;font-weight:600;outline:2px solid transparent}
       .st.on{outline-color:#f0a35e;background:rgba(240,163,94,.14)}
       .sw{width:42px;height:26px;border-radius:13px}
@@ -5581,7 +5583,8 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
       <div><div class="lbl" style="margin-bottom:8px">${L.style}</div><div class="styles">${styles.map((k) => `<button class="st ${c.style === k ? "on" : ""}" data-st="${k}"><span class="sw" style="${prev[k]}"></span>${L[k]}</button>`).join("")}</div></div>
       <div class="gl ${HA_DESIGN.glass(c.style) ? "" : "no"}"><div class="row"><span class="lbl">${L.transp}</span><span class="val" data-v="transparency">${c.transparency}%</span></div><input type="range" min="0" max="95" step="5" value="${c.transparency}" data-r="transparency"></div>
       <div class="gl ${HA_DESIGN.glass(c.style) ? "" : "no"}"><div class="row"><span class="lbl">${L.blur}</span><span class="val" data-v="blur">${c.blur}px</span></div><input type="range" min="0" max="40" step="1" value="${c.blur}" data-r="blur"></div>
-      <div><div class="lbl" style="margin-bottom:8px">${L.bg}</div><div class="bgs">
+      <div class="lbl blk ${HC_BLACK(c.style) ? "" : "no"}">${L.black}</div>
+      <div class="bgw ${HC_BLACK(c.style) ? "no" : ""}"><div class="lbl" style="margin-bottom:8px">${L.bg}</div><div class="bgs">
         <button class="bg none ${!c.background ? "on" : ""}" data-bg="">${L.nobg}</button>
         ${HC_BG_BUILTIN.map((g) => `<button class="bg ${c.background === g.id ? "on" : ""}" data-bg="${g.id}" style="background-image:url('${hcBgUrl(g.id)}')">${g.name}</button>`).join("")}
         ${HC_GRADIENTS.map((g) => `<button class="bg ${c.background === g.id ? "on" : ""}" data-bg="${g.id}" style="background:${g.css}">${g.name}</button>`).join("")}
@@ -5599,7 +5602,7 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
     const preview = () => this._activate({ ...this._draft, kiosk: this._config.kiosk });
     ov.addEventListener("click", (e) => {
       if (e.target === ov) return this._close(ov, false);
-      const st = e.target.closest("[data-st]"); if (st) { this._draft.style = st.dataset.st; ov.querySelectorAll(".st").forEach((b) => b.classList.toggle("on", b === st)); ov.querySelectorAll(".gl").forEach((b) => b.classList.toggle("no", !HA_DESIGN.glass(st.dataset.st))); preview(); }
+      const st = e.target.closest("[data-st]"); if (st) { this._draft.style = st.dataset.st; ov.querySelectorAll(".st").forEach((b) => b.classList.toggle("on", b === st)); ov.querySelectorAll(".gl").forEach((b) => b.classList.toggle("no", !HA_DESIGN.glass(st.dataset.st))); q(".blk").classList.toggle("no", !HC_BLACK(st.dataset.st)); q(".bgw").classList.toggle("no", HC_BLACK(st.dataset.st)); preview(); }
       const bg = e.target.closest("[data-bg]"); if (bg) { this._draft.background = bg.dataset.bg || ""; ov.querySelectorAll(".bg").forEach((b) => b.classList.toggle("on", b === bg)); preview(); }
       if (e.target.closest("[data-upload]")) q("input[type=file]").click();
       if (e.target.closest("[data-url]")) { const u = q(".url").value.trim(); if (u) this._addImage(ov, u); }
