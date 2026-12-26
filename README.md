@@ -88,6 +88,7 @@ Demo types: `oven`, `microwave`, `dishwasher`, `washer`, `dryer`, `washerdryer`,
 | `entities` | Override single roles, e.g. `camera: camera.my_oven` |
 | `demo` | Demo appliance type instead of a real device |
 | `layout` | `full` (default) or `compact` |
+| `embedded` | `true` leaves out the header, for windows that show name, state and buttons themselves (used by Rondo) |
 | `name` | Custom name |
 | `navigation_path` | Target when tapping the compact view, e.g. `#oven` for a Bubble Card pop-up |
 | `color` | Accent color (`"#ff8a3d"`), default: one color per appliance type |

@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.26.1";
+const HC_VERSION = "1.27.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3783,7 +3783,7 @@ class HomeConnectCard extends HTMLElement {
     if (m.end) set(".hc-end", fmtClock(m.end));
     if (m.temp?.current != null) set(".hc-temp", `${m.temp.current}`);
     else if (m.camTemp != null) set(".hc-camtemp", `${m.camTemp}`);
-    if (live) set(".hc-state", live.state);
+    if (live) { set(".hc-state", live.state); if (this.headerInfo && this.headerInfo.state !== live.state) { this.headerInfo = { ...this.headerInfo, state: live.state }; this._tellHost(); } }
     if (m.profile === "printer") {
       (m.temps || []).forEach((t, i) => set(`.hc-t${i}`, `${Math.round(t.cur)}`));
       if (m.layer != null) set(".hc-layer", `${m.layer}`);
@@ -3821,7 +3821,7 @@ class HomeConnectCard extends HTMLElement {
     if (cfg.layout === "compact") {
       html += vp ? this._vpCompact(m, T) : this._compact(m, T);
     } else if (vp) {
-      const parts = [this._vpHeader(m, T)];
+      const parts = [this._embed(this._vpHeader(m, T))];
       for (const mod of m.profile === "vehicle" ? VEH_MODULES : PRN_MODULES) {
         if (hide.has(mod)) continue;
         const out = this[`_vp_${mod}`]?.call(this, m, T, color);
@@ -3829,7 +3829,7 @@ class HomeConnectCard extends HTMLElement {
       }
       html += `<div class="wrap" lang="${this.lang}">${parts.join("")}</div><div class="toast"></div>`;
     } else {
-      const parts = [this._header(m, T)];
+      const parts = [this._embed(this._header(m, T))];
       if (this._plan) parts.push(this._m_plan(m, T));
       else { const pn = this._m_planned(m, T); if (pn) parts.push(pn); }
       for (const mod of MODULES) {
@@ -3942,6 +3942,19 @@ class HomeConnectCard extends HTMLElement {
     if (!list.length) return cam;
     return `<div class="qs">${list.join("")}</div>`;
   }
+  /* Eingebettet (embedded: true): Name, Zustand und Knöpfe übernimmt das Fenster, in dem die Karte steckt.
+     So gibt es nur eine Kopfzeile. Die Angaben stehen in headerInfo, Änderungen meldet das Ereignis hc-header. */
+  _embed(html) {
+    if (!this._config.embedded) { this.headerInfo = undefined; return html; }
+    const t = document.createElement("template"); t.innerHTML = html; const q = (x) => t.content.querySelector(x), ico = q(".ico");
+    const info = { icon: ico?.innerHTML || "", off: !!ico?.classList.contains("off"), name: q(".name")?.textContent || "", state: q(".state")?.textContent || "",
+      actions: [...t.content.querySelectorAll("button[data-act]")].map((b) => ({ act: b.dataset.act, label: b.getAttribute("aria-label") || "", on: b.classList.contains("on"), disabled: b.disabled, icon: b.innerHTML })) };
+    if (JSON.stringify(info) !== JSON.stringify(this.headerInfo)) { this.headerInfo = info; this._tellHost(); }
+    return "";
+  }
+  _tellHost() { this.dispatchEvent(new CustomEvent("hc-header", { bubbles: true, composed: true })); }
+  headerAction(act) { const b = document.createElement("button"); b.dataset.act = act; b.dataset.sure = "1"; this._action(act, b); }
+  static get embeds() { return true; }
   _header(m, T) {
     const icon = TYPE_META[m.type]?.icon || "generic";
     const off = ["off", "inactive", "offline"].includes(m.status);
@@ -5981,7 +5994,10 @@ Object.assign(HomeConnectCard.prototype, {
     const T = I18N[this.lang];
     const demo = () => { this._toast(T.demo_note); return true; };
     switch (act) {
-      case "vlock": if (m.demo) return demo(); if (m.lock?.entity) this._call("lock", m.lock.state === "locked" ? "unlock" : "lock", { entity_id: m.lock.entity }); return true;
+      case "vlock":
+        // Ein Türschloss fragt immer erst nach
+        if (!el?.dataset?.sure && !(this._lockAsk > Date.now())) { this._lockAsk = Date.now() + 6000; this._toast(this.lang === "de" ? "Zum Bestätigen noch einmal drücken" : "Press again to confirm"); return true; }
+        this._lockAsk = 0; if (m.demo) return demo(); if (m.lock?.entity) this._call("lock", m.lock.state === "locked" ? "unlock" : "lock", { entity_id: m.lock.entity }); return true;
       case "vclimate": {
         if (m.demo) return demo();
         const c = m.climate; if (!c) return true;
