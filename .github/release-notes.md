@@ -1,5 +1,5 @@
-## Stronger colors for cars and 3D printers
+## Nine designs
 
-- Compact tiles: the fill level is now shown in full color, the empty part is lightly tinted – also for hybrids (battery and fuel halves) and 3D printer progress.
-- Text and icon on a filled tile turn white for contrast.
-- Pop-up: same colors (green battery, orange fuel, purple printer), ring tracks tinted in the device color.
+- The style switcher now offers Default, Dark, Light, OLED, Smart mirror, Frosted glass, Frosted light, Liquid glass and Window glow. The choice applies to all cards of the dashboard.
+- Each card can have its own design (`design:` or in the card editor).
+- Bubble Cards follow Dark, Light, OLED, Smart mirror and Frosted light without a module.
