@@ -140,11 +140,12 @@ show: active        # or: all
 
 ## Appearance switcher
 
-`custom:hc-style-card` is a small round button for the dashboard header area. It opens a sheet to choose a style (Default, Frosted glass, Liquid glass, Window glow), transparency, blur and a background (built-in pictures, gradients, your own uploads).
+`custom:hc-style-card` is a small round button for the dashboard header area. It opens a sheet to choose a design (Default, Dark, Light, OLED, Smart mirror, Frosted glass, Frosted light, Liquid glass, Window glow), transparency, blur and a background (built-in pictures, gradients, your own uploads).
 
 - The choice is stored **per user and per dashboard** in your Home Assistant user data (`frontend/set_user_data`). Other users keep their own look.
 - **The dashboard configuration is never changed.** Home Connect cards and other standard cards follow the style right away.
-- **Bubble Cards** follow the style only if they use the `hc_glass` module. Enable it yourself, once per Bubble Card:
+- **A single card** can have its own design: `design: mirror` (`dark`, `light`, `oled`, `mirror`, `frosted`, `frosted_light`, `liquid`, `glow`), or set it in the card editor.
+- **Bubble Cards** follow Dark, Light, OLED, Smart mirror and Frosted light without a module. They follow the three glass styles only if they use the `hc_glass` module. Enable it yourself, once per Bubble Card:
   1. Import the module once: open any Bubble Card in the editor, go to **Modules**, choose **Import from YAML**, paste the content of [`bubble-modules/hc_glass.yaml`](bubble-modules/hc_glass.yaml) and confirm with **Import module**.
   2. Turn on **HC Glass** in each Bubble Card (card editor → **Modules**), or add it in YAML:
      ```yaml
@@ -158,7 +159,7 @@ show: active        # or: all
 
 ```yaml
 type: custom:hc-style-card
-style: frosted        # default for users who have not chosen yet: none, frosted, liquid, glow
+style: frosted        # default for users who have not chosen yet: none, dark, light, oled, mirror, frosted, frosted_light, liquid, glow
 transparency: 60
 blur: 20
 ```

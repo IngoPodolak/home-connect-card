@@ -140,11 +140,12 @@ show: active        # oder: all
 
 ## Stil-Umschalter
 
-`custom:hc-style-card` ist ein kleiner runder Knopf für den Kopfbereich des Dashboards. Er öffnet ein Fenster für Stil (Standard, Frosted Glass, Liquid Glass, Window Glow), Transparenz, Unschärfe und Hintergrund (eingebaute Bilder, Verläufe, eigene Uploads).
+`custom:hc-style-card` ist ein kleiner runder Knopf für den Kopfbereich des Dashboards. Er öffnet ein Fenster für das Design (Standard, Dunkel, Hell, OLED, Smart Mirror, Frosted Glass, Frosted Hell, Liquid Glass, Window Glow), Transparenz, Unschärfe und Hintergrund (eingebaute Bilder, Verläufe, eigene Uploads).
 
 - Die Auswahl wird **pro Nutzer und pro Dashboard** in den Home-Assistant-Benutzerdaten gespeichert (`frontend/set_user_data`). Andere Nutzer behalten ihre eigene Darstellung.
 - **Die Dashboard-Konfiguration wird nie verändert.** Home-Connect-Karten und andere Standardkarten übernehmen den Stil sofort.
-- **Bubble Cards** übernehmen den Stil nur mit dem Modul `hc_glass`. Das aktivierst du selbst, einmal je Bubble Card:
+- **Eine einzelne Karte** kann ein eigenes Design haben: `design: mirror` (`dark`, `light`, `oled`, `mirror`, `frosted`, `frosted_light`, `liquid`, `glow`) oder im Karten-Editor.
+- **Bubble Cards** übernehmen Dunkel, Hell, OLED, Smart Mirror und Frosted Hell ohne Modul. Die drei Glas-Stile übernehmen sie nur mit dem Modul `hc_glass`. Das aktivierst du selbst, einmal je Bubble Card:
   1. Modul einmalig importieren: eine beliebige Bubble Card im Editor öffnen, **Module** → **Aus YAML importieren** wählen, den Inhalt von [`bubble-modules/hc_glass.yaml`](bubble-modules/hc_glass.yaml) einfügen und mit **Modul importieren** bestätigen.
   2. In jeder Bubble Card **HC Glass** einschalten (Karten-Editor → **Module**), oder per YAML:
      ```yaml
@@ -158,7 +159,7 @@ show: active        # oder: all
 
 ```yaml
 type: custom:hc-style-card
-style: frosted        # Vorgabe für Nutzer ohne eigene Auswahl: none, frosted, liquid, glow
+style: frosted        # Vorgabe für Nutzer ohne eigene Auswahl: none, dark, light, oled, mirror, frosted, frosted_light, liquid, glow
 transparency: 60
 blur: 20
 ```

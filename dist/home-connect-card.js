@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.24.3";
+const HC_VERSION = "1.25.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -2585,6 +2585,72 @@ function animSvg(kind, color, m) {
 /* ------------------------------------------------------------------ */
 /* Stil                                                                */
 /* ------------------------------------------------------------------ */
+// >>> ha-design v1: gemeinsame Designs für alle Karten. Gewählt wird mit dem Stil-Umschalter (hc-style-card) oder je Karte mit „design“.
+const HA_DESIGN = (() => {
+  const W = globalThis; if (W.__haDesign?.v >= 1) return W.__haDesign;
+  const LIST = ["none", "dark", "light", "oled", "mirror", "frosted", "frosted_light", "liquid", "glow"];
+  const NAMES = {
+    de: { none: "Standard", dark: "Dunkel", light: "Hell", oled: "OLED", mirror: "Smart Mirror", frosted: "Frosted Glass", frosted_light: "Frosted Hell", liquid: "Liquid Glass", glow: "Window Glow", auto: "Wie das Dashboard", label: "Design" },
+    en: { none: "Default", dark: "Dark", light: "Light", oled: "OLED", mirror: "Smart mirror", frosted: "Frosted glass", frosted_light: "Frosted light", liquid: "Liquid glass", glow: "Window glow", auto: "Same as dashboard", label: "Design" },
+  };
+  // Farben: Kachel, Knopf, Schrift, Nebenschrift, Rand, Hintergrund der Ansicht
+  const P = {
+    dark: ["#1d1e22", "#303137", "#f2f3f5", "#a2a5ad", "transparent", "#111214"],
+    light: ["#ffffff", "#e9ecf0", "#12151b", "#4c525e", "transparent", "#eef1f5"],
+    oled: ["#0c0d0f", "#1c1d21", "#f6f7f9", "#9a9da6", "#24262b", "#000000"],
+    mirror: ["#000000", "transparent", "#f6f7f9", "#9a9da6", "#1d1e22", "#000000"],
+  };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","), glass = (s) => ["frosted", "frosted_light", "liquid", "glow"].includes(s), bright = (s) => s === "light" || s === "frosted_light";
+  const norm = (d) => { const s = LIST.includes(d?.style) ? d.style : "none"; return { style: s, alpha: d?.alpha ?? (d?.transparency != null ? Math.max(0.04, Math.min(0.95, (100 - d.transparency) / 100)) : 0.4), blur: d?.blur ?? 20 }; };
+  /** Alle Variablen, die Home Assistant, Bubble Card und die eigenen Karten auswerten. */
+  function vars(d) {
+    const { style: s, alpha: a, blur: b } = norm(d); if (s === "none") return {};
+    const L = bright(s), p = P[s] || (L ? P.light : P.dark), ga = L ? Math.max(0.5, a) : a, c = L ? "255,255,255" : "22,24,28", ink = glass(s) && !L ? "#ffffff" : p[2], mut = glass(s) ? (L ? "#363c47" : "#d5d8df") : p[3];
+    const card = s === "liquid" ? `linear-gradient(135deg,rgba(255,255,255,${Math.min(0.3, a * 0.5 + 0.06)}),rgba(255,255,255,.02) 55%,rgba(0,0,0,${Math.min(0.6, a)}))` : glass(s) ? `rgba(${c},${ga})` : p[0];
+    const btn = glass(s) ? (L ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.12)") : p[1], solid = glass(s) ? (L ? "#f7f9fc" : "#1c1e23") : p[0], edge = glass(s) ? (L ? "rgba(255,255,255,.7)" : s === "liquid" ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.08)") : p[4];
+    const v = {
+      "--ha-design": s, "--ha-card-background": card, "--card-background-color": solid, "--ha-card-border-color": edge, "--ha-card-border-width": edge === "transparent" ? "0px" : "1px", "--ha-card-box-shadow": s === "light" ? "0 1px 5px rgba(30,40,60,.08)" : s === "liquid" ? "inset 1px 1px 1px rgba(255,255,255,.35),inset -1px -1px 1px rgba(255,255,255,.1)" : "none",
+      "--ha-card-backdrop-filter": s === "liquid" ? `blur(${Math.max(2, Math.round(b / 5))}px) saturate(140%)` : glass(s) ? `blur(${b}px)` : "none",
+      "--primary-text-color": ink, "--secondary-text-color": mut, "--rgb-primary-text-color": rgb(ink), "--secondary-background-color": glass(s) ? btn : p[1] === "transparent" ? "#101114" : p[1], "--divider-color": L ? "rgba(20,30,50,.14)" : "rgba(255,255,255,.13)", "--ha-badge-background-color": card,
+      "--bubble-main-background-color": card, "--bubble-button-main-background-color": card, "--bubble-secondary-background-color": btn, "--bubble-icon-background-color": btn, "--bubble-sub-button-background-color": btn, "--bubble-pop-up-main-background-color": glass(s) ? card : p[5], "--bubble-border": edge === "transparent" ? "none" : `1px solid ${edge}`, "color-scheme": L ? "light" : "dark",
+    };
+    if (!glass(s)) v["--primary-background-color"] = p[5];
+    return v;
+  }
+  const bg = (s) => (s === "frosted_light" ? "linear-gradient(160deg,#d3e2f3,#e9edf4 50%,#f0dfe8) fixed" : P[s]?.[5]);
+  const dash = () => (W.location?.pathname || "").split("/")[1] || "lovelace";
+  let ud; const live = {};
+  /** Was auf diesem Dashboard gerade gilt: Vorschau im Umschalter, sonst die gespeicherte Wahl. */
+  const now = () => norm(live[dash()] ?? ud?.[dash()]);
+  const all = new Set(), ping = () => { W.dispatchEvent?.(new Event("ha-design")); for (const r of all) { const f = r.deref(); f ? f._haDesign?.() : all.delete(r); } };
+  const set = (d, x) => { const o = JSON.stringify(live[d]); if (x) live[d] = x; else delete live[d]; if (o !== JSON.stringify(live[d])) ping(); };
+  if (W.document) (function sub(n) { const c = document.querySelector("home-assistant")?.hass?.connection; if (!c) return n < 60 && setTimeout(sub, 500, n + 1); c.subscribeMessage((m) => { ud = m.value || {}; ping(); }, { type: "frontend/subscribe_user_data", key: "hc_glass" }).catch(() => {}); })(0);
+  W.addEventListener?.("location-changed", () => setTimeout(ping, 60));
+  /** Regeln je Karte. o: box Flächen, btn ruhige Knöpfe, on aktive Knöpfe, ico Symbolkreise, fill Reglerstand, color Farbe, extra(style). */
+  function css(d, o = {}) {
+    const n = norm(d), s = n.style; if (s === "none") return ""; const V = vars(n); let r = `:host{${Object.entries(V).map(([k, v]) => `${k}:${v}`).join(";")};color:var(--primary-text-color)}`;
+    if (o.solid) r += `${o.solid}{background:var(--ha-card-background)!important;color:var(--primary-text-color)!important;-webkit-backdrop-filter:var(--ha-card-backdrop-filter)!important;backdrop-filter:var(--ha-card-backdrop-filter)!important}`;
+    if (["oled", "mirror"].includes(s) && o.box) r += `${o.box}{box-shadow:inset 0 0 0 1px ${P[s][4]}!important}`;
+    if (s === "mirror") { const c = o.color || "currentColor"; if (o.box) r += `${o.box}{background:none!important}`; if (o.ico) r += `${o.ico}{background:none!important}`; if (o.btn) r += `${o.btn}{background:none!important;box-shadow:inset 0 0 0 1px #34363c!important}`; if (o.on) r += `${o.on}{background:none!important;color:${c}!important;box-shadow:inset 0 0 0 1.5px ${c}!important}`; if (o.fill) r += `${o.fill}{background:linear-gradient(90deg,transparent,color-mix(in srgb,${o.fillColor || c} 26%,transparent))!important;box-shadow:inset 0 -2px 0 ${o.fillColor || c}!important}`; }
+    if (s === "glow" && o.box) r += `${o.box}{background:radial-gradient(260px 120px at 0 0,color-mix(in srgb,${o.color || "#fff"} 26%,transparent),transparent 70%),var(--ha-card-background)!important}`;
+    return r + (o.extra?.(s, n) || "");
+  }
+  /** Karte anschließen: el braucht einen Shadow Root. get liefert die eigene Wahl der Karte oder „auto“. */
+  function attach(el, get, o = {}) {
+    const root = o.root || el.shadowRoot, sh = root && new CSSStyleSheet(); let last, keys = []; if (root) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sh];
+    const f = () => { const own = get?.(), n = own && own !== "auto" && LIST.includes(own) ? { ...now(), style: own } : now(), k = JSON.stringify(n); if (k === last) return; last = k; if (sh) sh.replaceSync(css(n, o)); else { for (const x of keys) el.style.removeProperty(x); const V = vars(n); keys = Object.keys(V); for (const x of keys) el.style.setProperty(x, V[x]); } el.dataset.design = n.style; o.changed?.(n.style); }, sc = el.setConfig;
+    // Attribute darf ein Element erst nach dem Erzeugen bekommen. Eine Änderung im Karten-Editor wirkt sofort.
+    if (sc) el.setConfig = function (c) { const x = sc.call(this, c); queueMicrotask(f); return x; };
+    el._haDesign = f; all.add(new WeakRef(el)); queueMicrotask(f); return f;
+  }
+  const lang = (l) => (String(l || W.document?.documentElement.lang || "de").startsWith("de") ? "de" : "en"), options = (l) => ["auto", ...LIST.slice(1)].map((value) => ({ value, label: NAMES[lang(l)][value] })), field = (l) => ({ name: "design", selector: { select: { mode: "dropdown", options: options(l) } } });
+  return (W.__haDesign = { v: 1, LIST, NAMES, vars, bg, css, now, set, attach, options, field, glass, bright, norm });
+})();
+// <<< ha-design
+
+// Anschluss dieser Karte an die gemeinsamen Designs
+const hcDesign = (el) => HA_DESIGN.attach(el, () => el._config?.design, { box: ".pill,.box", btn: ".qb:not(.on),.qstep,.sub:not(.on):not(.danger),.seg,.vsw,.tile:not(.on),.abtn:not(.pri),.ctile:not(.on),.sgrp button:not(.on)", on: ".qb.on,.sub.on,.tile.on,.abtn.pri,.seg button.on,.ctile.on,.sgrp button.on", ico: ".ico", fill: ".pill .fill", color: "var(--hc-accent)",
+  changed: () => { el._sig = ""; el._hass && el._config && el._update?.(true); } });
 const STYLE = `
 :host{display:block;--hc-accent:#ff8a3d;--hc-text:var(--primary-text-color,#f2f3f5);--hc-muted:var(--secondary-text-color,#a0a6af);
 --hc-card:var(--hc-glass-bg,var(--bubble-main-background-color,var(--ha-card-background,var(--card-background-color,#1c1e22))));
@@ -3387,6 +3453,7 @@ class HomeConnectCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._ui = { tab: null, search: "", demoSel: {}, demoOpts: {} };
     this._sig = "";
+    hcDesign(this);
   }
   static getConfigElement() { return document.createElement("home-connect-card-editor"); }
   static getStubConfig(hass) {
@@ -3577,7 +3644,8 @@ class HomeConnectCard extends HTMLElement {
 
   // Glas-Stil: aus der Kartenkonfiguration (vom Stil-Umschalter geschrieben) oder vom Dashboard geerbt
   _glass() {
-    const g = this._config.glass;
+    const g = this._config.glass, own = this._config.design;
+    if (own && own !== "auto") return ["frosted", "liquid", "glow"].includes(own) ? { ...HA_DESIGN.now(), style: own } : null;
     if (g && g.style) return g;
     if (!this.isConnected) { if (!this._glassRetry) this._glassRetry = setTimeout(() => { this._glassRetry = null; this._sig = ""; this._update(true); }, 400); return null; }
     const cs = getComputedStyle(this);
@@ -5135,6 +5203,7 @@ class HomeConnectCardEditor extends HTMLElement {
       { name: "name", selector: { text: {} } },
       { name: "navigation_path", selector: { text: {} } },
       { name: "color", selector: { color_rgb: {} } },
+      HA_DESIGN.field(this.lang),
       { name: "device_type", selector: { select: { mode: "dropdown", options: [{ value: "", label: T.auto }, ...Object.keys(TYPE_META).filter((t) => t !== "generic").map((t) => ({ value: t, label: T[`t_${t}`] || t }))] } } },
       { name: "price_entity", selector: { entity: { domain: "sensor" } } },
       { name: "power_entity", selector: { entity: { domain: "sensor", device_class: "power" } } },
@@ -5164,7 +5233,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, hybrid_fill: T.e_hfill, tank_size: T.e_tank, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, design: HA_DESIGN.NAMES[this.lang].label, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, hybrid_fill: T.e_hfill, tank_size: T.e_tank, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
@@ -5183,7 +5252,7 @@ class HomeConnectCardEditor extends HTMLElement {
     }
     this._form.hass = this._hass;
     this._form.schema = schema;
-    this._form.data = { layout: "full", cheapest_default: true, sub_buttons: true, ...this._config };
+    this._form.data = { layout: "full", design: "auto", cheapest_default: true, sub_buttons: true, ...this._config };
   }
 }
 
@@ -5206,7 +5275,7 @@ function hcLiquidFilter({ height, width, radius, depth, strength, chromaticAberr
   return uri;
 }
 function hcGlassCss(g, glowRgb) {
-  if (!g || !g.style || g.style === "none") return "";
+  if (!g || !["frosted", "liquid", "glow"].includes(g.style)) return "";
   const a = g.alpha ?? 0.4, b = g.blur ?? 20;
   if (g.style === "glow") {
     // wie Bubble "light_window_glow" (aus: Weiß 0.15/0.09/0.06, an: Gerätefarbe) über Frosted Glass
@@ -5238,7 +5307,7 @@ function hcRgb(col) {
   return "255,138,61";
 }
 function hcGlassVars(g) {
-  if (!g || !g.style || g.style === "none") return null;
+  if (!g || !["frosted", "liquid", "glow"].includes(g.style)) return null;
   const a = g.alpha ?? 0.4, b = g.blur ?? 20;
   // wie das Bubble-Modul "Frosted Glass": nur Blur, kein extra Rand
   const v = { "--hc-glass-bg": `rgba(22,24,28,${a})`, "--hc-glass-filter": `blur(${b}px)`, "--hc-glass-border": "0px solid transparent", "--hc-glass-shadow": "none" };
@@ -5265,8 +5334,8 @@ const HC_BG_BUILTIN = [
 ];
 function hcBgUrl(id) { return `${photoBase().replace(/\/images$/, "")}/backgrounds/${id.slice(2)}.jpg`; }
 const HC_STY = {
-  de: { title: "Darstellung", style: "Stil", none: "Standard", frosted: "Frosted Glass", liquid: "Liquid Glass", glow: "Window Glow", transp: "Transparenz", blur: "Unschärfe", bg: "Hintergrund", nobg: "Keiner", upload: "Foto hochladen", url: "Bild-Adresse (URL)", apply: "Übernehmen", cancel: "Abbrechen", saving: "Speichere …", saved: "Darstellung gespeichert", nomod: "{n} Bubble Cards auf diesem Dashboard haben das Modul „hc_glass“ noch nicht und behalten ihren bisherigen Stil.", howto: "So aktivierst du es", err: "Fehler: ", hint: "Gilt nur für dich und nur für dieses Dashboard – auf allen deinen Geräten." },
-  en: { title: "Appearance", style: "Style", none: "Default", frosted: "Frosted glass", liquid: "Liquid glass", glow: "Window glow", transp: "Transparency", blur: "Blur", bg: "Background", nobg: "None", upload: "Upload photo", url: "Image URL", apply: "Apply", cancel: "Cancel", saving: "Saving …", saved: "Appearance saved", nomod: "{n} Bubble Cards on this dashboard do not use the \"hc_glass\" module yet and keep their current style.", howto: "How to enable it", err: "Error: ", hint: "Applies only to you and only to this dashboard – on all your devices." },
+  de: { title: "Darstellung", style: "Design", ...HA_DESIGN.NAMES.de, transp: "Transparenz", blur: "Unschärfe", bg: "Hintergrund", nobg: "Keiner", upload: "Foto hochladen", url: "Bild-Adresse (URL)", apply: "Übernehmen", cancel: "Abbrechen", saving: "Speichere …", saved: "Darstellung gespeichert", nomod: "{n} Bubble Cards auf diesem Dashboard haben das Modul „hc_glass“ noch nicht und behalten ihren bisherigen Stil.", howto: "So aktivierst du es", err: "Fehler: ", hint: "Gilt nur für dich und nur für dieses Dashboard – auf allen deinen Geräten." },
+  en: { title: "Appearance", style: "Design", ...HA_DESIGN.NAMES.en, transp: "Transparency", blur: "Blur", bg: "Background", nobg: "None", upload: "Upload photo", url: "Image URL", apply: "Apply", cancel: "Cancel", saving: "Saving …", saved: "Appearance saved", nomod: "{n} Bubble Cards on this dashboard do not use the \"hc_glass\" module yet and keep their current style.", howto: "How to enable it", err: "Error: ", hint: "Applies only to you and only to this dashboard – on all your devices." },
 };
 const HC_GLASS_MODS = ["frosted_glass", "liquid_glass_2", "light_window_glow", "hc_glow_separator"];
 const HC_LIQUID_OK = ["button", "calendar", "climate", "cover", "media-player", "select", "separator"];
@@ -5287,7 +5356,7 @@ class HcStyleCard extends HTMLElement {
   getCardSize() { return 1; }
   getGridOptions() { return { columns: 2, rows: 1, min_columns: 1, min_rows: 1 }; }
   connectedCallback() { setTimeout(() => this._activate(this._config), 0); }
-  disconnectedCallback() { this._clearVars(); this._kioskOff(true); if (this._skinT) { clearInterval(this._skinT); this._skinT = null; } }
+  disconnectedCallback() { this._clearVars(); HA_DESIGN.set(this._dash(), null); this._kioskOff(true); if (this._skinT) { clearInterval(this._skinT); this._skinT = null; } }
   // ---------- pro Nutzer + pro Dashboard (HA-Benutzerdaten) ----------
   _dash() { return location.pathname.split("/")[1] || "lovelace"; }
   async _loadUser() {
@@ -5317,9 +5386,11 @@ class HcStyleCard extends HTMLElement {
     if (!c) return;
     this._btnLook(c);
     window.__hcGlass = window.__hcGlass || {};
-    window.__hcGlass[this._dash()] = { style: c.style, alpha: this._alpha(c), blur: c.blur ?? 20 };
+    // Das Bubble-Modul kennt nur die Glas-Stile. Die übrigen Designs kommen dort über Variablen an.
+    window.__hcGlass[this._dash()] = { style: ["frosted", "liquid", "glow"].includes(c.style) ? c.style : "none", alpha: this._alpha(c), blur: c.blur ?? 20 };
     this._applyVars(c);
     this._applyBg(c.background);
+    HA_DESIGN.set(this._dash(), { style: c.style, alpha: this._alpha(c), blur: c.blur ?? 20 });
     this._refreshBubble();
     if (c.kiosk) this._kioskOn(); else this._kioskOff();
     if (!this._skinT && this.isConnected) this._skinT = setInterval(() => {
@@ -5339,7 +5410,7 @@ class HcStyleCard extends HTMLElement {
     this._rbT = setTimeout(() => window.dispatchEvent(new CustomEvent("bubble-card-module-updated", { detail: { id: "hc_glass" } })), 30);
   }
   _applyBg(bg) {
-    const css = this._bgCss(bg);
+    const css = this._bgCss(bg) || HA_DESIGN.bg((this._draft && this.shadowRoot.querySelector(".hcsov") ? this._draft : this._config)?.style);
     for (const el of this._deep("hui-view-background", document.querySelector("home-assistant")?.shadowRoot)) {
       if (css) el.style.setProperty("--view-background", css, "important");
       else if (bg === "") el.style.setProperty("--view-background", "none", "important");
@@ -5375,7 +5446,12 @@ class HcStyleCard extends HTMLElement {
     if (!el) { if (!this._retry) { this._retry = setTimeout(() => { this._retry = null; this._applyVars(this._config); }, 800); } return; }
     this._clearVars();
     const v = hcGlassVars({ style: c.style, alpha: this._alpha(c), blur: c.blur });
-    if (!v) { this._skin(c); return; }
+    if (!v) {
+      // Dunkel, Hell, OLED, Smart Mirror, Frosted Hell: gelten über Variablen für alle Karten der Ansicht
+      const V = HA_DESIGN.vars({ style: c.style, alpha: this._alpha(c), blur: c.blur ?? 20 });
+      for (const [k, val] of Object.entries(V)) el.style.setProperty(k, val);
+      this._varEl = el; this._varKeys = Object.keys(V); this._skin(c); return;
+    }
     const a = this._alpha(c), b = c.blur ?? 20;
     const all = { ...v, "--hc-glass-style": c.style, "--hc-glass-alpha": String(a), "--hc-glass-blur": String(b),
       "--ha-card-background": c.style === "liquid" ? v["--hc-glass-bg"] : `rgba(22,24,28,${a})`,
@@ -5392,6 +5468,13 @@ class HcStyleCard extends HTMLElement {
   // Fremde Karten mit eigenem Design (z. B. podolan-desktop-card) mit anpassen
   _skinCss(c) {
     if (!c || c.style === "none") return "";
+    if (!["frosted", "liquid", "glow"].includes(c.style)) {
+      const V = HA_DESIGN.vars({ style: c.style, alpha: this._alpha(c), blur: c.blur ?? 20 }), line = V["--ha-card-border-color"], m = c.style === "mirror", sub = V["--secondary-background-color"];
+      return `:host{${Object.entries(V).map(([k, x]) => `${k}:${x}`).join(";")}}
+.app{background:transparent !important;color:var(--primary-text-color) !important}
+.p,.chip,.person{background:${m ? "none" : "var(--ha-card-background)"} !important;border:1px solid ${line} !important;box-shadow:none !important;color:var(--primary-text-color) !important;-webkit-backdrop-filter:var(--ha-card-backdrop-filter) !important;backdrop-filter:var(--ha-card-backdrop-filter) !important}
+.room,.clim,.efl,.tile,.ev,.day,.trash{background-color:${m ? "transparent" : sub} !important;border-color:${line} !important}`;
+    }
     const a = this._alpha(c), b = c.blur ?? 20;
     const tiles = ".room,.clim,.efl,.tile,.cam,.ev,.day,.trash";
     if (c.style === "liquid") return `.app{background:transparent !important}
@@ -5468,8 +5551,8 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
     const ov = document.createElement("div");
     ov.className = "hcsov";
     const imgs = [...(c.images || []), ...(c.background && !/^(g-|b:)/.test(String(c.background)) && !(c.images || []).includes(c.background) ? [c.background] : [])];
-    const styles = ["none", "frosted", "liquid", "glow"];
-    const prev = { none: "background:#1c1e22", frosted: "background:rgba(255,255,255,.12);backdrop-filter:blur(6px)", liquid: "background:linear-gradient(135deg,rgba(255,255,255,.25),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)", glow: "background:rgba(255,255,255,.1);box-shadow:0 0 18px rgba(255,190,90,.75),inset 0 0 0 1px rgba(255,210,150,.4)" };
+    const styles = HA_DESIGN.LIST;
+    const prev = { none: "background:linear-gradient(90deg,var(--card-background-color,#1c1e22) 50%,var(--primary-color,#03a9f4) 50%)", dark: "background:#303137", light: "background:#fff", oled: "background:#000;box-shadow:inset 0 0 0 1px #3a3c42,inset 14px 0 0 #ff7a1f", mirror: "background:#000;box-shadow:inset 0 0 0 1.5px #f6f7f9", frosted_light: "background:rgba(255,255,255,.62);backdrop-filter:blur(6px)", frosted: "background:rgba(255,255,255,.12);backdrop-filter:blur(6px)", liquid: "background:linear-gradient(135deg,rgba(255,255,255,.25),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)", glow: "background:rgba(255,255,255,.1);box-shadow:0 0 18px rgba(255,190,90,.75),inset 0 0 0 1px rgba(255,210,150,.4)" };
     ov.innerHTML = `<style>
       .hcsov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:var(--paper-font-body1_-_font-family,Inter,system-ui,sans-serif);color:#f2f3f5}
       .sheet{width:min(520px,100%);max-height:88vh;overflow:auto;background:rgba(24,26,30,.92);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:0.8px solid rgba(255,255,255,.1);border-radius:28px 28px 0 0;padding:18px 18px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;animation:up .2s ease-out}
@@ -5477,7 +5560,7 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
       @keyframes up{from{transform:translateY(30px);opacity:0}}
       h3{margin:0;font-size:18px;font-weight:700}.lbl{font-size:12px;color:#a0a6af}
       .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-      .styles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+      .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gl.no{display:none}
       .st{border:0;border-radius:18px;background:rgba(255,255,255,.06);color:#f2f3f5;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;font-weight:600;outline:2px solid transparent}
       .st.on{outline-color:#f0a35e;background:rgba(240,163,94,.14)}
       .sw{width:42px;height:26px;border-radius:13px}
@@ -5496,8 +5579,8 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
     <div class="sheet" role="dialog" aria-label="${L.title}">
       <div class="row"><h3>${L.title}</h3><span class="lbl">v${HC_VERSION}</span></div>
       <div><div class="lbl" style="margin-bottom:8px">${L.style}</div><div class="styles">${styles.map((k) => `<button class="st ${c.style === k ? "on" : ""}" data-st="${k}"><span class="sw" style="${prev[k]}"></span>${L[k]}</button>`).join("")}</div></div>
-      <div><div class="row"><span class="lbl">${L.transp}</span><span class="val" data-v="transparency">${c.transparency}%</span></div><input type="range" min="0" max="95" step="5" value="${c.transparency}" data-r="transparency"></div>
-      <div><div class="row"><span class="lbl">${L.blur}</span><span class="val" data-v="blur">${c.blur}px</span></div><input type="range" min="0" max="40" step="1" value="${c.blur}" data-r="blur"></div>
+      <div class="gl ${HA_DESIGN.glass(c.style) ? "" : "no"}"><div class="row"><span class="lbl">${L.transp}</span><span class="val" data-v="transparency">${c.transparency}%</span></div><input type="range" min="0" max="95" step="5" value="${c.transparency}" data-r="transparency"></div>
+      <div class="gl ${HA_DESIGN.glass(c.style) ? "" : "no"}"><div class="row"><span class="lbl">${L.blur}</span><span class="val" data-v="blur">${c.blur}px</span></div><input type="range" min="0" max="40" step="1" value="${c.blur}" data-r="blur"></div>
       <div><div class="lbl" style="margin-bottom:8px">${L.bg}</div><div class="bgs">
         <button class="bg none ${!c.background ? "on" : ""}" data-bg="">${L.nobg}</button>
         ${HC_BG_BUILTIN.map((g) => `<button class="bg ${c.background === g.id ? "on" : ""}" data-bg="${g.id}" style="background-image:url('${hcBgUrl(g.id)}')">${g.name}</button>`).join("")}
@@ -5516,7 +5599,7 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
     const preview = () => this._activate({ ...this._draft, kiosk: this._config.kiosk });
     ov.addEventListener("click", (e) => {
       if (e.target === ov) return this._close(ov, false);
-      const st = e.target.closest("[data-st]"); if (st) { this._draft.style = st.dataset.st; ov.querySelectorAll(".st").forEach((b) => b.classList.toggle("on", b === st)); preview(); }
+      const st = e.target.closest("[data-st]"); if (st) { this._draft.style = st.dataset.st; ov.querySelectorAll(".st").forEach((b) => b.classList.toggle("on", b === st)); ov.querySelectorAll(".gl").forEach((b) => b.classList.toggle("no", !HA_DESIGN.glass(st.dataset.st))); preview(); }
       const bg = e.target.closest("[data-bg]"); if (bg) { this._draft.background = bg.dataset.bg || ""; ov.querySelectorAll(".bg").forEach((b) => b.classList.toggle("on", b === bg)); preview(); }
       if (e.target.closest("[data-upload]")) q("input[type=file]").click();
       if (e.target.closest("[data-url]")) { const u = q(".url").value.trim(); if (u) this._addImage(ov, u); }
@@ -5578,7 +5661,7 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
   }
   _close(ov, keep) {
     ov.remove();
-    if (!keep) this._activate(this._config);
+    this._draft = null; if (!keep) this._activate(this._config);
   }
   _toast(msg) {
     this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: msg }, bubbles: true, composed: true }));
@@ -5610,9 +5693,10 @@ class HomeConnectOverview extends HTMLElement {
         { name: "title", selector: { text: {} } },
         { name: "show", selector: { select: { mode: "dropdown", options: [{ value: "active", label: "Nur laufende Geräte / Only running" }, { value: "all", label: "Alle Geräte / All devices" }] } } },
         { name: "hide_when_empty", selector: { boolean: {} } },
+        HA_DESIGN.field(),
         { name: "devices", selector: { object: {} } },
       ],
-      computeLabel: (s) => ({ title: "Titel / Title", show: "Anzeigen / Show", hide_when_empty: "Ausblenden, wenn nichts läuft / Hide when nothing runs", devices: "Geräte (leer = alle Home-Connect-Geräte) / Devices (empty = all Home Connect)" }[s.name]),
+      computeLabel: (s) => ({ design: "Design", title: "Titel / Title", show: "Anzeigen / Show", hide_when_empty: "Ausblenden, wenn nichts läuft / Hide when nothing runs", devices: "Geräte (leer = alle Home-Connect-Geräte) / Devices (empty = all Home Connect)" }[s.name]),
     };
   }
   setConfig(c) { this._config = { show: "active", hide_when_empty: true, ...(c || {}) }; this._sig = null; if (this._hass) this._update(); }
@@ -5629,7 +5713,7 @@ class HomeConnectOverview extends HTMLElement {
     const shown = [];
     for (const it of items) {
       const key = JSON.stringify(it);
-      const cfg = { ...it, layout: "compact", compact_progress: this._config.compact_progress || it.compact_progress };
+      const cfg = { ...(this._config.design ? { design: this._config.design } : {}), ...it, layout: "compact", compact_progress: this._config.compact_progress || it.compact_progress };
       let p = this._probes[key];
       if (!p) { p = document.createElement("home-connect-card"); p.setConfig(cfg); this._probes[key] = p; }
       p._hass = this._hass;
