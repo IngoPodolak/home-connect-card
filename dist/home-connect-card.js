@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.25.3";
+const HC_VERSION = "1.26.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -2585,9 +2585,9 @@ function animSvg(kind, color, m) {
 /* ------------------------------------------------------------------ */
 /* Stil                                                                */
 /* ------------------------------------------------------------------ */
-// >>> ha-design v1: gemeinsame Designs für alle Karten. Gewählt wird mit dem Stil-Umschalter (hc-style-card) oder je Karte mit „design“.
+// >>> ha-design v3: gemeinsame Designs für alle Karten. Gewählt wird zentral (Rondo oder Stil-Umschalter) oder je Karte mit „design“. Jede Karte bringt den Baustein selbst mit und funktioniert auch allein.
 const HA_DESIGN = (() => {
-  const W = globalThis; if (W.__haDesign?.v >= 2) return W.__haDesign;
+  const W = globalThis; if (W.__haDesign?.v >= 3) return W.__haDesign;
   const LIST = ["none", "dark", "light", "oled", "mirror", "frosted", "frosted_light", "liquid", "glow"];
   const NAMES = {
     de: { none: "Standard", dark: "Dunkel", light: "Hell", oled: "OLED", mirror: "Smart Mirror", frosted: "Frosted Glass", frosted_light: "Frosted Hell", liquid: "Liquid Glass", glow: "Window Glow", auto: "Wie das Dashboard", label: "Design" },
@@ -2601,16 +2601,16 @@ const HA_DESIGN = (() => {
     mirror: ["#000000", "transparent", "#f6f7f9", "#9a9da6", "#1d1e22", "#000000"],
   };
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","), glass = (s) => ["frosted", "frosted_light", "liquid", "glow"].includes(s), bright = (s) => s === "light" || s === "frosted_light";
-  const norm = (d) => { const s = LIST.includes(d?.style) ? d.style : "none"; return { style: s, alpha: d?.alpha ?? (d?.transparency != null ? Math.max(0.04, Math.min(0.95, (100 - d.transparency) / 100)) : 0.4), blur: d?.blur ?? 20 }; };
+  const norm = (d) => { const s = LIST.includes(d?.style) ? d.style : "none"; const a0 = d?.alpha ?? (d?.transparency != null ? Math.max(0.04, Math.min(0.95, (100 - d.transparency) / 100)) : 0.4); return { style: s, alpha: s === "liquid" || s === "glow" ? Math.max(0.3, a0) : s === "frosted_light" ? Math.max(0.5, a0) : a0, blur: d?.blur ?? 20 }; };
   /** Alle Variablen, die Home Assistant, Bubble Card und die eigenen Karten auswerten. */
   function vars(d) {
     const { style: s, alpha: a, blur: b } = norm(d); if (s === "none") return {};
-    const L = bright(s), p = P[s] || (L ? P.light : P.dark), ga = L ? Math.max(0.5, a) : a, c = L ? "255,255,255" : "22,24,28", ink = glass(s) && !L ? "#ffffff" : p[2], mut = glass(s) ? (L ? "#363c47" : "#d5d8df") : p[3];
+    const L = bright(s), p = P[s] || (L ? P.light : P.dark), ga = L ? Math.max(0.5, a) : a, c = L ? "255,255,255" : s === "frosted" ? "22,24,28" : "16,18,25", ink = glass(s) && !L ? "#ffffff" : p[2], mut = glass(s) ? (L ? "#363c47" : "#dcdee5") : p[3];
     const card = s === "liquid" ? `linear-gradient(135deg,rgba(255,255,255,${Math.min(0.3, a * 0.5 + 0.06)}),rgba(255,255,255,.02) 55%,rgba(0,0,0,${Math.min(0.6, a)}))` : glass(s) ? `rgba(${c},${ga})` : p[0];
-    const btn = glass(s) ? (L ? "rgba(255,255,255,.75)" : s === "frosted" ? "rgba(15,15,15,.2)" : "rgba(255,255,255,.12)") : p[1], solid = glass(s) ? (L ? "#f7f9fc" : "#1c1e23") : p[0], edge = s === "frosted" || s === "frosted_light" ? "transparent" : glass(s) ? (s === "liquid" ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.08)") : p[4];
+    const btn = glass(s) ? (L ? "rgba(255,255,255,.8)" : s === "frosted" ? "rgba(15,15,15,.2)" : "rgba(255,255,255,.15)") : p[1], solid = glass(s) ? (L ? "#f7f9fc" : "#1c1e23") : p[0], edge = s === "frosted" || s === "frosted_light" ? "transparent" : glass(s) ? (s === "liquid" ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.08)") : p[4];
     const v = {
       "--ha-design": s, "--ha-card-background": card, "--card-background-color": solid, "--ha-card-border-color": edge, "--ha-card-border-width": edge === "transparent" ? "0px" : "1px", "--ha-card-box-shadow": s === "light" ? "0 1px 5px rgba(30,40,60,.08)" : s === "liquid" ? "inset 1px 1px 1px rgba(255,255,255,.35),inset -1px -1px 1px rgba(255,255,255,.1)" : "none",
-      "--ha-card-backdrop-filter": s === "liquid" ? `blur(${Math.max(2, Math.round(b / 5))}px) saturate(140%)` : glass(s) ? `blur(${b}px)` : "none",
+      "--ha-card-backdrop-filter": s === "liquid" ? `blur(${Math.max(2, Math.round(b / 5))}px) saturate(1.3)` : s === "glow" ? `blur(${b}px) saturate(1.3)` : glass(s) ? `blur(${b}px)` : "none",
       "--primary-text-color": ink, "--secondary-text-color": mut, "--rgb-primary-text-color": rgb(ink), "--secondary-background-color": glass(s) ? btn : s === "oled" ? "#1c1d21" : p[1] === "transparent" ? "#101114" : p[1], "--divider-color": L ? "rgba(20,30,50,.14)" : "rgba(255,255,255,.13)", "--ha-badge-background-color": card,
       "--bubble-main-background-color": card, "--bubble-button-main-background-color": card, "--bubble-secondary-background-color": btn, "--bubble-icon-background-color": btn, "--bubble-sub-button-background-color": btn, "--bubble-pop-up-main-background-color": glass(s) ? card : p[5], "--bubble-border": edge === "transparent" ? "none" : `1px solid ${edge}`, "color-scheme": L ? "light" : "dark",
     };
@@ -2621,23 +2621,48 @@ const HA_DESIGN = (() => {
   const dash = () => (W.location?.pathname || "").split("/")[1] || "lovelace";
   let ud; const live = {};
   /** Was auf diesem Dashboard gerade gilt: Vorschau im Umschalter, sonst die gespeicherte Wahl. */
-  const now = () => norm(live[dash()] ?? ud?.[dash()]);
-  const all = new Set(), ping = () => { W.dispatchEvent?.(new Event("ha-design")); for (const r of all) { const f = r.deref(); f ? f._haDesign?.() : all.delete(r); } };
-  const set = (d, x) => { const o = JSON.stringify(live[d]); if (x) live[d] = x; else delete live[d]; if (o !== JSON.stringify(live[d])) ping(); };
-  if (W.document) (function sub(n) { const c = document.querySelector("home-assistant")?.hass?.connection; if (!c) return n < 60 && setTimeout(sub, 500, n + 1); c.subscribeMessage((m) => { ud = m.value || {}; ping(); }, { type: "frontend/subscribe_user_data", key: "hc_glass" }).catch(() => {}); })(0);
+  let fb; const stored = (d = dash()) => (ud ? ud[d] ?? ud["*"] ?? null : undefined), now = () => norm(live[dash()] ?? stored() ?? fb);
+  /** Vorgabe, solange der Benutzer noch nichts gewählt hat. */
+  const fallback = (x) => { if (JSON.stringify(x) !== JSON.stringify(fb)) { fb = x; ping(); } };
+  /** Zentrale Wahl speichern, für dieses oder für alle Dashboards. Hintergrundbilder bleiben je Dashboard erhalten. */
+  const save = async (h, v, everywhere) => { const u = { ...((await h.callWS({ type: "frontend/get_user_data", key: "hc_glass" }))?.value || {}) }, d = dash(), k = { style: v.style, transparency: v.transparency, blur: v.blur, central: true }; u[d] = { ...u["*"], ...u[d], ...v, central: true }; if (everywhere) { for (const x of Object.keys(u)) u[x] = { ...u[x], ...k }; u["*"] = k; } await h.callWS({ type: "frontend/set_user_data", key: "hc_glass", value: u }); ud = u; W.dispatchEvent(new Event("ha-design-store")); ping(); return u[d]; };
+  /** Ansicht einfärben: gilt nach einer zentralen Wahl auch ohne Stil-Umschalter auf dem Dashboard, dann auch für fremde Karten. */
+  const VIEW = /^HUI-(SECTIONS|MASONRY|PANEL|SIDEBAR)-VIEW$/; let drawn = [];
+  const find = (n, out = [], k = 0) => { if (n && k < 9) for (const e of n.querySelectorAll("*")) { if (VIEW.test(e.tagName) || e.tagName === "HUI-VIEW-BACKGROUND") out.push(e); else if (e.shadowRoot && /^(HA-PANEL|HOME-ASSISTANT|HUI-|PARTIAL)/.test(e.tagName)) find(e.shadowRoot, out, k + 1); } return out; };
+  const picture = (b) => (!b ? undefined : W.__haDesign.picture?.(b) || (/^(\/|https?:)/.test(b) ? `center / cover no-repeat fixed url(${JSON.stringify(b)})` : undefined));
+  const chosen = () => { const c = stored(); return c ? (c.central ? c : null) : ud && fb; };
+  const paint = () => {
+    if (!W.document?.querySelector) return; for (const [e, k, v] of drawn) if (e.style.getPropertyValue(k) === v) e.style.removeProperty(k); drawn = [];
+    const c = chosen(); if (live[dash()] || !c) return; const n = norm(c), black = n.style === "oled" || n.style === "mirror", b = (black ? "#000000" : picture(c.background)) || bg(n.style), put = (e, k, v) => { e.style.setProperty(k, v, k === "--view-background" ? "important" : ""); drawn.push([e, k, e.style.getPropertyValue(k)]); };
+    for (const e of find(document.querySelector("home-assistant")?.shadowRoot)) if (VIEW.test(e.tagName)) for (const [k, v] of Object.entries(vars(n))) put(e, k, v); else if (b) put(e, "--view-background", b);
+  };
+  let pt; const repaint = () => { clearTimeout(pt); pt = setTimeout(() => { paint(); if (chosen()) pt = setTimeout(paint, 1200); }, 80); };
+  const all = new Set(), ping = () => { repaint(); W.dispatchEvent?.(new Event("ha-design")); for (const r of all) { const f = r.deref(); f ? f._haDesign?.() : all.delete(r); } };
+  const set = (d, x) => { const o = JSON.stringify(live[d]); if (x) live[d] = x; else delete live[d]; if (!o !== !x) paint(); if (o !== JSON.stringify(live[d])) ping(); };
+  if (W.document) (function sub(n) { const c = document.querySelector("home-assistant")?.hass?.connection; if (!c) return n < 60 && setTimeout(sub, 500, n + 1); c.subscribeMessage((m) => { ud = m.value || {}; W.dispatchEvent(new Event("ha-design-store")); ping(); }, { type: "frontend/subscribe_user_data", key: "hc_glass" }).catch(() => {}); })(0);
   W.addEventListener?.("location-changed", () => setTimeout(ping, 60));
+  // Standard: flach in den Farben von Bubble Card, sonst denen des Themes
+  const FACE = "var(--bubble-button-main-background-color,var(--bubble-main-background-color,var(--background-color-2,var(--secondary-background-color,var(--card-background-color,#282828)))))", KNOB = "var(--bubble-sub-button-background-color,var(--bubble-icon-background-color,var(--bubble-secondary-background-color,var(--card-background-color,var(--ha-card-background,#1c1c1c)))))";
+  const flat = (o) => (o.box ? `${o.box}{background:${FACE}!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:var(--ha-card-backdrop-filter,none)!important;backdrop-filter:var(--ha-card-backdrop-filter,none)!important}` : "") + (o.btn ? `${o.btn}{background:${KNOB}!important}` : "");
   /** Regeln je Karte. o: box Flächen, btn ruhige Knöpfe, on aktive Knöpfe, ico Symbolkreise, fill Reglerstand, color Farbe, extra(style). */
   function css(d, o = {}) {
-    const n = norm(d), s = n.style; if (s === "none") return ""; const V = vars(n); let r = `:host{${Object.entries(V).map(([k, v]) => `${k}:${v}`).join(";")};color:var(--primary-text-color)}`;
-    if (o.solid) r += `${o.solid}{background:var(--ha-card-background)!important;color:var(--primary-text-color)!important;-webkit-backdrop-filter:var(--ha-card-backdrop-filter)!important;backdrop-filter:var(--ha-card-backdrop-filter)!important}`;
-    if (s === "mirror" && o.box) r += `${o.box}{box-shadow:inset 0 0 0 1px ${P[s][4]}!important}`;
-    // Fenster: Glas scheint durch, OLED und Spiegel sind reines Schwarz
-    if (glass(s)) { const w = s === "frosted" ? n.alpha : Math.max(0.5, n.alpha); r += `dialog{background:rgba(${bright(s) ? "255,255,255" : "22,24,28"},${w})!important;-webkit-backdrop-filter:blur(${n.blur}px);backdrop-filter:blur(${n.blur}px)}dialog::backdrop{background:rgba(0,0,0,.2)!important}`; }
-    else if (s === "oled" || s === "mirror") r += "dialog{background:#000!important}";
+    const n = norm(d), s = n.style; if (s === "none") return flat(o) + (o.extra?.(s, n) || ""); const V = vars(n); let r = `:host{${Object.entries(V).map(([k, v]) => `${k}:${v}`).join(";")};color:var(--primary-text-color)}`;
+    const L = bright(s), G = glass(s), a = n.alpha, C = `var(--ha-c,${o.color || (s === "glow" ? "#fff" : "transparent")})`, mix = (c, p) => `color-mix(in srgb,${c} ${p}%,transparent)`, I = "var(--primary-text-color)", imp = "!important";
+    // Milchglas-Kante und Schimmer wie in Rondo
+    const rim = L ? "inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(20,30,50,.05),0 1px 5px rgba(30,40,60,.07)" : `inset 0 1px 0 rgba(255,255,255,.15),inset 0 0 0 1px ${mix(I, 7)}`, sheen = L ? `linear-gradient(160deg,rgba(255,255,255,.6),transparent 55%,${mix(I, 4)})` : `linear-gradient(160deg,${mix(I, 8)},${mix(I, 1.5)} 55%,${mix(I, 4)})`;
+    const face = s === "dark" ? P.dark[0] : s === "light" ? "#fff" : `rgba(16,18,25,${a})`, shine = `radial-gradient(150px 90px at 24px 24px,${mix(C, 26)},transparent),radial-gradient(60% 70% at 100% 100%,${mix(C, 14)},transparent),${sheen},${face}`;
+    const area = { dark: [shine, rim], light: [shine, rim], frosted: [V["--ha-card-background"], "none"], frosted_light: [V["--ha-card-background"], "none"], liquid: [shine, "inset 0 1px 2px rgba(255,255,255,.42),inset 0 2px 4px rgba(0,0,0,.1),0 2px 4px rgba(0,0,0,.45)"], glow: [`radial-gradient(600px 220px at 0 0,${mix(C, 34)},transparent 65%),linear-gradient(135deg,${mix(C, 16)},${mix(C, 8)}),${face}`, `inset 0 0 0 1px ${mix(C, 30)},0 0 16px ${mix(C, 16)}`] }[s];
+    if (o.solid) r += `${o.solid}{background:var(--ha-card-background)${imp};color:var(--primary-text-color)${imp}}`;
+    if (o.box && area) r += `${o.box}{background:${area[0]}${imp};box-shadow:${area[1]}${imp};border:0${imp};-webkit-backdrop-filter:${V["--ha-card-backdrop-filter"]}${imp};backdrop-filter:${V["--ha-card-backdrop-filter"]}${imp}}`;
+    if (o.btn && area) r += `${o.btn}{background:${V["--bubble-sub-button-background-color"]}${imp}}`;
+    if (o.ico && o.color && s !== "mirror") r += `${o.ico}{background:color-mix(in srgb,${C} 22%,${s === "oled" ? "#1c1d21" : V["--bubble-sub-button-background-color"]})${imp}}`;
+    if (s === "mirror" && o.box) r += `${o.box}{border:0!important;box-shadow:inset 0 0 0 1px ${P[s][4]}!important}`;
+    // Fenster wie in Rondo: Glas scheint durch, OLED und Spiegel sind reines Schwarz
+    const pane = s === "frosted" ? [`rgba(22,24,28,${a})`, `blur(${n.blur}px)`, "none"] : s === "frosted_light" ? [`rgba(255,255,255,${Math.max(0.45, a)})`, `blur(${n.blur}px)`, "none"] : G ? [`${sheen},rgba(14,16,22,.74)`, "blur(34px) saturate(1.4)", rim] : s === "dark" || s === "light" ? [`${sheen},${L ? "#f1f3f6" : "#0f1013"}`, "none", `${rim},0 20px 60px rgba(0,0,0,.5)`] : ["#000", "none", "none"];
+    r += `dialog{background:${pane[0]}${imp};-webkit-backdrop-filter:${pane[1]};backdrop-filter:${pane[1]};box-shadow:${pane[2]}}`; if (s.startsWith("frosted")) r += `dialog::backdrop{background:rgba(0,0,0,.2)${imp}}`;
     // OLED: flach und rahmenlos. Nur was eingeschaltet ist, bekommt eine Fläche.
-    if (s === "oled") { if (o.box) r += `${o.box}{background:none!important;box-shadow:none!important;border-color:transparent!important}`; if (o.btn) r += `${o.btn}{background:none!important;box-shadow:none!important}`; }
+    if (s === "oled") { if (o.box) r += `${o.box}{background:none!important;box-shadow:none!important;border:0!important}`; if (o.btn) r += `${o.btn}{background:none!important;box-shadow:none!important}`; }
     if (s === "mirror") { const c = o.color || "currentColor"; if (o.box) r += `${o.box}{background:none!important}`; if (o.ico) r += `${o.ico}{background:none!important}`; if (o.btn) r += `${o.btn}{background:none!important;box-shadow:inset 0 0 0 1px #34363c!important}`; if (o.on) r += `${o.on}{background:none!important;color:${c}!important;box-shadow:inset 0 0 0 1.5px ${c}!important}`; if (o.fill) r += `${o.fill}{background:linear-gradient(90deg,transparent,color-mix(in srgb,${o.fillColor || c} 26%,transparent))!important;box-shadow:inset 0 -2px 0 ${o.fillColor || c}!important}`; }
-    if (s === "glow" && o.box) r += `${o.box}{background:radial-gradient(260px 120px at 0 0,color-mix(in srgb,${o.color || "#fff"} 26%,transparent),transparent 70%),var(--ha-card-background)!important}`;
     return r + (o.extra?.(s, n) || "");
   }
   /** Karte anschließen: el braucht einen Shadow Root. get liefert die eigene Wahl der Karte oder „auto“. */
@@ -2649,12 +2674,12 @@ const HA_DESIGN = (() => {
     el._haDesign = f; all.add(new WeakRef(el)); queueMicrotask(f); return f;
   }
   const lang = (l) => (String(l || W.document?.documentElement.lang || "de").startsWith("de") ? "de" : "en"), options = (l) => ["auto", ...LIST.slice(1)].map((value) => ({ value, label: NAMES[lang(l)][value] })), field = (l) => ({ name: "design", selector: { select: { mode: "dropdown", options: options(l) } } });
-  return (W.__haDesign = { v: 2, LIST, NAMES, vars, bg, css, now, set, attach, options, field, glass, bright, norm });
+  return (W.__haDesign = { v: 3, LIST, NAMES, vars, bg, css, now, set, stored, save, fallback, attach, options, field, glass, bright, norm });
 })();
 // <<< ha-design
 
 // Anschluss dieser Karte an die gemeinsamen Designs
-const hcDesign = (el) => HA_DESIGN.attach(el, () => el._config?.design, { box: ".pill,.box", btn: ".qb:not(.on),.qstep,.sub:not(.on):not(.danger),.seg,.vsw,.tile:not(.on),.abtn:not(.pri),.ctile:not(.on),.sgrp button:not(.on)", on: ".qb.on,.sub.on,.tile.on,.abtn.pri,.seg button.on,.ctile.on,.sgrp button.on", ico: ".ico", fill: ".pill .fill", color: "var(--hc-accent)",
+const hcDesign = (el) => HA_DESIGN.attach(el, () => el._config?.design || el._config?.glass?.style, { box: ".pill,.box", btn: ".qb:not(.on),.qstep,.sub:not(.on):not(.danger),.seg,.vsw,.tile:not(.on),.abtn:not(.pri),.ctile:not(.on),.sgrp button:not(.on)", on: ".qb.on,.sub.on,.tile.on,.abtn.pri,.seg button.on,.ctile.on,.sgrp button.on", ico: ".ico", fill: ".pill .fill", color: "var(--hc-accent)", extra: (s) => ".pill:has(.ico.idle),.pill:has(.ico.off){--ha-c:var(--secondary-text-color)}" + (s === "oled" ? ":host{--hc-s1:transparent}" : ""),
   changed: () => { el._sig = ""; el._hass && el._config && el._update?.(true); } });
 const STYLE = `
 :host{display:block;--hc-accent:#ff8a3d;--hc-text:var(--primary-text-color,#f2f3f5);--hc-muted:var(--secondary-text-color,#a0a6af);
@@ -3658,24 +3683,6 @@ class HomeConnectCard extends HTMLElement {
     if (!st || st === "none") return null;
     return { style: st, alpha: parseFloat(cs.getPropertyValue("--hc-glass-alpha")) || 0.4, blur: parseFloat(cs.getPropertyValue("--hc-glass-blur")) || 20 };
   }
-  _liquid() {
-    const R = this.shadowRoot;
-    const g = this._glassNow || {};
-    const blur = Math.max(1, Math.round((g.blur ?? 10) / 5)), saturate = 120, depth = 4, strength = 100, ca = 3;
-    if (!this._lqRO) this._lqRO = new ResizeObserver((ents) => ents.forEach((e) => upd(e.target)));
-    const upd = (el) => {
-      const lq = el.querySelector(":scope > .lq"); if (!lq) return;
-      const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
-      const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 28, h / 2);
-      if (lq._w === w && lq._h === h) return;
-      lq._w = w; lq._h = h;
-      lq.style.backdropFilter = `blur(${blur}px) saturate(${saturate}%) url("${hcLiquidFilter({ height: h, width: w, radius, depth, strength, chromaticAberration: ca })}")`;
-    };
-    R.querySelectorAll(".pill, .wrap > .box").forEach((el) => {
-      if (!el.querySelector(":scope > .lq")) { const d = document.createElement("div"); d.className = "lq"; el.insertBefore(d, el.firstChild); }
-      this._lqRO.observe(el); upd(el);
-    });
-  }
   _model() {
     if (this._plan && this._hass && !this._planHassActive) {
       const real = this._hass;
@@ -3772,7 +3779,7 @@ class HomeConnectCard extends HTMLElement {
     this._glassNow = glass;
     const glowOn = glass?.style === "glow" && (m.running || ["run", "pause", "delayedstart", "actionrequired", "cleaning", "heat", "cool"].includes(m.status) || (["climate", "humidifier", "fan"].includes(m.profile) && m.status === "run")) ? hcRgb(color) : null;
     const vp = m.profile === "vehicle" || m.profile === "printer";
-    let html = `<style>${STYLE}${vp ? VP_STYLE : ""}:host{--hc-accent:${esc(color)}}${hcGlassCss(glass, glowOn)}</style>`;
+    let html = `<style>${STYLE}${vp ? VP_STYLE : ""}:host{--hc-accent:${esc(color)}}</style>`;
     if (cfg.layout === "compact") {
       html += vp ? this._vpCompact(m, T) : this._compact(m, T);
     } else if (vp) {
@@ -3796,7 +3803,6 @@ class HomeConnectCard extends HTMLElement {
       html += `<div class="wrap" lang="${this.lang}">${parts.join("")}</div><div class="toast"></div>`;
     }
     this.shadowRoot.innerHTML = html;
-    if (this._glassNow?.style === "liquid") this._liquid();
     this._bind(m);
     if (focusSearch) {
       const q = this.shadowRoot.querySelector("input.q");
@@ -5279,28 +5285,6 @@ function hcLiquidFilter({ height, width, radius, depth, strength, chromaticAberr
   cache[key] = uri;
   return uri;
 }
-function hcGlassCss(g, glowRgb) {
-  if (!g || !["frosted", "liquid", "glow"].includes(g.style)) return "";
-  const a = g.alpha ?? 0.4, b = g.blur ?? 20;
-  if (g.style === "glow") {
-    // wie Bubble "light_window_glow" (aus: Weiß 0.15/0.09/0.06, an: Gerätefarbe) über Frosted Glass
-    const c = glowRgb || "255,255,255", on = !!glowRgb;
-    return `:host{--bubble-icon-background-color:rgba(0,0,0,.18);--bubble-sub-button-background-color:rgba(0,0,0,.18);--bubble-secondary-background-color:rgba(0,0,0,.18)}
-.pill,.box{background:radial-gradient(600px 220px at 0% 0%,rgba(${c},${on ? 0.32 : 0.15}),transparent 65%),linear-gradient(135deg,rgba(${c},${on ? 0.16 : 0.09}),rgba(${c},${on ? 0.08 : 0.06})),rgba(22,24,28,${a}) !important;border:1px solid ${on ? `rgba(${c},.35)` : "rgba(120,120,120,0.18)"} !important;box-shadow:${on ? `0 0 18px rgba(${c},.25)` : "none"} !important;-webkit-backdrop-filter:blur(${b}px) !important;backdrop-filter:blur(${b}px) !important}
-.ico.idle,.qb:not(.on),.qstep{background:rgba(0,0,0,.18) !important}`;
-  }
-  if (g.style === "liquid") {
-    return `:host{--bubble-icon-background-color:rgba(0,0,0,.4);--bubble-sub-button-background-color:rgba(0,0,0,.4);--bubble-secondary-background-color:rgba(0,0,0,.4)}
-.pill,.box{background:none !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;isolation:isolate}
-.box{position:relative}
-.lq{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:rgba(0,0,0,0);transform:translateZ(0);box-shadow:inset 0px 1px 2px rgba(255,255,255,0.4),inset 0px 2px 4px rgba(0,0,0,0.1),0 2px 4px rgba(0,0,0,0.6)}
-.ico.idle,.qb:not(.on),.qstep{background:rgba(0,0,0,.4) !important}`;
-  }
-  // Frosted Glass (auch Basis für Window Glow): rgba(Farbe, Deckkraft) + blur, dunkle Symbol-Hintergründe
-  return `:host{--bubble-icon-background-color:rgba(15,15,15,.2);--bubble-sub-button-background-color:rgba(15,15,15,.2);--bubble-secondary-background-color:rgba(15,15,15,.2)}
-.pill,.box{background:rgba(22,24,28,${a}) !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:blur(${b}px) !important;backdrop-filter:blur(${b}px) !important}
-.ico.idle,.qb:not(.on),.qstep{background:rgba(15,15,15,.2) !important}`;
-}
 function hcRgb(col) {
   const s = String(col || "").trim();
   let m = /^#([0-9a-f]{6})$/i.exec(s);
@@ -5338,6 +5322,8 @@ const HC_BG_BUILTIN = [
   { id: "b:bg-aurora", name: "Polarlicht" }, { id: "b:bg-silk", name: "Seide" },
 ];
 function hcBgUrl(id) { return `${photoBase().replace(/\/images$/, "")}/backgrounds/${id.slice(2)}.jpg`; }
+// Bilder und Verläufe des Umschalters gelten auch dort, wo nur Rondo auf dem Dashboard liegt
+HA_DESIGN.picture = (b) => { const g = HC_GRADIENTS.find((x) => x.id === b); return g ? `${g.css} fixed` : String(b).startsWith("b:") ? `center / cover no-repeat fixed url('${hcBgUrl(b)}')` : undefined; };
 const HC_BLACK = (style) => style === "oled" || style === "mirror";
 const HC_STY = {
   de: { title: "Darstellung", style: "Design", ...HA_DESIGN.NAMES.de, transp: "Transparenz", blur: "Unschärfe", bg: "Hintergrund", nobg: "Keiner", black: "Der Hintergrund ist bei OLED und Smart Mirror immer schwarz. Dein Foto kommt bei den anderen Designs wieder.", upload: "Foto hochladen", url: "Bild-Adresse (URL)", apply: "Übernehmen", cancel: "Abbrechen", saving: "Speichere …", saved: "Darstellung gespeichert", nomod: "{n} Bubble Cards auf diesem Dashboard haben das Modul „hc_glass“ noch nicht und behalten ihren bisherigen Stil.", howto: "So aktivierst du es", err: "Fehler: ", hint: "Gilt nur für dich und nur für dieses Dashboard – auf allen deinen Geräten." },
@@ -5361,24 +5347,21 @@ class HcStyleCard extends HTMLElement {
   get lang() { return (this._hass?.language || "de").startsWith("de") ? "de" : "en"; }
   getCardSize() { return 1; }
   getGridOptions() { return { columns: 2, rows: 1, min_columns: 1, min_rows: 1 }; }
-  connectedCallback() { setTimeout(() => this._activate(this._config), 0); }
-  disconnectedCallback() { this._clearVars(); HA_DESIGN.set(this._dash(), null); this._kioskOff(true); if (this._skinT) { clearInterval(this._skinT); this._skinT = null; } }
+  connectedCallback() {
+    this._sync ??= () => { if (this._draft) return; if (this._config) this._loadUser(); };
+    window.addEventListener("ha-design-store", this._sync); setTimeout(() => { if (this._config && this.isConnected) { this._sync(); this._activate(this._config); } }, 0);
+  }
+  disconnectedCallback() { window.removeEventListener("ha-design-store", this._sync); this._clearVars(); HA_DESIGN.set(this._dash(), null); this._kioskOff(true); if (this._skinT) { clearInterval(this._skinT); this._skinT = null; } }
   // ---------- pro Nutzer + pro Dashboard (HA-Benutzerdaten) ----------
   _dash() { return location.pathname.split("/")[1] || "lovelace"; }
-  async _loadUser() {
-    try {
-      const r = await this._hass.callWS({ type: "frontend/get_user_data", key: "hc_glass" });
-      this._ud = (r && r.value) || {};
-    } catch (e) { this._ud = {}; }
-    this._mine = this._ud[this._dash()] || null;
+  _loadUser() {
+    // Die Wahl kommt aus dem gemeinsamen Speicher. Ändert Rondo oder ein anderes Gerät sie, zieht der Umschalter sofort nach.
+    const mine = HA_DESIGN.stored(this._dash()); if (mine === undefined) return;
+    this._mine = mine;
     this._config = { ...this._base, ...(this._mine || {}) };
     this._activate(this._config);
   }
-  async _storeUser(vals) {
-    this._ud = { ...(this._ud || {}), [this._dash()]: vals };
-    this._mine = vals;
-    await this._hass.callWS({ type: "frontend/set_user_data", key: "hc_glass", value: this._ud });
-  }
+  async _storeUser(vals) { this._mine = await HA_DESIGN.save(this._hass, vals); }
   // Die eigenen Knöpfe sehen aus wie die Bubble Cards im gewählten Stil
   _btnLook(c) {
     const a = this._alpha(c), b = c.blur ?? 20, h = this.style;
@@ -5394,9 +5377,9 @@ class HcStyleCard extends HTMLElement {
     window.__hcGlass = window.__hcGlass || {};
     // Das Bubble-Modul kennt nur die Glas-Stile. Die übrigen Designs kommen dort über Variablen an.
     window.__hcGlass[this._dash()] = { style: ["frosted", "liquid", "glow"].includes(c.style) ? c.style : "none", alpha: this._alpha(c), blur: c.blur ?? 20 };
+    HA_DESIGN.set(this._dash(), { style: c.style, alpha: this._alpha(c), blur: c.blur ?? 20 });
     this._applyVars(c);
     this._applyBg(c.background);
-    HA_DESIGN.set(this._dash(), { style: c.style, alpha: this._alpha(c), blur: c.blur ?? 20 });
     this._refreshBubble();
     if (c.kiosk) this._kioskOn(); else this._kioskOff();
     if (!this._skinT && this.isConnected) this._skinT = setInterval(() => {
