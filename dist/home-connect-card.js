@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.27.0";
+const HC_VERSION = "1.27.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3552,6 +3552,8 @@ class HomeConnectCard extends HTMLElement {
   }
   get lang() { return (this._config?.language || this._hass?.language || "de").startsWith("de") ? "de" : "en"; }
   connectedCallback() {
+    // Vor dem Einhängen war der geerbte Glas-Stil noch nicht lesbar
+    if (this._glassLate) { this._glassLate = false; setTimeout(() => { if (this.isConnected) { this._sig = ""; this._update(true); } }, 0); }
     this._timer = setInterval(() => this._tick(), 1000);
     if (!this._dpSub) { this._dpSub = () => { if (DishPack.on(this._config)) { this._sig = ""; this._update(true); } }; }
     DishPack.subs.add(this._dpSub);
@@ -3715,7 +3717,7 @@ class HomeConnectCard extends HTMLElement {
     const g = this._config.glass, own = this._config.design;
     if (own && own !== "auto") return ["frosted", "liquid", "glow"].includes(own) ? { ...HA_DESIGN.now(), style: own } : null;
     if (g && g.style) return g;
-    if (!this.isConnected) { if (!this._glassRetry) this._glassRetry = setTimeout(() => { this._glassRetry = null; this._sig = ""; this._update(true); }, 400); return null; }
+    if (!this.isConnected) { this._glassLate = true; return null; }
     const cs = getComputedStyle(this);
     const st = cs.getPropertyValue("--hc-glass-style").trim();
     if (!st || st === "none") return null;
@@ -3742,7 +3744,7 @@ class HomeConnectCard extends HTMLElement {
     return buildModel(this._hass, g, cfg, this.lang);
   }
   _update(force) {
-    if (!this._config) return;
+    if (!this._config || this._probe) return; // Hilfskarten der Übersicht liefern nur Werte und zeichnen nie
     // Nur neu rechnen, wenn sich Zustände dieses Geräts geändert haben
     if (!this._config.demo && this._hass && this._watch && !force && this._sig) {
       const st = this._hass.states;
@@ -5741,13 +5743,23 @@ class HomeConnectOverview extends HTMLElement {
       computeLabel: (s) => ({ design: "Design", title: "Titel / Title", show: "Anzeigen / Show", hide_when_empty: "Ausblenden, wenn nichts läuft / Hide when nothing runs", devices: "Geräte (leer = alle Home-Connect-Geräte) / Devices (empty = all Home Connect)" }[s.name]),
     };
   }
-  setConfig(c) { this._config = { show: "active", hide_when_empty: true, ...(c || {}) }; this._sig = null; if (this._hass) this._update(); }
+  setConfig(c) { this._config = { show: "active", hide_when_empty: true, ...(c || {}) }; this._sig = null; this._probes = {}; if (this._hass) this._update(); }
   set hass(h) { this._hass = h; this._update(); }
   getCardSize() { return Math.max(1, Object.keys(this._cards).length); }
   _items() {
     const c = this._config, h = this._hass;
     let list = Array.isArray(c.devices) && c.devices.length ? c.devices : discover(h).map((g) => ({ device: g.key }));
     return list.map((it) => (typeof it === "string" ? (/^[a-z_]+\./.test(it) ? { entity: it } : { device: it }) : it)).filter(Boolean);
+  }
+  /** Werte eines Geräts. Neu gerechnet wird nur, wenn sich an ihm etwas geändert hat, sonst höchstens alle 30 Sekunden wegen der Restzeit. */
+  _look(p) {
+    const h = this._hass, w = p._seen, now = Date.now();
+    if (w && now - w.at < 30000 && w.d === h.devices && w.e === h.entities && w.l === h.language && w.ids.every((id, i) => h.states[id] === w.st[i])) return w.m;
+    p._hass = h;
+    let m = null, ids = [];
+    try { m = p._model(); ids = (p._group()?.entities || []).map((e) => e.eid); } catch (e) { m = null; }
+    p._seen = { at: now, d: h.devices, e: h.entities, l: h.language, ids, st: ids.map((id) => h.states[id]), m };
+    return m;
   }
   _update() {
     if (!this._config || !this._hass) return;
@@ -5757,15 +5769,13 @@ class HomeConnectOverview extends HTMLElement {
       const key = JSON.stringify(it);
       const cfg = { ...(this._config.design ? { design: this._config.design } : {}), ...it, layout: "compact", compact_progress: this._config.compact_progress || it.compact_progress };
       let p = this._probes[key];
-      if (!p) { p = document.createElement("home-connect-card"); p.setConfig(cfg); this._probes[key] = p; }
-      p._hass = this._hass;
-      let m = null;
-      try { m = p._model(); } catch (e) { m = null; }
+      if (!p) { p = document.createElement("home-connect-card"); p._probe = true; p.setConfig(cfg); this._probes[key] = p; }
+      const m = this._look(p);
       if (!m) continue;
       // Kühlgeräte laufen immer – nur bei Hinweis (z. B. Tür offen) zeigen
       const always = ["fridge", "freezer", "winecooler", "fridgefreezer"].includes(m.type);
       const active = always ? !!m.banner : (HC_ACTIVE.includes(m.status) || m.running);
-      if (this._config.show === "all" || active) shown.push([key, cfg, active, m.remaining ?? 1e9]);
+      if (this._config.show === "all" || active) shown.push([key, cfg, active, m.remaining == null ? 1e9 : Math.round(m.remaining / 60)]); // auf Minuten, sonst tauschen gleich lange Geräte ständig die Plätze
     }
     // Laufende zuerst, nach Restzeit sortiert
     shown.sort((a, b) => (b[2] - a[2]) || (a[3] - b[3]));
