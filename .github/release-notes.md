@@ -1,5 +1,4 @@
-## Much faster overview
+## Frosted glass without the constant load
 
-- The overview card recalculated every appliance on every state change in Home Assistant. It now only does so when one of the appliance's own entities changes, and every 30 seconds for the remaining time.
-- Hidden helper cards no longer refresh themselves several times per second.
-- Appliances with the same remaining time keep their order.
+- With the "Frosted Glass" design, every tile used to blur the background on its own, all the time. All tiles now share one background image that is blurred once. It looks the same and scrolling is smoother.
+- Popups and menus keep the real blur. Browsers that cannot do this keep the previous behaviour.
