@@ -1,4 +1,5 @@
-## One header in windows
+## Much faster overview
 
-- New option `embedded: true`: the card leaves out its own header and hands name, state and buttons to the window around it. Rondo uses this, so popups show a single header instead of two.
-- Vehicle door locks now ask for a second press before locking or unlocking.
+- The overview card recalculated every appliance on every state change in Home Assistant. It now only does so when one of the appliance's own entities changes, and every 30 seconds for the remaining time.
+- Hidden helper cards no longer refresh themselves several times per second.
+- Appliances with the same remaining time keep their order.
