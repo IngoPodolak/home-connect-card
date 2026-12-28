@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.28.0";
+const HC_VERSION = "1.29.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3094,7 +3094,7 @@ const VP_I18N = {
     v_range: "Reichweite", v_range_total: "Reichweite gesamt", v_battery: "Akku", v_tank: "Tank", v_odo: "Kilometerstand", v_target: "Ziel", v_charging: "Lädt", v_charge_done: "Fertig um", v_plugged: "Stecker verbunden",
     v_locked: "Verriegelt", v_unlocked: "Entriegelt", v_lock: "Verriegeln", v_unlock: "Entriegeln", v_doors_closed: "Türen zu", v_windows_closed: "Fenster zu", v_trunk_closed: "Kofferraum zu", v_hood_closed: "Motorhaube zu", v_roof_closed: "Dach zu",
     v_open: "{p} offen", v_p_door: "Tür", v_p_fl: "Fahrertür", v_p_fr: "Beifahrertür", v_p_rl: "Tür hinten links", v_p_rr: "Tür hinten rechts", v_p_window: "Fenster", v_p_trunk: "Kofferraum", v_p_hood: "Motorhaube", v_p_roof: "Dach", v_n_open: "{n} Öffnungen offen",
-    v_climate: "Klima", v_climate_on: "Klima läuft", v_charge_start: "Laden", v_charge_stop: "Laden stoppen", v_map: "Karte", v_away: "Unterwegs", v_location: "Standort",
+    v_climate: "Klima", v_climate_on: "Klima läuft", v_charge_start: "Laden", v_charge_stop: "Laden stoppen", v_map: "Karte", v_navigate: "Navigation", v_away: "Unterwegs", v_location: "Standort",
     v_power: "Leistung", v_outside: "Außen", v_cons: "Verbrauch", v_oil: "Ölstand", v_tire: "Reifen", v_service: "Service", v_inspection: "Inspektion", v_oilchange: "Ölwechsel", v_hu: "HU / AU", v_service_gen: "Wartung",
     v_due_in: "in {d} Tagen", v_due_over: "seit {d} Tagen überfällig", v_due_km: "in {k} km", v_overdue: "fällig", v_today: "heute", v_more: "Weitere Aktionen", v_charge_target: "Ladeziel", v_ready: "Bereit",
     p_printing: "Druckt", p_prepare: "Vorbereiten", p_paused: "Pausiert", p_finished: "Fertig", p_error: "Fehler", p_idle: "Bereit", p_offline: "Offline", p_layer: "Schicht", p_last: "Letzter Druck", p_duration: "Dauer", p_material: "Material",
@@ -3106,7 +3106,7 @@ const VP_I18N = {
     v_range: "Range", v_range_total: "Total range", v_battery: "Battery", v_tank: "Fuel", v_odo: "Odometer", v_target: "Target", v_charging: "Charging", v_charge_done: "Done at", v_plugged: "Plugged in",
     v_locked: "Locked", v_unlocked: "Unlocked", v_lock: "Lock", v_unlock: "Unlock", v_doors_closed: "Doors closed", v_windows_closed: "Windows closed", v_trunk_closed: "Trunk closed", v_hood_closed: "Hood closed", v_roof_closed: "Roof closed",
     v_open: "{p} open", v_p_door: "Door", v_p_fl: "Driver door", v_p_fr: "Passenger door", v_p_rl: "Rear left door", v_p_rr: "Rear right door", v_p_window: "Window", v_p_trunk: "Trunk", v_p_hood: "Hood", v_p_roof: "Roof", v_n_open: "{n} openings open",
-    v_climate: "Climate", v_climate_on: "Climate on", v_charge_start: "Charge", v_charge_stop: "Stop charging", v_map: "Map", v_away: "Away", v_location: "Location",
+    v_climate: "Climate", v_climate_on: "Climate on", v_charge_start: "Charge", v_charge_stop: "Stop charging", v_map: "Map", v_navigate: "Navigate", v_away: "Away", v_location: "Location",
     v_power: "Power", v_outside: "Outside", v_cons: "Consumption", v_oil: "Oil level", v_tire: "Tyres", v_service: "Service", v_inspection: "Inspection", v_oilchange: "Oil change", v_hu: "MOT", v_service_gen: "Maintenance",
     v_due_in: "in {d} days", v_due_over: "{d} days overdue", v_due_km: "in {k} km", v_overdue: "due", v_today: "today", v_more: "More actions", v_charge_target: "Charge target", v_ready: "Ready",
     p_printing: "Printing", p_prepare: "Preparing", p_paused: "Paused", p_finished: "Finished", p_error: "Error", p_idle: "Ready", p_offline: "Offline", p_layer: "Layer", p_last: "Last print", p_duration: "Duration", p_material: "Material",
@@ -3133,6 +3133,9 @@ Object.assign(ICON, {
   bed: '<path d="M3 15h18M5 15v4M19 15v4M7 11.5h10"/>',
   chamber: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
   plug: '<path d="M9 2.5v5M15 2.5v5M6 7.5h12v3.5a6 6 0 0 1-12 0zM12 17v4.5"/>',
+  map: '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>',
+  navigate: '<path d="M3 11l18-8-8 18-2-8z"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
   spool: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
 });
 
@@ -3177,6 +3180,31 @@ const VP_POS = [["fl", /front_?left|left_?front|vorn_?links|vorne_?links|links_?
 const vpPos = (k) => (VP_POS.find(([, rx]) => rx.test(k)) || [null])[0];
 const vpPart = (k) => (/trunk|tailgate|boot|kofferraum|heckklappe|liftgate|hatch/.test(k) ? "trunk" : /hood|bonnet|motorhaube|frunk/.test(k) ? "hood" : /roof|dach|cabrio|convertible/.test(k) ? "roof" : /window|fenster/.test(k) ? "window" : "door");
 
+function vpDist(a, b, c, d) { const R = 6371, r = Math.PI / 180, x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+// Karte ohne Bibliothek: Kartenkacheln (OpenStreetMap-Daten, Stil von CARTO wie die HA-Karte) rund um die Position
+function vpMapTiles(lat, lon, z, style, cx) {
+  const n = 2 ** z, X = ((lon + 180) / 360) * n * 256, lr = (lat * Math.PI) / 180, Y = ((1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2) * n * 256;
+  const tx = Math.floor(X / 256), ty = Math.floor(Y / 256), out = [];
+  for (let dx = -3; dx <= 3; dx++) for (let dy = -2; dy <= 2; dy++) {
+    const x = (((tx + dx) % n) + n) % n, y = ty + dy; if (y < 0 || y >= n) continue;
+    const sub = "abcd"[(x + y) % 4];
+    out.push(`<img alt="" draggable="false" loading="lazy" onerror="this.remove()" src="https://${sub}.basemaps.cartocdn.com/${style}/${z}/${x}/${y}@2x.png" style="left:calc(${cx}% + ${Math.round((tx + dx) * 256 - X)}px);top:calc(50% + ${Math.round((ty + dy) * 256 - Y)}px)">`);
+  }
+  return out.join("");
+}
+const vpAddr = new Map();
+function vpAddress(lat, lon, lang, done) {
+  const k = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+  if (vpAddr.has(k)) return vpAddr.get(k) || null;
+  vpAddr.set(k, "");
+  fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${lat}&lon=${lon}&accept-language=${lang}`).then((r) => r.json()).then((j) => {
+    const a = j.address || {};
+    const street = [a.road || a.pedestrian || a.path, a.house_number].filter(Boolean).join(" ");
+    const town = a.city || a.town || a.village || a.municipality || "";
+    vpAddr.set(k, [street, town].filter(Boolean).join(", ") || j.display_name || ""); done();
+  }).catch(() => {});
+  return null;
+}
 function buildVehicleModel(hass, g, cfg, lang) {
   const T = I18N[lang];
   const { pick, pickAll, own } = vpCtx(g);
@@ -3259,7 +3287,15 @@ function buildVehicleModel(hass, g, cfg, lang) {
     else if (n === "not_home") n = T.v_away;
     else { const z = Object.values(hass.states).find((s) => s.entity_id.startsWith("zone.") && norm(s.attributes.friendly_name) === norm(n)); if (z) n = z.attributes.friendly_name; }
     m.loc = { entity: trk.eid, name: trk.avail ? n : null, addr: trk.st.attributes.address || trk.st.attributes.formatted_address || null };
+    const la = +trk.st.attributes.latitude, lo = +trk.st.attributes.longitude;
+    if (trk.avail && isFinite(la) && isFinite(lo) && (la || lo)) Object.assign(m.loc, { lat: la, lon: lo });
   }
+  if (!m.loc?.lat) {
+    const la = vpNum(pick((e) => S(e) && /latitude|breite|^lat_|_lat$/.test(e.k))), lo = vpNum(pick((e) => S(e) && /longitude|lange|^lon_|_lon$|_lng$/.test(e.k)));
+    if (la != null && lo != null) m.loc = { ...(m.loc || {}), name: m.loc?.name ?? null, lat: la, lon: lo };
+  }
+  const zh = hass.states["zone.home"]?.attributes;
+  if (m.loc?.lat != null && zh?.latitude != null) m.loc.homeKm = vpDist(m.loc.lat, m.loc.lon, zh.latitude, zh.longitude);
   const img = pick((e) => e.domain === "image" && e.avail && e.st.attributes.entity_picture && !/qr|map|karte/.test(e.k));
   m.picture = cfg.picture || img?.st.attributes.entity_picture || null;
   // Kacheln
@@ -3573,6 +3609,27 @@ const VP_STYLE = `
 .vstep{display:flex;align-items:center;gap:6px}
 .vcover{width:104px;height:104px;margin:8px;border-radius:50%;object-fit:cover;display:block;background:var(--hc-s1)}
 .vpic{width:120px;height:120px;object-fit:contain;display:block}
+.vmapbox{position:relative;overflow:hidden;min-height:230px;transition:min-height .35s ease}
+.vmapbox.big{min-height:330px}
+.vmap{position:absolute;inset:0;overflow:hidden}
+.vmap img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
+.vmapbox.black .vmap img{filter:brightness(.6) contrast(1.1)}
+.vfade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--hc-card) 0%,transparent 30%,transparent 68%,var(--hc-card) 100%)}
+.vmapbox:not(.big) .vfade{background:linear-gradient(180deg,var(--hc-card) 0%,transparent 30%,transparent 68%,var(--hc-card) 100%),linear-gradient(90deg,var(--hc-card) 0%,color-mix(in srgb,var(--hc-card) 80%,transparent) 42%,transparent 70%)}
+.vmk{position:absolute;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;pointer-events:none}
+.vmk i{position:absolute;inset:-18px;border-radius:50%;background:color-mix(in srgb,var(--hc-accent) 22%,transparent);border:1px solid color-mix(in srgb,var(--hc-accent) 45%,transparent);animation:vping 2.4s ease-out infinite}
+.vmk b{position:absolute;inset:0;border-radius:50%;background:var(--hc-accent);border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+@keyframes vping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.vaddr{position:relative;z-index:1;display:flex;flex-direction:column;gap:1px;max-width:70%}.vaddr b{font-size:14px}
+.vmbody{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px}
+.vmapbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;z-index:2}
+.vmapbar .vosm{flex:1;text-align:right;font-size:9px;opacity:.55;color:var(--hc-text)}
+.vmapbtn{flex:none}
+.vnav{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:19px;background:var(--hc-accent);color:#fff;font-weight:600;font-size:14px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.vmapbox:not(.big) .vmapbar{left:auto}
+.vmapbox:not(.big) .vosm{display:none}
+.vmapbox:not(.big) .vmbody{padding-bottom:28px}
+@media (prefers-reduced-motion:reduce){.vmk i{animation:none}}
 .camov{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,12,15,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;color:#fff;pointer-events:none}
 .vpcam .camrf{top:10px;bottom:auto}
 .camov .vbar{background:rgba(255,255,255,.18)}.camov .lbl{color:rgba(255,255,255,.75)}
@@ -6048,7 +6105,27 @@ Object.assign(HomeConnectCard.prototype, {
     const anyOpen = m.opens.some((o) => o.open);
     const top = anyOpen ? `<div class="vrow" style="align-items:center">${vpTopView(m.opens, color)}<div class="vchips" style="flex:1">${chips.join("")}</div></div>` : chips.length ? `<div class="vchips">${chips.join("")}</div>` : "";
     const tiles = (m.tiles || []).map((t) => tile(t.label, esc(t.value), t.unit)).join("");
-    return `<div class="box"><div class="hero"><div class="ring">${ring}<div class="inner" style="display:grid;place-items:center">${inner}</div></div><div class="info">${info.join("")}</div></div>${top}${tiles ? `<div class="vgrid">${tiles}</div>` : ""}</div>`;
+    const heroHtml = `<div class="hero"><div class="ring">${ring}<div class="inner" style="display:grid;place-items:center">${inner}</div></div><div class="info">${info.join("")}</div></div>`;
+    const rest = `${top}${tiles ? `<div class="vgrid">${tiles}</div>` : ""}`;
+    const loc = m.loc;
+    if (!loc || loc.lat == null || this._config.map === false) return `<div class="box">${heroHtml}${rest}</div>`;
+    const body = heroHtml;
+    // Karte hinter dem Ring, oben und unten weich auslaufend; das Kartensymbol vergrößert sie und blendet die Navigation ein
+    const big = !!this._ui.mapBig;
+    const gs = this._glassNow?.style, bright = ["light", "frosted_light"].includes(gs) || (!gs && this._hass?.themes?.darkMode === false);
+    const black = ["oled", "mirror"].includes(gs);
+    const style = bright ? "light_all" : "dark_all";
+    const addr = loc.addr || (this._config.map_address !== false ? vpAddress(loc.lat, loc.lon, L, () => { this._sig = ""; this._update(true); }) : null);
+    const dkm = loc.homeKm != null && loc.homeKm >= 0.2 ? `${vpFmt(loc.homeKm, loc.homeKm < 10 ? 1 : 0, L)} km ${L === "de" ? "von Zuhause" : "from home"}` : "";
+    const nav = big ? `<a class="vnav" href="https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lon}" target="_blank" rel="noopener">${ic("navigate", 16, 2.2)}${esc(T.v_navigate)}</a>` : "";
+    const cx = big ? 50 : 76;
+    return `<div class="box vmapbox ${big ? "big" : ""} ${black ? "black" : ""}" ${m.drive === "ice" ? `style="--hc-accent:${this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL}"` : ""}>
+      <div class="vmap" aria-hidden="true">${vpMapTiles(loc.lat, loc.lon, big ? 16 : 15, style, cx)}<span class="vmk" style="left:${cx}%"><i></i><b>${ic("car", 18, 2.2)}</b></span></div>
+      <div class="vfade"></div>
+      <div class="vaddr"><b>${esc(loc.name || T.v_location)}</b>${addr || dkm ? `<span class="lbl">${esc([addr, big ? dkm : ""].filter(Boolean).join(" · "))}</span>` : ""}</div>
+      ${big ? "" : `<div class="vmbody">${body}</div>`}
+      <div class="vmapbar">${nav}<span class="vosm">© OpenStreetMap · CARTO</span><button class="sub small vmapbtn ${big ? "on" : ""}" data-act="vmapx" aria-label="${esc(T.v_map)}">${ic(big ? "close" : "map", 18, 2)}</button></div>
+    </div>${!big && rest ? `<div class="box">${rest}</div>` : ""}`;
   },
   _vp_actions(m, T) {
     const b = [];
@@ -6069,7 +6146,7 @@ Object.assign(HomeConnectCard.prototype, {
     return row + tgt + more;
   },
   _vp_location(m, T) {
-    if (!m.loc) return "";
+    if (!m.loc || (m.loc.lat != null && this._config.map !== false)) return "";
     return `<div class="box" style="gap:6px"><div class="vrow"><span style="color:#4fb7ff">${ic("pin", 20, 2)}</span><div class="t"><b>${esc(m.loc.name || "–")}</b>${m.loc.addr ? `<span class="lbl">${esc(m.loc.addr)}</span>` : `<span class="lbl">${esc(T.v_location)}</span>`}</div><button class="sub small" data-act="vmap">${esc(T.v_map)}</button></div></div>`;
   },
   _vp_service(m, T) {
@@ -6127,6 +6204,7 @@ Object.assign(HomeConnectCard.prototype, {
         this._call("number", "set_value", { entity_id: c.entity, value: v }); return true;
       }
       case "vbtn": if (m.demo) return demo(); { const b = m.buttons?.[+el.dataset.i]; if (b) this._call("button", "press", { entity_id: b.entity }); } return true;
+      case "vmapx": this._ui.mapBig = !this._ui.mapBig; this._sig = ""; this._update(true); return true;
       case "vmap": if (m.demo) return demo(); if (m.loc?.entity) this._moreInfo(m.loc.entity); return true;
       case "pstop": {
         if (m.demo) return demo();

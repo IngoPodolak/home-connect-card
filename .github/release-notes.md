@@ -1,5 +1,6 @@
-## Rondo or Bubble Card
+## Map in the car pop-up
 
-- New option `look`: `auto` (default), `rondo` or `bubble`.
-- Automatic: inside Rondo, or when Rondo is in the same view, the card uses Rondo's colors, its corner setting (round, soft, square), the device color in the symbol circle and fading text instead of "…". Everywhere else it stays as before, in Bubble Card style.
-- Designs (OLED, frosted glass …) are still switched centrally as before.
+- If a car reports its position, a map sits behind the ring, fading out at the top and bottom, with the place name and address.
+- The map icon at the bottom right hides the other values, enlarges the map and shows a navigation button (Google Maps). Tap again to go back.
+- The map follows the chosen design (light, dark, OLED).
+- Options: `map: false` hides the map, `map_address: false` skips the address lookup (OpenStreetMap Nominatim).
