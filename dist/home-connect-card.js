@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.29.0";
+const HC_VERSION = "1.29.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3182,13 +3182,32 @@ const vpPart = (k) => (/trunk|tailgate|boot|kofferraum|heckklappe|liftgate|hatch
 
 function vpDist(a, b, c, d) { const R = 6371, r = Math.PI / 180, x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 // Karte ohne Bibliothek: Kartenkacheln (OpenStreetMap-Daten, Stil von CARTO wie die HA-Karte) rund um die Position
-function vpMapTiles(lat, lon, z, style, cx) {
+// Kartenkacheln wie die HA-Karte: über Home Assistants eigenen Kachel-Proxy (OpenStreetMap, ohne API-Schlüssel), sonst direkt von OpenStreetMap
+const vpTiles = { tok: null, at: 0, busy: false, none: false, wait: new Set() };
+function vpTileToken(hass, done) {
+  const now = Date.now();
+  if (vpTiles.tok && now - vpTiles.at < 20 * 60000) return vpTiles.tok;
+  if (done) vpTiles.wait.add(done);
+  if (!vpTiles.busy && !vpTiles.none && hass?.connection) {
+    vpTiles.busy = true;
+    hass.connection.sendMessagePromise({ type: "map_tiles/access_token" })
+      .then((r) => { vpTiles.tok = r?.token || null; vpTiles.at = Date.now(); if (!vpTiles.tok) vpTiles.none = true; })
+      .catch(() => { vpTiles.none = true; })
+      .finally(() => { vpTiles.busy = false; const w = [...vpTiles.wait]; vpTiles.wait.clear(); w.forEach((f) => f()); });
+  }
+  return vpTiles.tok;
+}
+function vpTileUrl(hass, z, x, y) {
+  if (vpTiles.tok) return `${hass?.auth?.data?.hassUrl || ""}/api/map_tiles/raster/${z}/${x}/${y}.png?token=${encodeURIComponent(vpTiles.tok)}`;
+  return vpTiles.none ? `https://tile.openstreetmap.org/${z}/${x}/${y}.png` : null;
+}
+function vpMapTiles(lat, lon, z, hass, cx) {
   const n = 2 ** z, X = ((lon + 180) / 360) * n * 256, lr = (lat * Math.PI) / 180, Y = ((1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2) * n * 256;
   const tx = Math.floor(X / 256), ty = Math.floor(Y / 256), out = [];
   for (let dx = -3; dx <= 3; dx++) for (let dy = -2; dy <= 2; dy++) {
     const x = (((tx + dx) % n) + n) % n, y = ty + dy; if (y < 0 || y >= n) continue;
-    const sub = "abcd"[(x + y) % 4];
-    out.push(`<img alt="" draggable="false" loading="lazy" onerror="this.remove()" src="https://${sub}.basemaps.cartocdn.com/${style}/${z}/${x}/${y}@2x.png" style="left:calc(${cx}% + ${Math.round((tx + dx) * 256 - X)}px);top:calc(50% + ${Math.round((ty + dy) * 256 - Y)}px)">`);
+    const url = vpTileUrl(hass, z, x, y); if (!url) continue;
+    out.push(`<img alt="" draggable="false" loading="lazy" onerror="this.remove()" referrerpolicy="strict-origin-when-cross-origin" src="${esc(url)}" style="left:calc(${cx}% + ${Math.round((tx + dx) * 256 - X)}px);top:calc(50% + ${Math.round((ty + dy) * 256 - Y)}px)">`);
   }
   return out.join("");
 }
@@ -3613,7 +3632,9 @@ const VP_STYLE = `
 .vmapbox.big{min-height:330px}
 .vmap{position:absolute;inset:0;overflow:hidden}
 .vmap img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
-.vmapbox.black .vmap img{filter:brightness(.6) contrast(1.1)}
+.vmapbox:not(.bright) .vmap img{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.55)}
+.vmapbox.black .vmap img{filter:invert(1) hue-rotate(180deg) brightness(.62) contrast(1.05) saturate(.4)}
+.vmapbox.bright .vmap img{filter:saturate(.75)}
 .vfade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--hc-card) 0%,transparent 30%,transparent 68%,var(--hc-card) 100%)}
 .vmapbox:not(.big) .vfade{background:linear-gradient(180deg,var(--hc-card) 0%,transparent 30%,transparent 68%,var(--hc-card) 100%),linear-gradient(90deg,var(--hc-card) 0%,color-mix(in srgb,var(--hc-card) 80%,transparent) 42%,transparent 70%)}
 .vmk{position:absolute;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;pointer-events:none}
@@ -6114,17 +6135,17 @@ Object.assign(HomeConnectCard.prototype, {
     const big = !!this._ui.mapBig;
     const gs = this._glassNow?.style, bright = ["light", "frosted_light"].includes(gs) || (!gs && this._hass?.themes?.darkMode === false);
     const black = ["oled", "mirror"].includes(gs);
-    const style = bright ? "light_all" : "dark_all";
+    vpTileToken(this._hass, () => { this._sig = ""; this._update(true); });
     const addr = loc.addr || (this._config.map_address !== false ? vpAddress(loc.lat, loc.lon, L, () => { this._sig = ""; this._update(true); }) : null);
     const dkm = loc.homeKm != null && loc.homeKm >= 0.2 ? `${vpFmt(loc.homeKm, loc.homeKm < 10 ? 1 : 0, L)} km ${L === "de" ? "von Zuhause" : "from home"}` : "";
     const nav = big ? `<a class="vnav" href="https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lon}" target="_blank" rel="noopener">${ic("navigate", 16, 2.2)}${esc(T.v_navigate)}</a>` : "";
     const cx = big ? 50 : 76;
-    return `<div class="box vmapbox ${big ? "big" : ""} ${black ? "black" : ""}" ${m.drive === "ice" ? `style="--hc-accent:${this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL}"` : ""}>
-      <div class="vmap" aria-hidden="true">${vpMapTiles(loc.lat, loc.lon, big ? 16 : 15, style, cx)}<span class="vmk" style="left:${cx}%"><i></i><b>${ic("car", 18, 2.2)}</b></span></div>
+    return `<div class="box vmapbox ${big ? "big" : ""} ${black ? "black" : ""} ${bright ? "bright" : ""}" ${m.drive === "ice" ? `style="--hc-accent:${this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL}"` : ""}>
+      <div class="vmap" aria-hidden="true">${vpMapTiles(loc.lat, loc.lon, big ? 16 : 15, this._hass, cx)}<span class="vmk" style="left:${cx}%"><i></i><b>${ic("car", 18, 2.2)}</b></span></div>
       <div class="vfade"></div>
       <div class="vaddr"><b>${esc(loc.name || T.v_location)}</b>${addr || dkm ? `<span class="lbl">${esc([addr, big ? dkm : ""].filter(Boolean).join(" · "))}</span>` : ""}</div>
       ${big ? "" : `<div class="vmbody">${body}</div>`}
-      <div class="vmapbar">${nav}<span class="vosm">© OpenStreetMap · CARTO</span><button class="sub small vmapbtn ${big ? "on" : ""}" data-act="vmapx" aria-label="${esc(T.v_map)}">${ic(big ? "close" : "map", 18, 2)}</button></div>
+      <div class="vmapbar">${nav}<span class="vosm">© OpenStreetMap</span><button class="sub small vmapbtn ${big ? "on" : ""}" data-act="vmapx" aria-label="${esc(T.v_map)}">${ic(big ? "close" : "map", 18, 2)}</button></div>
     </div>${!big && rest ? `<div class="box">${rest}</div>` : ""}`;
   },
   _vp_actions(m, T) {
