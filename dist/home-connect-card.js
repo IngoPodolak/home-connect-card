@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.27.2";
+const HC_VERSION = "1.28.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3090,7 +3090,7 @@ const MODULES = ["banner", "hero", "actions", "camera", "graph", "programs", "co
 /* ================= Fahrzeuge & 3D-Drucker (markenoffen) ================= */
 const VP_I18N = {
   de: {
-    t_car: "Auto", t_printer3d: "3D-Drucker", e_hfill: "Hybrid: Füllstand in der Kachel", hf_icons: "Hälften mit Symbol und Prozent", hf_split: "Hälften nebeneinander", hf_stack: "Zwei Streifen übereinander", hf_sides: "Akku von links, Tank von rechts", hf_bar: "Geteilter Balken unten", hf_range: "Anteil nach Reichweite", e_xdev: "Weitere Geräte (z. B. zweite Integration fürs selbe Auto)", e_tank: "Tankgröße in Litern (falls nur Liter gemeldet werden)", e_picture: "Bild (URL, optional)",
+    t_car: "Auto", t_printer3d: "3D-Drucker", e_look: "Stil der Karte", lk_auto: "Automatisch (Rondo oder Bubble Card)", lk_rondo: "Rondo", lk_bubble: "Bubble Card", e_hfill: "Hybrid: Füllstand in der Kachel", hf_icons: "Hälften mit Symbol und Prozent", hf_split: "Hälften nebeneinander", hf_stack: "Zwei Streifen übereinander", hf_sides: "Akku von links, Tank von rechts", hf_bar: "Geteilter Balken unten", hf_range: "Anteil nach Reichweite", e_xdev: "Weitere Geräte (z. B. zweite Integration fürs selbe Auto)", e_tank: "Tankgröße in Litern (falls nur Liter gemeldet werden)", e_picture: "Bild (URL, optional)",
     v_range: "Reichweite", v_range_total: "Reichweite gesamt", v_battery: "Akku", v_tank: "Tank", v_odo: "Kilometerstand", v_target: "Ziel", v_charging: "Lädt", v_charge_done: "Fertig um", v_plugged: "Stecker verbunden",
     v_locked: "Verriegelt", v_unlocked: "Entriegelt", v_lock: "Verriegeln", v_unlock: "Entriegeln", v_doors_closed: "Türen zu", v_windows_closed: "Fenster zu", v_trunk_closed: "Kofferraum zu", v_hood_closed: "Motorhaube zu", v_roof_closed: "Dach zu",
     v_open: "{p} offen", v_p_door: "Tür", v_p_fl: "Fahrertür", v_p_fr: "Beifahrertür", v_p_rl: "Tür hinten links", v_p_rr: "Tür hinten rechts", v_p_window: "Fenster", v_p_trunk: "Kofferraum", v_p_hood: "Motorhaube", v_p_roof: "Dach", v_n_open: "{n} Öffnungen offen",
@@ -3102,7 +3102,7 @@ const VP_I18N = {
     p_stop_title: "Druck wirklich abbrechen?", p_stop_text: "„{p}“ wird abgebrochen und kann nicht fortgesetzt werden.", p_keep: "Weiterdrucken", p_error_t: "Drucker meldet einen Fehler", p_error_d: "Bitte am Drucker prüfen.", p_left: "linke Düse", p_right: "rechte Düse", p_hours: "Betriebsstunden",
   },
   en: {
-    t_car: "Car", t_printer3d: "3D printer", e_hfill: "Hybrid: fill level in the tile", hf_icons: "Halves with icon and percent", hf_split: "Halves side by side", hf_stack: "Two stripes stacked", hf_sides: "Battery from left, fuel from right", hf_bar: "Split bar at the bottom", hf_range: "Share by range", e_xdev: "More devices (e.g. a second integration for the same car)", e_tank: "Tank size in litres (if only litres are reported)", e_picture: "Picture (URL, optional)",
+    t_car: "Car", t_printer3d: "3D printer", e_look: "Card style", lk_auto: "Automatic (Rondo or Bubble Card)", lk_rondo: "Rondo", lk_bubble: "Bubble Card", e_hfill: "Hybrid: fill level in the tile", hf_icons: "Halves with icon and percent", hf_split: "Halves side by side", hf_stack: "Two stripes stacked", hf_sides: "Battery from left, fuel from right", hf_bar: "Split bar at the bottom", hf_range: "Share by range", e_xdev: "More devices (e.g. a second integration for the same car)", e_tank: "Tank size in litres (if only litres are reported)", e_picture: "Picture (URL, optional)",
     v_range: "Range", v_range_total: "Total range", v_battery: "Battery", v_tank: "Fuel", v_odo: "Odometer", v_target: "Target", v_charging: "Charging", v_charge_done: "Done at", v_plugged: "Plugged in",
     v_locked: "Locked", v_unlocked: "Unlocked", v_lock: "Lock", v_unlock: "Unlock", v_doors_closed: "Doors closed", v_windows_closed: "Windows closed", v_trunk_closed: "Trunk closed", v_hood_closed: "Hood closed", v_roof_closed: "Roof closed",
     v_open: "{p} open", v_p_door: "Door", v_p_fl: "Driver door", v_p_fr: "Passenger door", v_p_rl: "Rear left door", v_p_rr: "Rear right door", v_p_window: "Window", v_p_trunk: "Trunk", v_p_hood: "Hood", v_p_roof: "Roof", v_n_open: "{n} openings open",
@@ -3519,6 +3519,34 @@ function vpPrinterArt(col, pct) {
   </svg>`;
 }
 const VP_FUEL = "#ff9800", VP_LOW = "#f44336";
+// Rondo oder Bubble Card? Liegt die Karte in Rondo oder steht Rondo in derselben Ansicht, übernimmt sie dessen Farben, Ecken und Schrift.
+const RONDO_COLORS = { car: "#62d18c", printer3d: "#b79cff", fuel: "#ff8c3c", low: "#f0665b" };
+const RONDO_R = { round: 28, soft: 18, square: 8 };
+const hcViewRondo = new WeakMap();
+function hcDeepHas(root, tag, depth = 0) {
+  const r = root.shadowRoot || root;
+  if (r.querySelector?.(tag)) return true;
+  if (depth > 7) return false;
+  for (const el of r.querySelectorAll?.("*") || []) if (el.shadowRoot && hcDeepHas(el, tag, depth + 1)) return true;
+  return false;
+}
+function hcRondoAround(el) {
+  let n = el;
+  for (let i = 0; i < 60 && n; i++) {
+    const tag = n.tagName || "";
+    if (tag.startsWith("RONDO-")) return true;
+    if (/^HUI-(SECTIONS-|MASONRY-|PANEL-|SIDEBAR-)?VIEW$/.test(tag)) {
+      if (!customElements.get("rondo-card")) return false;
+      const c = hcViewRondo.get(n);
+      if (c && Date.now() - c.t < 15000) return c.v;
+      const v = hcDeepHas(n, "rondo-card");
+      hcViewRondo.set(n, { t: Date.now(), v });
+      return v;
+    }
+    n = n.parentNode || n.host;
+  }
+  return null;
+}
 const VP_STYLE = `
 .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .vtile{background:var(--hc-s1);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -3564,6 +3592,13 @@ const VP_STYLE = `
 @keyframes vrise{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 @keyframes vhead{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
 @media (prefers-reduced-motion:reduce){.vbolt,.vair,.phead,.pill .vstripe{animation:none}}
+`;
+const RONDO_STYLE = `
+.pill .ico,.pill .ico.idle{background:color-mix(in srgb,var(--hc-accent) 22%,var(--bubble-sub-button-background-color,#303137))!important;color:var(--hc-accent)!important}
+.pill .ico.off{opacity:.55}
+.pill.vfill .ico{background:rgba(0,0,0,.25)!important;color:#fff!important}
+.pill .txt .name{font-weight:620}
+.pill .txt .name,.pill .txt .state{text-overflow:clip!important;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 `;
 const VEH_MODULES = ["banner", "hero", "actions", "location", "service"];
 const PRN_MODULES = ["banner", "hero", "actions", "filament", "camera"];
@@ -3819,7 +3854,7 @@ class HomeConnectCard extends HTMLElement {
     const sm = m && { ...m, camTime: null, end: null, remaining: m.remaining != null, progress: m.progress != null, temp: m.temp ? { ...m.temp, current: m.temp.current != null } : null, camTemp: m.camTemp != null, statusText: null, zones: m.zones ? m.zones.map((z) => ({ ...z, remaining: z.remaining != null, progress: null })) : null };
     if (sm && m.profile === "printer") Object.assign(sm, { temps: (m.temps || []).map((t) => ({ k: t.k, label: t.label, act: t.act, tgt: t.tgt })), layer: m.layer != null, elapsed: null, end: null, ringPct: null, filament: (m.filament || []).map((f) => ({ ...f, temp: null, hum: null })) });
     if (sm && m.profile === "vehicle") Object.assign(sm, { chargeLeft: m.chargeLeft != null, chargeEnd: m.chargeEnd != null });
-    const sig = JSON.stringify([sm, this._config.glass ? 0 : JSON.stringify(this._glass()), this._plansSig, this._plan && { c: this._plan.calls.length, w: this._plan.when }, this._ui.tab, this._ui.demoSel, this._config, this._hass?.themes?.darkMode, this.lang]);
+    const sig = JSON.stringify([sm, this._rondoMode(), this._config.glass ? 0 : JSON.stringify(this._glass()), this._plansSig, this._plan && { c: this._plan.calls.length, w: this._plan.when }, this._ui.tab, this._ui.demoSel, this._config, this._hass?.themes?.darkMode, this.lang]);
     if (sig === this._sig) { this._updateLive(m, live); return; }
     this._sig = sig;
     this._render(m);
@@ -3866,13 +3901,16 @@ class HomeConnectCard extends HTMLElement {
       return;
     }
     const cc = cfg.color;
-    const color = Array.isArray(cc) ? `rgb(${cc.join(",")})` : (cc || m.color || TYPE_META[m.type]?.color || TYPE_META.generic.color);
+    const rondo = this._rondoMode();
+    const color = Array.isArray(cc) ? `rgb(${cc.join(",")})` : (cc || m.color || (rondo && RONDO_COLORS[m.type]) || TYPE_META[m.type]?.color || TYPE_META.generic.color);
     const hide = new Set(cfg.hide || []);
     const glass = this._glass();
     this._glassNow = glass;
     const glowOn = glass?.style === "glow" && (m.running || ["run", "pause", "delayedstart", "actionrequired", "cleaning", "heat", "cool"].includes(m.status) || (["climate", "humidifier", "fan"].includes(m.profile) && m.status === "run")) ? hcRgb(color) : null;
     const vp = m.profile === "vehicle" || m.profile === "printer";
-    let html = `<style>${STYLE}${vp ? VP_STYLE : ""}:host{--hc-accent:${esc(color)}}</style>`;
+    const rr = rondo ? RONDO_R[globalThis.__rondoSettings?.all?.corners] ?? 28 : null;
+    this.toggleAttribute("rondo", rondo);
+    let html = `<style>${STYLE}${vp ? VP_STYLE : ""}${rondo ? RONDO_STYLE : ""}:host{--hc-accent:${esc(color)}${rondo ? `;--bubble-border-radius:${rr}px;--bubble-button-border-radius:${rr}px;--hc-radius:${rr}px` : ""}}</style>`;
     if (cfg.layout === "compact") {
       html += vp ? this._vpCompact(m, T) : this._compact(m, T);
     } else if (vp) {
@@ -4865,6 +4903,16 @@ class HomeConnectCard extends HTMLElement {
     document.addEventListener("keydown", onKey);
     document.body.appendChild(ov);
   }
+  /** Rondo-Stil? „look“: auto (Standard), rondo oder bubble. */
+  _rondoMode() {
+    const l = this._config?.look;
+    if (l === "rondo") return true;
+    if (l === "bubble") return false;
+    if (!this.isConnected) return this._rondoLast ?? false;
+    const v = hcRondoAround(this);
+    if (v != null) this._rondoLast = v;
+    return this._rondoLast ?? false;
+  }
   _action(act, el) {
     const m = this._m; if (!m) return;
     if ((m.profile === "vehicle" || m.profile === "printer") && this._vpAction(act, el)) return;
@@ -5338,6 +5386,7 @@ class HomeConnectCardEditor extends HTMLElement {
       { name: "hide", selector: { select: { multiple: true, mode: "list", options: MODULES.map((m) => ({ value: m, label: T[`m_${m}`] || m })) } } },
       { name: "extra_entities", selector: { entity: { multiple: true } } },
       { name: "extra_devices", selector: { device: { multiple: true } } },
+      { name: "look", selector: { select: { mode: "dropdown", options: ["auto", "rondo", "bubble"].map((v) => ({ value: v, label: T[`lk_${v}`] })) } } },
       { name: "hybrid_fill", selector: { select: { mode: "dropdown", options: ["icons", "split", "stack", "sides", "bar", "range"].map((v) => ({ value: v, label: T[`hf_${v}`] })) } } },
       { name: "tank_size", selector: { number: { min: 0, max: 200, step: 1, mode: "box", unit_of_measurement: "l" } } },
       { name: "picture", selector: { text: {} } },
@@ -5350,7 +5399,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, design: HA_DESIGN.NAMES[this.lang].label, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, hybrid_fill: T.e_hfill, tank_size: T.e_tank, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, design: HA_DESIGN.NAMES[this.lang].label, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, look: T.e_look, hybrid_fill: T.e_hfill, tank_size: T.e_tank, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
@@ -5863,7 +5912,7 @@ Object.assign(HomeConnectCard.prototype, {
   // Füllstand als Hintergrund: E-Auto = Akku, Verbrenner = Tank, Hybrid geteilt (hybrid_fill)
   // Füllstand als Hintergrund: volle Farbe, Rest leicht eingefärbt. E-Auto = Akku, Verbrenner = Tank, Hybrid geteilt (hybrid_fill)
   _vpCarFill(m) {
-    const G = "var(--hc-accent)", A = VP_FUEL, R = VP_LOW;
+    const rd = this._rondoMode(), G = "var(--hc-accent)", A = rd ? RONDO_COLORS.fuel : VP_FUEL, R = rd ? RONDO_COLORS.low : VP_LOW;
     const cl = (v) => Math.max(0, Math.min(100, v || 0));
     const fc = (v) => (v != null && v < 15 ? R : A);
     const rest = (c) => `color-mix(in srgb,${c} 18%,transparent)`;
@@ -5890,7 +5939,7 @@ Object.assign(HomeConnectCard.prototype, {
   },
   // Druckfortschritt als Hintergrund in derselben Art
   _vpPrintFill(m) {
-    const c = m.pstatus === "pause" ? VP_FUEL : "var(--hc-accent)";
+    const c = m.pstatus === "pause" ? (this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL) : "var(--hc-accent)";
     return `<div class="vf" style="width:100%;background:color-mix(in srgb,${c} 18%,transparent)"></div><div class="vf hc-pb" style="width:${Math.max(0, Math.min(100, m.progress))}%;background:${c}"></div>`;
   },
   _vpCompactRight(m, T) {
@@ -5964,7 +6013,7 @@ Object.assign(HomeConnectCard.prototype, {
       return `<div class="box"><div class="hero"><div class="ring">${this._vpRing(m.ringPct, col)}<div class="inner ${m.running && ps !== "pause" ? "" : "paused"}" style="display:grid;place-items:center">${inner}</div></div><div class="info">${info.join("")}</div></div>${temps ? `<div class="vgrid">${temps}</div>` : ""}</div>`;
     }
     // Fahrzeug
-    const G = "var(--hc-ok)", A = VP_FUEL;
+    const G = "var(--hc-ok)", A = this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL;
     const ice = m.drive === "ice", phev = m.drive === "phev";
     const outer = ice ? m.fuel : m.soc;
     const ring = this._vpRing(outer, ice ? A : color, { p2: phev && m.fuel != null ? m.fuel : null, col2: A, target: !ice && m.target != null && m.target < 100 ? m.target : null });

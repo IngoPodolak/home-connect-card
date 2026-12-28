@@ -1,4 +1,5 @@
-## Frosted glass without the constant load
+## Rondo or Bubble Card
 
-- With the "Frosted Glass" design, every tile used to blur the background on its own, all the time. All tiles now share one background image that is blurred once. It looks the same and scrolling is smoother.
-- Popups and menus keep the real blur. Browsers that cannot do this keep the previous behaviour.
+- New option `look`: `auto` (default), `rondo` or `bubble`.
+- Automatic: inside Rondo, or when Rondo is in the same view, the card uses Rondo's colors, its corner setting (round, soft, square), the device color in the symbol circle and fading text instead of "…". Everywhere else it stays as before, in Bubble Card style.
+- Designs (OLED, frosted glass …) are still switched centrally as before.
