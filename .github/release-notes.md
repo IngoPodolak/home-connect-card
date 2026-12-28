@@ -1,11 +1,8 @@
-## 1.30.0
+## 1.30.1
 
-### Car map
-- New calmer map look: grey instead of colour, so it no longer clashes with the ring colours. Six styles via `map_style` (editor: "Map style"), default 2.
-- The fade at the top, bottom and left now works on every background, including glass and transparent designs.
-- New glass marker with a new car symbol and a gentle animation; the navigation button is glass with a coloured arrow instead of a bright fill.
-- Smooth morph between the normal and the large map (values fade out, car glides to the centre, navigation fades in).
-- In the large map a dotted line leads from home to the car; the map zooms out so home stays visible.
+### Charging at the wallbox (car)
+- New options `charge_start`, `charge_stop`, `charge_plug` and `charge_running`: the car view gets a button that starts or stops charging at your wallbox with a script, button or switch. It asks first, only appears while a car is plugged in and turns into "Stop charging" during a session.
+- With `charge_cheap`, `charge_planned` and `charge_plan` a second button "When cheap" plans charging for cheap hours and shows the planned start.
 
-### Car pop-up
-- New car symbol in the large ring; if the car provides a picture it is shown instead (falls back to the symbol if it cannot load).
+### Car map (from 1.30.0)
+- Calmer grey map with six styles (`map_style`, default 2), fade that works on every background, glass marker with a new car symbol, smooth morph into the large map with a dotted line from home.

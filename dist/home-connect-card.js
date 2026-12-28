@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.30.0";
+const HC_VERSION = "1.30.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3094,7 +3094,7 @@ const VP_I18N = {
     v_range: "Reichweite", v_range_total: "Reichweite gesamt", v_battery: "Akku", v_tank: "Tank", v_odo: "Kilometerstand", v_target: "Ziel", v_charging: "Lädt", v_charge_done: "Fertig um", v_plugged: "Stecker verbunden",
     v_locked: "Verriegelt", v_unlocked: "Entriegelt", v_lock: "Verriegeln", v_unlock: "Entriegeln", v_doors_closed: "Türen zu", v_windows_closed: "Fenster zu", v_trunk_closed: "Kofferraum zu", v_hood_closed: "Motorhaube zu", v_roof_closed: "Dach zu",
     v_open: "{p} offen", v_p_door: "Tür", v_p_fl: "Fahrertür", v_p_fr: "Beifahrertür", v_p_rl: "Tür hinten links", v_p_rr: "Tür hinten rechts", v_p_window: "Fenster", v_p_trunk: "Kofferraum", v_p_hood: "Motorhaube", v_p_roof: "Dach", v_n_open: "{n} Öffnungen offen",
-    v_climate: "Klima", v_climate_on: "Klima läuft", v_charge_start: "Laden", v_charge_stop: "Laden stoppen", v_map: "Karte", v_navigate: "Navigation", v_away: "Unterwegs", v_location: "Standort",
+    v_climate: "Klima", v_climate_on: "Klima läuft", v_charge_start: "Laden", v_charge_stop: "Laden stoppen", v_wb_start: "Jetzt laden", v_wb_cheap: "Wenn günstig", v_wb_from: "Ab {t}", v_wb_plans: "Wird geplant …", v_wb_soon: "Günstiges Laden ist geplant", e_wb_cheap: "Lädt, wenn der Strom günstig ist", e_wb_planned: "Meldet, dass günstiges Laden geplant ist", e_wb_plan: "Geplanter Start", v_wb_stop: "Laden beenden", v_wb_ask: "Jetzt laden?", v_wb_ask_t: "Das Laden beginnt sofort, unabhängig vom Strompreis.", v_wb_end: "Laden beenden?", v_wb_end_t: "Der Ladevorgang an der Wallbox wird beendet.", v_wb_go: "Wallbox startet …", v_wb_halt: "Wallbox beendet …", e_wb: "Laden an der Wallbox (Auto)", e_wb_start: "Startet das Laden", e_wb_stop: "Beendet das Laden", e_wb_plug: "Meldet, dass ein Auto steckt", e_wb_run: "Läuft gerade (an/aus oder Dauer)", v_map: "Karte", v_navigate: "Navigation", v_away: "Unterwegs", v_location: "Standort",
     v_power: "Leistung", v_outside: "Außen", v_cons: "Verbrauch", v_oil: "Ölstand", v_tire: "Reifen", v_service: "Service", v_inspection: "Inspektion", v_oilchange: "Ölwechsel", v_hu: "HU / AU", v_service_gen: "Wartung",
     v_due_in: "in {d} Tagen", v_due_over: "seit {d} Tagen überfällig", v_due_km: "in {k} km", v_overdue: "fällig", v_today: "heute", v_more: "Weitere Aktionen", v_charge_target: "Ladeziel", v_ready: "Bereit",
     p_printing: "Druckt", p_prepare: "Vorbereiten", p_paused: "Pausiert", p_finished: "Fertig", p_error: "Fehler", p_idle: "Bereit", p_offline: "Offline", p_layer: "Schicht", p_last: "Letzter Druck", p_duration: "Dauer", p_material: "Material",
@@ -3106,7 +3106,7 @@ const VP_I18N = {
     v_range: "Range", v_range_total: "Total range", v_battery: "Battery", v_tank: "Fuel", v_odo: "Odometer", v_target: "Target", v_charging: "Charging", v_charge_done: "Done at", v_plugged: "Plugged in",
     v_locked: "Locked", v_unlocked: "Unlocked", v_lock: "Lock", v_unlock: "Unlock", v_doors_closed: "Doors closed", v_windows_closed: "Windows closed", v_trunk_closed: "Trunk closed", v_hood_closed: "Hood closed", v_roof_closed: "Roof closed",
     v_open: "{p} open", v_p_door: "Door", v_p_fl: "Driver door", v_p_fr: "Passenger door", v_p_rl: "Rear left door", v_p_rr: "Rear right door", v_p_window: "Window", v_p_trunk: "Trunk", v_p_hood: "Hood", v_p_roof: "Roof", v_n_open: "{n} openings open",
-    v_climate: "Climate", v_climate_on: "Climate on", v_charge_start: "Charge", v_charge_stop: "Stop charging", v_map: "Map", v_navigate: "Navigate", v_away: "Away", v_location: "Location",
+    v_climate: "Climate", v_climate_on: "Climate on", v_charge_start: "Charge", v_charge_stop: "Stop charging", v_wb_start: "Charge now", v_wb_cheap: "When cheap", v_wb_from: "From {t}", v_wb_plans: "Planning …", v_wb_soon: "Cheap charging is planned", e_wb_cheap: "Charges when electricity is cheap", e_wb_planned: "Reports that cheap charging is planned", e_wb_plan: "Planned start", v_wb_stop: "Stop charging", v_wb_ask: "Charge now?", v_wb_ask_t: "Charging starts right away, whatever the electricity price.", v_wb_end: "Stop charging?", v_wb_end_t: "The charging session at the wallbox will be ended.", v_wb_go: "Wallbox is starting …", v_wb_halt: "Wallbox is stopping …", e_wb: "Charging at the wallbox (car)", e_wb_start: "Starts charging", e_wb_stop: "Stops charging", e_wb_plug: "Reports that a car is plugged in", e_wb_run: "Running now (on/off or duration)", v_map: "Map", v_navigate: "Navigate", v_away: "Away", v_location: "Location",
     v_power: "Power", v_outside: "Outside", v_cons: "Consumption", v_oil: "Oil level", v_tire: "Tyres", v_service: "Service", v_inspection: "Inspection", v_oilchange: "Oil change", v_hu: "MOT", v_service_gen: "Maintenance",
     v_due_in: "in {d} days", v_due_over: "{d} days overdue", v_due_km: "in {k} km", v_overdue: "due", v_today: "today", v_more: "More actions", v_charge_target: "Charge target", v_ready: "Ready",
     p_printing: "Printing", p_prepare: "Preparing", p_paused: "Paused", p_finished: "Finished", p_error: "Error", p_idle: "Ready", p_offline: "Offline", p_layer: "Layer", p_last: "Last print", p_duration: "Duration", p_material: "Material",
@@ -3171,6 +3171,9 @@ function vpCtx(g) {
     pickAll: (fn) => { const r = own.filter((x) => !used.has(x.eid) && x.st && fn(x)); r.forEach((x) => used.add(x.eid)); return r; },
   };
 }
+// Zustand als ja/nein: Zahlen gelten ab „mehr als min“ (Ladedauer über 0, Fahrzeugstatus ab 2). Unbekannt bleibt unbekannt.
+const vpOn = (hass, id, min) => { const s = id ? hass.states[id]?.state : null; if (s == null || BAD.has(s)) return null; const n = Number(s); return isNaN(n) ? /^(on|true|charging|connected|plugged.*|occupied|preparing|finishing|suspended.*|laden|lädt|verbunden|angesteckt)$/i.test(s) : n > min; };
+const vpUsable = (hass, id) => !!id && !!hass.states[id] && hass.states[id].state !== "unavailable";
 const vpNum = (e) => { const v = parseFloat(e?.st?.state); return e?.avail && !isNaN(v) ? v : null; };
 const vpUnit = (e) => String(e?.st?.attributes?.unit_of_measurement || "").trim();
 const vpDc = (e) => e?.st?.attributes?.device_class || "";
@@ -3283,6 +3286,15 @@ function buildVehicleModel(hass, g, cfg, lang) {
   if (tgt?.domain === "number" && tgt.avail) m.targetCtl = { entity: tgt.eid, min: +tgt.st.attributes.min || 0, max: +tgt.st.attributes.max || 100, step: +tgt.st.attributes.step || 5 };
   const chSw = pick((e) => e.domain === "switch" && /charg|lade/.test(e.k) && !/limit|port|flap|klappe|plug|stecker|socket/.test(e.k));
   if (chSw) m.chargeSw = { entity: chSw.eid, on: chSw.st.state === "on", avail: chSw.avail };
+  // Eigene Tasten für die Wallbox, zum Beispiel Skripte. Läuft ein Vorgang, wird aus Starten Beenden.
+  if (cfg.charge_start || cfg.charge_stop || cfg.charge_cheap) {
+    const run = vpOn(hass, cfg.charge_running, 0) ?? m.charging, plug = run || (vpOn(hass, cfg.charge_plug, 1) ?? m.plugged);
+    m.wallbox = { run, plug, act: run ? (vpUsable(hass, cfg.charge_stop) ? "stop" : null) : plug && vpUsable(hass, cfg.charge_start) ? "start" : null };
+    if (!run && plug && vpUsable(hass, cfg.charge_cheap)) {
+      const at = Date.parse(String(hass.states[cfg.charge_plan]?.state || "").replace(" ", "T")), on = !!vpOn(hass, cfg.charge_planned, 0);
+      m.wallbox.cheap = { on, at: on && at > Date.now() - 6e5 ? at : null };
+    }
+  }
   // Schloss
   const lk = pick((e) => e.domain === "lock" && !/charg|port|flap|klappe|cable|kabel/.test(e.k));
   if (lk) m.lock = { entity: lk.eid, ctl: lk.avail, state: lk.st.state === "locked" ? "locked" : ["unlocked", "open"].includes(lk.st.state) ? "unlocked" : null };
@@ -3961,7 +3973,7 @@ class HomeConnectCard extends HTMLElement {
     this._m = m;
     if (!this._config.demo && this._hass) {
       const g = this._group();
-      this._watch = g ? g.entities.map((e) => e.eid) : [];
+      this._watch = g ? [...g.entities.map((e) => e.eid), ...["charge_start", "charge_stop", "charge_plug", "charge_running", "charge_cheap", "charge_planned", "charge_plan"].map((k) => this._config[k]).filter(Boolean)] : [];
       this._watchStates = Object.fromEntries(this._watch.map((id) => [id, this._hass.states[id]]));
       this._watchDev = this._hass.devices; this._watchEnt = this._hass.entities;
     }
@@ -5507,6 +5519,11 @@ class HomeConnectCardEditor extends HTMLElement {
       { name: "tank_size", selector: { number: { min: 0, max: 200, step: 1, mode: "box", unit_of_measurement: "l" } } },
       { name: "picture", selector: { text: {} } },
       { name: "map_style", selector: { select: { mode: "dropdown", options: [1, 2, 3, 4, 5, 6].map((v) => ({ value: String(v), label: T[`mst_${v}`] })) } } },
+      { name: "wallbox", type: "expandable", flatten: true, title: T.e_wb, schema: [
+        ["charge_start", ["script", "button", "input_button", "switch"]], ["charge_stop", ["script", "button", "input_button", "switch"]],
+        ["charge_plug", ["binary_sensor", "sensor"]], ["charge_running", ["binary_sensor", "sensor", "switch"]],
+        ["charge_cheap", ["script", "button", "input_button", "switch", "input_boolean"]], ["charge_planned", ["binary_sensor", "input_boolean", "switch"]], ["charge_plan", ["input_datetime", "sensor", "datetime"]],
+      ].map(([n, d]) => ({ name: n, selector: { entity: { domain: d } } })) },
       { name: "entities", type: "expandable", title: T.e_roles, schema: [
         ["camera", "camera"], ["battery", "sensor"], ["error", "sensor"], ["op", "sensor"], ["remaining", "sensor"], ["progress", "sensor"],
         ["selectedProg", "select"], ["power", "switch"], ["light", "light"], ["cavity", "sensor"], ["setpoint", "number"], ["duration", "number"],
@@ -5516,7 +5533,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, design: HA_DESIGN.NAMES[this.lang].label, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, look: T.e_look, hybrid_fill: T.e_hfill, tank_size: T.e_tank, picture: T.e_picture, map_style: T.e_mapstyle, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, design: HA_DESIGN.NAMES[this.lang].label, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, look: T.e_look, hybrid_fill: T.e_hfill, tank_size: T.e_tank, map_style: T.e_mapstyle, charge_start: T.e_wb_start, charge_stop: T.e_wb_stop, charge_plug: T.e_wb_plug, charge_running: T.e_wb_run, charge_cheap: T.e_wb_cheap, charge_planned: T.e_wb_planned, charge_plan: T.e_wb_plan, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
@@ -6211,7 +6228,12 @@ Object.assign(HomeConnectCard.prototype, {
     }
     if (m.lock?.entity && m.lock.ctl) b.push(`<button class="abtn" data-act="vlock">${ic(m.lock.state === "locked" ? "unlock" : "lock", 18, 2)}${esc(m.lock.state === "locked" ? T.v_unlock : T.v_lock)}</button>`);
     if (m.climate?.avail) b.push(`<button class="abtn ${m.climateOn ? "pri" : ""}" data-act="vclimate">${ic("fan", 18, 2)}${esc(T.v_climate)}</button>`);
-    if (m.chargeSw?.avail && m.drive !== "ice") b.push(`<button class="abtn ${m.chargeSw.on ? "pri" : ""}" data-act="vcharge">${ic(m.chargeSw.on ? "stop" : "bolt", 18, 2)}${esc(m.chargeSw.on ? T.v_charge_stop : T.v_charge_start)}</button>`);
+    if (m.wallbox) {
+      const w = m.wallbox, on = w.cheap?.on, time = (x) => { const d = new Date(x), o = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return `${o ? `${d.toLocaleDateString(this.lang === "de" ? "de-DE" : "en-US", { weekday: "short" })} ` : ""}${fmtClock(d)}`; };
+      if (w.cheap) b.unshift(`<button class="abtn ${on ? "pri" : ""}" data-act="vcheap" aria-pressed="${on}">${ic(on ? "check" : "leaf", 18, 2)}${esc(w.cheap.at ? T.v_wb_from.replace("{t}", time(w.cheap.at)) : T.v_wb_cheap)}</button>`);
+      if (w.act) b.unshift(`<button class="abtn ${on ? "" : "pri"}" data-act="vwallbox">${ic(w.act === "stop" ? "stop" : "bolt", 18, 2)}${esc(w.act === "stop" ? T.v_wb_stop : T.v_wb_start)}</button>`);
+    }
+    else if (m.chargeSw?.avail && m.drive !== "ice") b.push(`<button class="abtn ${m.chargeSw.on ? "pri" : ""}" data-act="vcharge">${ic(m.chargeSw.on ? "stop" : "bolt", 18, 2)}${esc(m.chargeSw.on ? T.v_charge_stop : T.v_charge_start)}</button>`);
     const row = b.length ? `<div class="vacts">${b.slice(0, 3).join("")}</div>` : "";
     const tgt = m.targetCtl ? `<div class="box" style="gap:10px"><div class="vsec"><span class="lbl">${esc(T.v_charge_target)}</span><div class="vstep"><button class="stepbtn" data-act="vtarget" data-step="-1" aria-label="−">${ic("minus", 16, 2.2)}</button><b style="min-width:52px;text-align:center">${Math.round(m.target)} %</b><button class="stepbtn" data-act="vtarget" data-step="1" aria-label="+">${ic("plus", 16, 2.2)}</button></div></div><div class="vbar"><i style="width:${m.soc ?? 0}%;background:var(--hc-accent)"></i><span class="tg" style="left:${m.target}%"></span></div></div>` : "";
     const more = m.buttons?.length ? `<div class="vchips">${m.buttons.map((x, i) => `<button class="chip" data-act="vbtn" data-i="${i}">${ic("play", 14, 2)}${esc(x.label)}</button>`).join("")}</div>` : "";
@@ -6269,6 +6291,18 @@ Object.assign(HomeConnectCard.prototype, {
         return true;
       }
       case "vcharge": if (m.demo) return demo(); if (m.chargeSw) this._call("switch", m.chargeSw.on ? "turn_off" : "turn_on", { entity_id: m.chargeSw.entity }); return true;
+      case "vcheap": {
+        const id = this._config.charge_cheap, d = id?.split(".")[0]; if (!id) return true;
+        if (m.wallbox?.cheap?.on) { this._toast(T.v_wb_soon); return true; }
+        this._call(d, /button$/.test(d) ? "press" : "turn_on", { entity_id: id }); this._toast(T.v_wb_plans);
+        return true;
+      }
+      case "vwallbox": {
+        const stop = m.wallbox?.act === "stop", id = stop ? this._config.charge_stop : this._config.charge_start; if (!m.wallbox?.act || !id) return true;
+        this._confirm(el, { icon: stop ? "stop" : "bolt", title: stop ? T.v_wb_end : T.v_wb_ask, text: stop ? T.v_wb_end_t : T.v_wb_ask_t, ok: stop ? T.v_wb_stop : T.v_wb_start, no: T.cancel, danger: stop })
+          .then((yes) => { if (!yes || (this._wbAt && Date.now() - this._wbAt < 15000)) return; this._wbAt = Date.now(); const d = id.split(".")[0]; this._call(d, /button$/.test(d) ? "press" : stop && /^(switch|input_boolean)$/.test(d) ? "turn_off" : "turn_on", { entity_id: id }); this._toast(stop ? T.v_wb_halt : T.v_wb_go); });
+        return true;
+      }
       case "vtarget": {
         if (m.demo) return demo();
         const c = m.targetCtl; if (!c) return true;
