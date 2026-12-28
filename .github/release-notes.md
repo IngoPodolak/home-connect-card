@@ -1,4 +1,11 @@
-## Fix: map without API key
+## 1.30.0
 
-- The map in the car pop-up now loads its tiles through Home Assistant's own tile proxy, like the built-in HA map (OpenStreetMap, no API key). If that is not available, tiles come straight from OpenStreetMap.
-- Dark designs show the map darkened, OLED and smart mirror even darker.
+### Car map
+- New calmer map look: grey instead of colour, so it no longer clashes with the ring colours. Six styles via `map_style` (editor: "Map style"), default 2.
+- The fade at the top, bottom and left now works on every background, including glass and transparent designs.
+- New glass marker with a new car symbol and a gentle animation; the navigation button is glass with a coloured arrow instead of a bright fill.
+- Smooth morph between the normal and the large map (values fade out, car glides to the centre, navigation fades in).
+- In the large map a dotted line leads from home to the car; the map zooms out so home stays visible.
+
+### Car pop-up
+- New car symbol in the large ring; if the car provides a picture it is shown instead (falls back to the symbol if it cannot load).

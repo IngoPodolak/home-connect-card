@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.29.1";
+const HC_VERSION = "1.30.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3090,7 +3090,7 @@ const MODULES = ["banner", "hero", "actions", "camera", "graph", "programs", "co
 /* ================= Fahrzeuge & 3D-Drucker (markenoffen) ================= */
 const VP_I18N = {
   de: {
-    t_car: "Auto", t_printer3d: "3D-Drucker", e_look: "Stil der Karte", lk_auto: "Automatisch (Rondo oder Bubble Card)", lk_rondo: "Rondo", lk_bubble: "Bubble Card", e_hfill: "Hybrid: Füllstand in der Kachel", hf_icons: "Hälften mit Symbol und Prozent", hf_split: "Hälften nebeneinander", hf_stack: "Zwei Streifen übereinander", hf_sides: "Akku von links, Tank von rechts", hf_bar: "Geteilter Balken unten", hf_range: "Anteil nach Reichweite", e_xdev: "Weitere Geräte (z. B. zweite Integration fürs selbe Auto)", e_tank: "Tankgröße in Litern (falls nur Liter gemeldet werden)", e_picture: "Bild (URL, optional)",
+    t_car: "Auto", t_printer3d: "3D-Drucker", e_look: "Stil der Karte", lk_auto: "Automatisch (Rondo oder Bubble Card)", lk_rondo: "Rondo", lk_bubble: "Bubble Card", e_hfill: "Hybrid: Füllstand in der Kachel", hf_icons: "Hälften mit Symbol und Prozent", hf_split: "Hälften nebeneinander", hf_stack: "Zwei Streifen übereinander", hf_sides: "Akku von links, Tank von rechts", hf_bar: "Geteilter Balken unten", hf_range: "Anteil nach Reichweite", e_xdev: "Weitere Geräte (z. B. zweite Integration fürs selbe Auto)", e_tank: "Tankgröße in Litern (falls nur Liter gemeldet werden)", e_picture: "Bild (URL, optional)", e_mapstyle: "Kartenstil (Auto)", mst_1: "1 · Grau", mst_2: "2 · Grau, dunkler (Standard)", mst_3: "3 · Grau, in Gerätefarbe getönt", mst_4: "4 · Nur Straßenlinien", mst_5: "5 · Weich unscharf, groß scharf", mst_6: "6 · Karte nur rechts",
     v_range: "Reichweite", v_range_total: "Reichweite gesamt", v_battery: "Akku", v_tank: "Tank", v_odo: "Kilometerstand", v_target: "Ziel", v_charging: "Lädt", v_charge_done: "Fertig um", v_plugged: "Stecker verbunden",
     v_locked: "Verriegelt", v_unlocked: "Entriegelt", v_lock: "Verriegeln", v_unlock: "Entriegeln", v_doors_closed: "Türen zu", v_windows_closed: "Fenster zu", v_trunk_closed: "Kofferraum zu", v_hood_closed: "Motorhaube zu", v_roof_closed: "Dach zu",
     v_open: "{p} offen", v_p_door: "Tür", v_p_fl: "Fahrertür", v_p_fr: "Beifahrertür", v_p_rl: "Tür hinten links", v_p_rr: "Tür hinten rechts", v_p_window: "Fenster", v_p_trunk: "Kofferraum", v_p_hood: "Motorhaube", v_p_roof: "Dach", v_n_open: "{n} Öffnungen offen",
@@ -3102,7 +3102,7 @@ const VP_I18N = {
     p_stop_title: "Druck wirklich abbrechen?", p_stop_text: "„{p}“ wird abgebrochen und kann nicht fortgesetzt werden.", p_keep: "Weiterdrucken", p_error_t: "Drucker meldet einen Fehler", p_error_d: "Bitte am Drucker prüfen.", p_left: "linke Düse", p_right: "rechte Düse", p_hours: "Betriebsstunden",
   },
   en: {
-    t_car: "Car", t_printer3d: "3D printer", e_look: "Card style", lk_auto: "Automatic (Rondo or Bubble Card)", lk_rondo: "Rondo", lk_bubble: "Bubble Card", e_hfill: "Hybrid: fill level in the tile", hf_icons: "Halves with icon and percent", hf_split: "Halves side by side", hf_stack: "Two stripes stacked", hf_sides: "Battery from left, fuel from right", hf_bar: "Split bar at the bottom", hf_range: "Share by range", e_xdev: "More devices (e.g. a second integration for the same car)", e_tank: "Tank size in litres (if only litres are reported)", e_picture: "Picture (URL, optional)",
+    t_car: "Car", t_printer3d: "3D printer", e_look: "Card style", lk_auto: "Automatic (Rondo or Bubble Card)", lk_rondo: "Rondo", lk_bubble: "Bubble Card", e_hfill: "Hybrid: fill level in the tile", hf_icons: "Halves with icon and percent", hf_split: "Halves side by side", hf_stack: "Two stripes stacked", hf_sides: "Battery from left, fuel from right", hf_bar: "Split bar at the bottom", hf_range: "Share by range", e_xdev: "More devices (e.g. a second integration for the same car)", e_tank: "Tank size in litres (if only litres are reported)", e_picture: "Picture (URL, optional)", e_mapstyle: "Map style (car)", mst_1: "1 · Grey", mst_2: "2 · Grey, darker (default)", mst_3: "3 · Grey, tinted in device colour", mst_4: "4 · Street lines only", mst_5: "5 · Soft blur, sharp when big", mst_6: "6 · Map on the right only",
     v_range: "Range", v_range_total: "Total range", v_battery: "Battery", v_tank: "Fuel", v_odo: "Odometer", v_target: "Target", v_charging: "Charging", v_charge_done: "Done at", v_plugged: "Plugged in",
     v_locked: "Locked", v_unlocked: "Unlocked", v_lock: "Lock", v_unlock: "Unlock", v_doors_closed: "Doors closed", v_windows_closed: "Windows closed", v_trunk_closed: "Trunk closed", v_hood_closed: "Hood closed", v_roof_closed: "Roof closed",
     v_open: "{p} open", v_p_door: "Door", v_p_fl: "Driver door", v_p_fr: "Passenger door", v_p_rl: "Rear left door", v_p_rr: "Rear right door", v_p_window: "Window", v_p_trunk: "Trunk", v_p_hood: "Hood", v_p_roof: "Roof", v_n_open: "{n} openings open",
@@ -3190,7 +3190,8 @@ function vpTileToken(hass, done) {
   if (done) vpTiles.wait.add(done);
   if (!vpTiles.busy && !vpTiles.none && hass?.connection) {
     vpTiles.busy = true;
-    hass.connection.sendMessagePromise({ type: "map_tiles/access_token" })
+    let pr; try { pr = hass.connection.sendMessagePromise({ type: "map_tiles/access_token" }); } catch (e) { pr = Promise.reject(e); }
+    pr
       .then((r) => { vpTiles.tok = r?.token || null; vpTiles.at = Date.now(); if (!vpTiles.tok) vpTiles.none = true; })
       .catch(() => { vpTiles.none = true; })
       .finally(() => { vpTiles.busy = false; const w = [...vpTiles.wait]; vpTiles.wait.clear(); w.forEach((f) => f()); });
@@ -3200,6 +3201,13 @@ function vpTileToken(hass, done) {
 function vpTileUrl(hass, z, x, y) {
   if (vpTiles.tok) return `${hass?.auth?.data?.hassUrl || ""}/api/map_tiles/raster/${z}/${x}/${y}.png?token=${encodeURIComponent(vpTiles.tok)}`;
   return vpTiles.none ? `https://tile.openstreetmap.org/${z}/${x}/${y}.png` : null;
+}
+function vpPx(lat, lon, z) { const n = 2 ** z, lr = (lat * Math.PI) / 180; return [((lon + 180) / 360) * n * 256, ((1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2) * n * 256]; }
+// Neues Auto-Symbol (Seitenansicht, flach): für die Kartenmarkierung und den großen Kreis
+const VP_CAR_D = "M45 17.5H41.5A4.5 4.5 0 0 0 32.5 17.5H15.5A4.5 4.5 0 0 0 6.5 17.5H4Q3 17.5 3 16.5V14.6Q3 12.9 5 12.5L12.8 11.1 18.4 6.7Q19.9 5.4 22.4 5.4H31Q33.8 5.4 35.6 7.2L39.4 11 43.5 11.8Q45 12.1 45 13.8Z";
+const VP_CAR_W = "M19.6 10.6 22.1 7.6Q22.8 6.8 24 6.8H27.6V10.6ZM29.2 6.8H31Q32.8 6.8 34 8L36.6 10.6H29.2Z";
+function vpCarGlyph(size, col = "currentColor") {
+  return `<svg class="vglyph" width="${size}" height="${Math.round(size / 2)}" viewBox="2 2 44 22" aria-hidden="true"><path d="${VP_CAR_D}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/><path d="${VP_CAR_W}" fill="${col}" fill-opacity=".55"/><circle class="vwh" cx="11" cy="17.5" r="3.1" fill="none" stroke="${col}" stroke-width="1.8"/><circle class="vwh" cx="37" cy="17.5" r="3.1" fill="none" stroke="${col}" stroke-width="1.8"/></svg>`;
 }
 function vpMapTiles(lat, lon, z, hass, cx) {
   const n = 2 ** z, X = ((lon + 180) / 360) * n * 256, lr = (lat * Math.PI) / 180, Y = ((1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2) * n * 256;
@@ -3314,7 +3322,7 @@ function buildVehicleModel(hass, g, cfg, lang) {
     if (la != null && lo != null) m.loc = { ...(m.loc || {}), name: m.loc?.name ?? null, lat: la, lon: lo };
   }
   const zh = hass.states["zone.home"]?.attributes;
-  if (m.loc?.lat != null && zh?.latitude != null) m.loc.homeKm = vpDist(m.loc.lat, m.loc.lon, zh.latitude, zh.longitude);
+  if (m.loc?.lat != null && zh?.latitude != null) { m.loc.homeKm = vpDist(m.loc.lat, m.loc.lon, zh.latitude, zh.longitude); m.loc.home = { lat: zh.latitude, lon: zh.longitude }; }
   const img = pick((e) => e.domain === "image" && e.avail && e.st.attributes.entity_picture && !/qr|map|karte/.test(e.k));
   m.picture = cfg.picture || img?.st.attributes.entity_picture || null;
   // Kacheln
@@ -3552,13 +3560,11 @@ function vpTopView(opens, col) {
 }
 function vpCarArt(col, m) {
   return `<svg viewBox="0 0 120 120" aria-hidden="true">
-  <path d="M14 74 L22 56 Q26 48 36 47 L50 46 Q56 36 66 34 L82 34 Q92 34 98 44 L104 54 Q110 56 110 64 L110 74 Z" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M54 47 Q60 39 67 38 L80 38 Q88 38 92 46 L94 50 Z" fill="${col}" fill-opacity=".3"/>
-  <circle cx="34" cy="76" r="10" fill="var(--hc-card)" stroke="${col}" stroke-width="3"/><circle cx="90" cy="76" r="10" fill="var(--hc-card)" stroke="${col}" stroke-width="3"/>
-  <circle cx="34" cy="76" r="3.5" fill="${col}"/><circle cx="90" cy="76" r="3.5" fill="${col}"/>
-  ${m.charging ? `<path class="vbolt" d="M64 50 53 66h8l-2 11 11-16h-8z" fill="#ffd24a" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/>` : ""}
-  ${m.plugged && m.drive !== "ice" ? `<path d="M110 62 Q118 62 118 72 L118 100" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="3 4"/>` : ""}
-  ${m.climateOn ? `<path class="vair" d="M44 24q4-5 0-10M60 22q4-5 0-10M76 24q4-5 0-10" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : ""}
+  <g transform="translate(5 30) scale(2.5)"><path d="${VP_CAR_D}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/><path d="${VP_CAR_W}" fill="${col}" fill-opacity=".38"/>
+  <circle cx="11" cy="17.5" r="3.4" fill="var(--hc-card)" stroke="${col}" stroke-width="1.2"/><circle cx="37" cy="17.5" r="3.4" fill="var(--hc-card)" stroke="${col}" stroke-width="1.2"/><circle cx="11" cy="17.5" r="1.2" fill="${col}"/><circle cx="37" cy="17.5" r="1.2" fill="${col}"/></g>
+  ${m.charging ? `<path class="vbolt" d="M64 52 53 68h8l-2 11 11-16h-8z" fill="#ffd24a" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/>` : ""}
+  ${m.plugged && m.drive !== "ice" ? `<path d="M112 66 Q118 66 118 76 L118 100" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="3 4"/>` : ""}
+  ${m.climateOn ? `<path class="vair" d="M44 30q4-5 0-10M60 28q4-5 0-10M76 30q4-5 0-10" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : ""}
   </svg>`;
 }
 function vpPrinterArt(col, pct) {
@@ -3628,29 +3634,61 @@ const VP_STYLE = `
 .vstep{display:flex;align-items:center;gap:6px}
 .vcover{width:104px;height:104px;margin:8px;border-radius:50%;object-fit:cover;display:block;background:var(--hc-s1)}
 .vpic{width:120px;height:120px;object-fit:contain;display:block}
-.vmapbox{position:relative;overflow:hidden;min-height:230px;transition:min-height .35s ease}
-.vmapbox.big{min-height:330px}
-.vmap{position:absolute;inset:0;overflow:hidden}
+.vmapwrap{display:flex;flex-direction:column;gap:inherit}
+.vmapbox{position:relative;overflow:hidden;min-height:230px;transition:min-height .45s cubic-bezier(.65,0,.35,1)}
+.vmapwrap.big .vmapbox{min-height:330px}
+.vmapw,.vmaph{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.vmapw{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 72%,transparent 100%)}
+.vmaph{-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 15%,#000 34%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 15%,#000 34%,#000 100%);-webkit-mask-size:200% 100%;mask-size:200% 100%;-webkit-mask-position:0 0;mask-position:0 0;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:-webkit-mask-position .45s cubic-bezier(.65,0,.35,1),mask-position .45s cubic-bezier(.65,0,.35,1)}
+.ms6 .vmaph{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 21%,#000 39%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,transparent 21%,#000 39%,#000 100%)}
+.vmapwrap.big .vmaph{-webkit-mask-position:100% 0;mask-position:100% 0}
+.vmap{position:absolute;inset:0;transform-origin:76% 50%;transition:transform .45s cubic-bezier(.65,0,.35,1),filter .45s}
+.vmapwrap.big .vmap{transform:translateX(-26%) scale(var(--vs,1.22))}
 .vmap img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
-.vmapbox:not(.bright) .vmap img{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.55)}
-.vmapbox.black .vmap img{filter:invert(1) hue-rotate(180deg) brightness(.62) contrast(1.05) saturate(.4)}
-.vmapbox.bright .vmap img{filter:saturate(.75)}
-.vfade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--hc-card) 0%,transparent 30%,transparent 68%,var(--hc-card) 100%)}
-.vmapbox:not(.big) .vfade{background:linear-gradient(180deg,var(--hc-card) 0%,transparent 30%,transparent 68%,var(--hc-card) 100%),linear-gradient(90deg,var(--hc-card) 0%,color-mix(in srgb,var(--hc-card) 80%,transparent) 42%,transparent 70%)}
-.vmk{position:absolute;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;pointer-events:none}
-.vmk i{position:absolute;inset:-18px;border-radius:50%;background:color-mix(in srgb,var(--hc-accent) 22%,transparent);border:1px solid color-mix(in srgb,var(--hc-accent) 45%,transparent);animation:vping 2.4s ease-out infinite}
-.vmk b{position:absolute;inset:0;border-radius:50%;background:var(--hc-accent);border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-@keyframes vping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.vtint{position:absolute;inset:0;background:var(--hc-accent);mix-blend-mode:color;opacity:0}
+.ms3 .vtint{opacity:.32}
+.vmapbox .vmap img{filter:invert(1) grayscale(1) brightness(.72) contrast(.95)}
+.ms2 .vmap img,.ms3 .vmap img{filter:invert(1) grayscale(1) brightness(.52) contrast(1.02)}
+.ms4 .vmap img{filter:invert(1) grayscale(1) brightness(.9) contrast(1.6)}.ms4 .vmap{opacity:.45}
+.ms5 .vmap img{filter:invert(1) grayscale(1) brightness(.6) contrast(1)}.ms5:not(.big) .vmap{filter:blur(1.4px)}
+.ms6 .vmap img{filter:invert(1) grayscale(1) brightness(.64) contrast(1)}
+.vmapbox.black .vmap{opacity:.72}.ms4 .vmapbox.black .vmap{opacity:.34}
+.vmapbox.bright .vmap img{filter:grayscale(1) contrast(.88) brightness(1.02)}
+.ms2 .vmapbox.bright .vmap,.ms3 .vmapbox.bright .vmap{opacity:.62}.ms4 .vmapbox.bright .vmap{opacity:.38}.ms4 .vmapbox.bright .vmap img{filter:grayscale(1) contrast(1.5)}
+.vmapbox.bright .vmap{opacity:.82}
+.vmk{position:absolute;left:76%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);pointer-events:none;z-index:1;transition:left .45s cubic-bezier(.65,0,.35,1)}
+.vmapwrap.big .vmk{left:50%}
+.vmk i{position:absolute;inset:-10px;border-radius:50%;background:color-mix(in srgb,var(--hc-accent) 16%,transparent);animation:vping 3s ease-out infinite}
+.vmk b{position:absolute;inset:0;border-radius:50%;background:rgba(30,31,34,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 2px color-mix(in srgb,var(--hc-accent) 68%,transparent),0 4px 12px rgba(0,0,0,.45);display:grid;place-items:center;color:var(--hc-accent)}
+.vmapbox.bright .vmk b{background:rgba(255,255,255,.88);box-shadow:0 0 0 2px color-mix(in srgb,var(--hc-accent) 75%,transparent),0 4px 12px rgba(0,0,0,.18)}
+.vmk .vglyph{animation:vdrive 2.6s ease-in-out infinite;overflow:visible}
+.vmk .vwh{transform-box:fill-box;transform-origin:center}
+@keyframes vdrive{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes vping{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.vhome{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;display:grid;place-items:center;background:rgba(30,31,34,.85);color:var(--hc-sub,#a0a6af);box-shadow:0 0 0 1.5px color-mix(in srgb,currentColor 60%,transparent);z-index:1;opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s;pointer-events:none}
+.vmapbox.bright .vhome{background:rgba(255,255,255,.9)}
+.vroute{position:absolute;left:50%;top:50%;height:3px;margin-top:-1.5px;transform-origin:0 50%;background:radial-gradient(circle,var(--hc-accent) 1.3px,transparent 1.6px) 0 50%/8px 3px repeat-x;opacity:0;clip-path:inset(0 100% 0 0);transition:opacity .3s,clip-path .5s ease;pointer-events:none}
+.vmapwrap.big .vhome{opacity:1;transform:scale(1);transition-delay:.35s}
+.vmapwrap.big .vroute{opacity:.85;clip-path:inset(0 0 0 0);transition-delay:.3s}
 .vaddr{position:relative;z-index:1;display:flex;flex-direction:column;gap:1px;max-width:70%}.vaddr b{font-size:14px}
-.vmbody{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px}
+.vbigonly{transition:opacity .3s}.vmapwrap:not(.big) .vbigonly{opacity:0}
+.vmbody{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;transform-origin:20% 50%;transition:opacity .3s ease,transform .45s cubic-bezier(.65,0,.35,1),filter .35s}
+.vmapwrap.big .vmbody{opacity:0;transform:scale(.88) translateX(-30px);filter:blur(3px);pointer-events:none}
 .vmapbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;z-index:2}
-.vmapbar .vosm{flex:1;text-align:right;font-size:9px;opacity:.55;color:var(--hc-text)}
-.vmapbtn{flex:none}
-.vnav{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:19px;background:var(--hc-accent);color:#fff;font-weight:600;font-size:14px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-.vmapbox:not(.big) .vmapbar{left:auto}
-.vmapbox:not(.big) .vosm{display:none}
-.vmapbox:not(.big) .vmbody{padding-bottom:28px}
-@media (prefers-reduced-motion:reduce){.vmk i{animation:none}}
+.vmapbar .vosm{flex:1;text-align:right;font-size:9px;opacity:.55;color:var(--hc-text);transition:opacity .3s}
+.vmapwrap:not(.big) .vosm{opacity:0}
+.vmapbtn{flex:none;margin-left:auto}
+.vmapbar .vmapbtn.on{background:rgba(30,31,34,.8);color:var(--hc-text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.vmapbox.bright .vmapbtn.on{background:rgba(255,255,255,.88)}
+.vmapbtn .ix{display:none}.vmapwrap.big .vmapbtn .ix{display:inline-flex}.vmapwrap.big .vmapbtn .im{display:none}
+.vnav{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:19px;background:rgba(30,31,34,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:var(--hc-text);font-weight:600;font-size:14px;text-decoration:none;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.65,0,.35,1)}
+.vnav svg{color:var(--hc-accent)}
+.vmapbox.bright .vnav{background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.vmapwrap.big .vnav{opacity:1;transform:none;pointer-events:auto;transition-delay:.22s}
+.vmapwrap:not(.big) .vmbody{padding-bottom:28px}
+.vrestc{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.65,0,.35,1),opacity .3s}.vrestc>div{min-height:0;overflow:hidden}
+.vmapwrap.big .vrestc{grid-template-rows:0fr;opacity:0}
+@media (prefers-reduced-motion:reduce){.vmk i,.vmk .vglyph{animation:none}.vmapbox,.vmap,.vmk,.vmbody,.vnav,.vroute,.vhome,.vrestc,.vmaph{transition:none!important}}
+
 .camov{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,12,15,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;color:#fff;pointer-events:none}
 .vpcam .camrf{top:10px;bottom:auto}
 .camov .vbar{background:rgba(255,255,255,.18)}.camov .lbl{color:rgba(255,255,255,.75)}
@@ -5468,6 +5506,7 @@ class HomeConnectCardEditor extends HTMLElement {
       { name: "hybrid_fill", selector: { select: { mode: "dropdown", options: ["icons", "split", "stack", "sides", "bar", "range"].map((v) => ({ value: v, label: T[`hf_${v}`] })) } } },
       { name: "tank_size", selector: { number: { min: 0, max: 200, step: 1, mode: "box", unit_of_measurement: "l" } } },
       { name: "picture", selector: { text: {} } },
+      { name: "map_style", selector: { select: { mode: "dropdown", options: [1, 2, 3, 4, 5, 6].map((v) => ({ value: String(v), label: T[`mst_${v}`] })) } } },
       { name: "entities", type: "expandable", title: T.e_roles, schema: [
         ["camera", "camera"], ["battery", "sensor"], ["error", "sensor"], ["op", "sensor"], ["remaining", "sensor"], ["progress", "sensor"],
         ["selectedProg", "select"], ["power", "switch"], ["light", "light"], ["cavity", "sensor"], ["setpoint", "number"], ["duration", "number"],
@@ -5477,7 +5516,7 @@ class HomeConnectCardEditor extends HTMLElement {
     const roleL = this.lang === "de"
       ? { camera: "Kamera / Karte", battery: "Akku", error: "Fehler", op: "Betriebszustand", remaining: "Restzeit", progress: "Fortschritt", selectedProg: "Programmauswahl", power: "Ein/Aus", light: "Licht", cavity: "Ist-Temperatur", setpoint: "Soll-Temperatur", duration: "Dauer", startIn: "Startverzögerung", start: "Start-Taste", pause: "Pause-Taste", stop: "Stopp-Taste", waterTank: "Wassertank", display: "Display / Anzeige (Klima)" }
       : { camera: "Camera / map", battery: "Battery", error: "Error", op: "Operation state", remaining: "Remaining time", progress: "Progress", selectedProg: "Program select", power: "Power", light: "Light", cavity: "Current temperature", setpoint: "Target temperature", duration: "Duration", startIn: "Start delay", start: "Start button", pause: "Pause button", stop: "Stop button", waterTank: "Water tank", display: "Display (air conditioner)" };
-    const labels = { ...roleL, design: HA_DESIGN.NAMES[this.lang].label, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, look: T.e_look, hybrid_fill: T.e_hfill, tank_size: T.e_tank, picture: T.e_picture, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
+    const labels = { ...roleL, design: HA_DESIGN.NAMES[this.lang].label, entity: T.e_entity, ha_device: T.e_hadevice, extra_entities: T.e_extra, extra_devices: T.e_xdev, look: T.e_look, hybrid_fill: T.e_hfill, tank_size: T.e_tank, picture: T.e_picture, map_style: T.e_mapstyle, entities: T.e_roles, device: T.e_device, demo: T.e_demo, layout: T.e_layout, compact_progress: T.e_cprog, name: T.e_name, navigation_path: T.e_nav, color: T.e_color, hide: T.e_hide, device_type: T.e_type, price_entity: T.e_price, power_entity: T.e_power, energy_entity: T.e_energy, program_view: T.e_pview, image_source: T.e_isrc, program_image_path: T.e_pimg, dish_photos: T.e_dishph, sub_buttons: T.e_subbtn, cheapest_default: T.e_cheapdef, valetudo_topic: T.e_valtopic, camera_max_age: T.e_camage, camera_hint: T.e_camhint, schedule_calendar: T.e_schedcal };
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => labels[s.name] || s.name;
@@ -6095,7 +6134,7 @@ Object.assign(HomeConnectCard.prototype, {
     const ice = m.drive === "ice", phev = m.drive === "phev";
     const outer = ice ? m.fuel : m.soc;
     const ring = this._vpRing(outer, ice ? A : color, { p2: phev && m.fuel != null ? m.fuel : null, col2: A, target: !ice && m.target != null && m.target < 100 ? m.target : null });
-    const inner = m.picture ? `<img class="vpic" src="${esc(m.picture)}" alt="" onerror="this.style.display='none'">` : vpCarArt(ice ? A : color, m);
+    const inner = m.picture ? `<img class="vpic" src="${esc(m.picture)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display=''"><span style="display:none">${vpCarArt(ice ? A : color, m)}</span>` : vpCarArt(ice ? A : color, m);
     const info = [];
     const km = (v) => `${vpFmt(v, 0, L)} km`;
     if (m.charging) {
@@ -6135,18 +6174,30 @@ Object.assign(HomeConnectCard.prototype, {
     const big = !!this._ui.mapBig;
     const gs = this._glassNow?.style, bright = ["light", "frosted_light"].includes(gs) || (!gs && this._hass?.themes?.darkMode === false);
     const black = ["oled", "mirror"].includes(gs);
+    const ms = Math.min(6, Math.max(1, parseInt(this._config.map_style, 10) || 2));
     vpTileToken(this._hass, () => { this._sig = ""; this._update(true); });
     const addr = loc.addr || (this._config.map_address !== false ? vpAddress(loc.lat, loc.lon, L, () => { this._sig = ""; this._update(true); }) : null);
     const dkm = loc.homeKm != null && loc.homeKm >= 0.2 ? `${vpFmt(loc.homeKm, loc.homeKm < 10 ? 1 : 0, L)} km ${L === "de" ? "von Zuhause" : "from home"}` : "";
-    const nav = big ? `<a class="vnav" href="https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lon}" target="_blank" rel="noopener">${ic("navigate", 16, 2.2)}${esc(T.v_navigate)}</a>` : "";
-    const cx = big ? 50 : 76;
-    return `<div class="box vmapbox ${big ? "big" : ""} ${black ? "black" : ""} ${bright ? "bright" : ""}" ${m.drive === "ice" ? `style="--hc-accent:${this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL}"` : ""}>
-      <div class="vmap" aria-hidden="true">${vpMapTiles(loc.lat, loc.lon, big ? 16 : 15, this._hass, cx)}<span class="vmk" style="left:${cx}%"><i></i><b>${ic("car", 18, 2.2)}</b></span></div>
-      <div class="vfade"></div>
-      <div class="vaddr"><b>${esc(loc.name || T.v_location)}</b>${addr || dkm ? `<span class="lbl">${esc([addr, big ? dkm : ""].filter(Boolean).join(" · "))}</span>` : ""}</div>
-      ${big ? "" : `<div class="vmbody">${body}</div>`}
-      <div class="vmapbar">${nav}<span class="vosm">© OpenStreetMap</span><button class="sub small vmapbtn ${big ? "on" : ""}" data-act="vmapx" aria-label="${esc(T.v_map)}">${ic(big ? "close" : "map", 18, 2)}</button></div>
-    </div>${!big && rest ? `<div class="box">${rest}</div>` : ""}`;
+    const nav = `<a class="vnav" href="https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lon}" target="_blank" rel="noopener" tabindex="${big ? 0 : -1}">${ic("navigate", 16, 2.2)}${esc(T.v_navigate)}</a>`;
+    // Gestrichelter Weg von Zuhause zum Auto (nur in der großen Karte)
+    let route = "", vs = 1.22;
+    if (loc.home && loc.homeKm >= 0.2) {
+      const [ax, ay] = vpPx(loc.lat, loc.lon, 15), [hx, hy] = vpPx(loc.home.lat, loc.home.lon, 15);
+      // so weit herauszoomen, dass Zuhause noch in die große Karte passt (bis zur Hälfte)
+      const fx = Math.abs(hx - ax) > 1 ? 150 / Math.abs(hx - ax) : 9, fy = Math.abs(hy - ay) > 1 ? 82 / Math.abs(hy - ay) : 9;
+      vs = Math.max(0.5, Math.min(1.22, fx, fy));
+      const dx = (hx - ax) * vs, dy = (hy - ay) * vs, len = Math.hypot(dx, dy), ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const cl = Math.min(len, 900);
+      route = `<span class="vroute" style="width:${Math.round(cl)}px;transform:rotate(${ang.toFixed(1)}deg)"></span>${len < 900 ? `<span class="vhome" style="left:calc(50% + ${Math.round(dx)}px);top:calc(50% + ${Math.round(dy)}px)">${ic("home", 14, 2.2)}</span>` : ""}`;
+    }
+    const acc = m.drive === "ice" ? `--hc-accent:${this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL}` : "";
+    return `<div class="vmapwrap ms${ms} ${big ? "big" : ""}" style="--vs:${vs.toFixed(3)};${acc}"><div class="box vmapbox ${black ? "black" : ""} ${bright ? "bright" : ""}">
+      <div class="vmapw" aria-hidden="true"><div class="vmaph"><div class="vmap">${vpMapTiles(loc.lat, loc.lon, 15, this._hass, 76)}</div><div class="vtint"></div></div></div>
+      ${route}<span class="vmk" aria-hidden="true"><i></i><b>${vpCarGlyph(26)}</b></span>
+      <div class="vaddr"><b>${esc(loc.name || T.v_location)}</b>${addr || dkm ? `<span class="lbl">${esc(addr || "")}${dkm ? `<span class="vbigonly">${addr ? " · " : ""}${esc(dkm)}</span>` : ""}</span>` : ""}</div>
+      <div class="vmbody">${body}</div>
+      <div class="vmapbar">${nav}<span class="vosm">© OpenStreetMap</span><button class="sub small vmapbtn ${big ? "on" : ""}" data-act="vmapx" aria-label="${esc(T.v_map)}"><span class="im">${ic("map", 18, 2)}</span><span class="ix">${ic("close", 18, 2)}</span></button></div>
+    </div>${rest ? `<div class="vrestc"><div><div class="box">${rest}</div></div></div>` : ""}</div>`;
   },
   _vp_actions(m, T) {
     const b = [];
@@ -6225,7 +6276,7 @@ Object.assign(HomeConnectCard.prototype, {
         this._call("number", "set_value", { entity_id: c.entity, value: v }); return true;
       }
       case "vbtn": if (m.demo) return demo(); { const b = m.buttons?.[+el.dataset.i]; if (b) this._call("button", "press", { entity_id: b.entity }); } return true;
-      case "vmapx": this._ui.mapBig = !this._ui.mapBig; this._sig = ""; this._update(true); return true;
+      case "vmapx": { this._ui.mapBig = !this._ui.mapBig; const w = el?.closest?.(".vmapwrap"); if (w) { w.classList.toggle("big", this._ui.mapBig); el.classList.toggle("on", this._ui.mapBig); const n = w.querySelector(".vnav"); if (n) n.tabIndex = this._ui.mapBig ? 0 : -1; } else { this._sig = ""; this._update(true); } return true; }
       case "vmap": if (m.demo) return demo(); if (m.loc?.entity) this._moreInfo(m.loc.entity); return true;
       case "pstop": {
         if (m.demo) return demo();
