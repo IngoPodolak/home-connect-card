@@ -1,8 +1,7 @@
-## 1.30.1
+## 1.31.0
 
-### Charging at the wallbox (car)
-- New options `charge_start`, `charge_stop`, `charge_plug` and `charge_running`: the car view gets a button that starts or stops charging at your wallbox with a script, button or switch. It asks first, only appears while a car is plugged in and turns into "Stop charging" during a session.
-- With `charge_cheap`, `charge_planned` and `charge_plan` a second button "When cheap" plans charging for cheap hours and shows the planned start.
-
-### Car map (from 1.30.0)
-- Calmer grey map with six styles (`map_style`, default 2), fade that works on every background, glass marker with a new car symbol, smooth morph into the large map with a dotted line from home.
+### Charging at the wallbox, Rondo style
+- The car pop-up gets its own charging tile that looks and works like the one in Rondo: state in one line, electricity prices with the planned window, "Ready by" with day and time, "Charge now" and "Not today".
+- Before starting, the tile asks right in place and compares the price now with the planned window. No more pop-up dialog or floating message: the line itself shows "Starting …" or "Stopping …".
+- While charging: power, finish time, energy and cost so far, plus a duration bar with the idle-fee mark.
+- Uses the same `charge_` options as the Rondo card; the older `charge_start` / `charge_running` keep working.

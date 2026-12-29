@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.30.1";
+const HC_VERSION = "1.31.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -1901,7 +1901,7 @@ const ICON = {
   minus: '<path d="M6 12h12"/>', plus: '<path d="M12 6v12M6 12h12"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   bean: '<ellipse cx="12" cy="12" rx="5.5" ry="8" transform="rotate(30 12 12)" fill="currentColor" stroke="none"/>',
-  home: '<path d="M4 11l8-7 8 7v9H4z"/>', cloud: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9z"/>',
+  home: '<path d="M4 11l8-7 8 7v9H4z"/>', tune: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>', cloud: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9z"/>',
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', drop: '<path d="M12 3c-3.5 4.5-6 7.6-6 10.5a6 6 0 0 0 12 0C18 10.6 15.5 7.5 12 3z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', door: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="15" cy="12" r="1"/>',
   turn: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
@@ -3235,6 +3235,59 @@ function vpAddress(lat, lon, lang, done) {
   }).catch(() => {});
   return null;
 }
+// ---- Laden an der Wallbox, wie in Rondo: Zustand, Preise, Plan und Tasten (gleiche charge_-Einstellungen wie die Rondo-Kachel) ----
+const WB_LISTS = ["prices", "prices_today", "today", "raw_today", "data", "forecast", "raw_tomorrow", "prices_tomorrow", "tomorrow"];
+function wbParse(l) { const m = new Map(); for (const p of l) { if (!p || typeof p !== "object") continue; const d = p.start_time ?? p.from ?? p.start ?? p.startsAt ?? p.start_date ?? p.time ?? p.datetime ?? p.date, v = parseFloat(p.total ?? p.price ?? p.value ?? p.price_per_kwh ?? p.electricity_price ?? NaN), t = +new Date(d); if (!isNaN(t) && !isNaN(v)) m.set(t, v); } return [...m].sort((a, b) => a[0] - b[0]); }
+const wbCent = (p) => { const s = p.map((x) => Math.abs(x[1])).sort((a, b) => a - b), mid = s[s.length >> 1] ?? 0; return mid < 3 ? p.map(([t, v]) => [t, v * 100]) : p; };
+const wbGrid = (p) => (p.some((q, i) => { const g = i ? q[0] - p[i - 1][0] : 0; return g > 6e4 && g <= 18e5; }) ? 9e5 : 36e5);
+function wbPrices(hass, id) {
+  const R = globalThis.__rondoPrices; if (R?.get) { try { const l = R.get(hass, { price: id }); if (l?.length) return l; } catch (e) { /* Rondo noch nicht bereit */ } }
+  const a = id ? hass.states[id]?.attributes || {} : {}, own = wbParse(WB_LISTS.flatMap((k) => (Array.isArray(a[k]) ? a[k] : []))); return own.length > 3 ? wbCent(own) : [];
+}
+function wbMean(p, from, to) { const l = p[p.length - 1]; if (!l || to <= from || p[0][0] > from || l[0] + wbGrid(p) < to - 1) return undefined; let s = 0, w = 0; p.forEach(([t, v], i) => { const e = p[i + 1]?.[0] ?? t + wbGrid(p), a = Math.max(t, from), b = Math.min(e, to); if (b > a) { s += v * (b - a); w += b - a; } }); return w ? s / w : undefined; }
+const wbDead = (s) => s == null || ["", "unknown", "unavailable", "none"].includes(String(s).toLowerCase());
+const wbSt = (h, id) => { const s = id ? h.states[id]?.state : undefined; return wbDead(s) ? undefined : s; };
+const wbVal = (h, id) => { const v = parseFloat(wbSt(h, id) ?? ""); return isNaN(v) ? undefined : v; };
+const wbWhen = (h, id) => { const v = Date.parse(String(wbSt(h, id) ?? "").replace(" ", "T")); return isNaN(v) ? undefined : v; };
+const wbPlugged = (s) => { if (wbDead(s)) return undefined; const v = String(s).toLowerCase().trim(), n = Number(v); if (!isNaN(n)) return n >= 2; return /^(on|true|yes|b|b[12]|c|c[12]|d|connected|plugged([ _]?in)?|charging|occupied|preparing|finishing|suspended.*|ready|ready_to_charge|awaiting.*|complete[d]?|eingesteckt|angesteckt|verbunden)$/.test(v); };
+function wbConf(cfg) {
+  const C = {}; Object.keys(cfg).forEach((k) => { if (k.startsWith("charge_")) C[k.slice(7)] = cfg[k]; });
+  C.go = C.go || C.start; C.time = C.time || (C.running && /^sensor\./.test(C.running) ? C.running : undefined); return C.plug || C.go ? C : null;
+}
+function wbState(hass, C, m, now, L) {
+  const de = L === "de", h = hass, clock = (x) => fmtClock(new Date(x)), day = (x) => `${new Date(x).toDateString() === new Date(now).toDateString() ? "" : `${new Date(x).toLocaleDateString(de ? "de-DE" : "en-US", { weekday: "short" })} `}${clock(x)}`;
+  const unit = (id) => String(h.states[id]?.attributes?.unit_of_measurement || "");
+  const tv = wbVal(h, C.time), w0 = wbVal(h, C.power), w = w0 === undefined ? undefined : /^kw$/i.test(unit(C.power)) ? w0 * 1000 : w0;
+  const dur = tv !== undefined ? tv * ({ min: 60, h: 3600, ms: 0.001 }[unit(C.time)] ?? 1) : C.time ? undefined : (w !== undefined ? w > 100 : !!m.charging) ? 1 : 0;
+  const run = (dur ?? 0) > 0 || (C.running && !C.time && h.states[C.running]?.state === "on");
+  if (!run && !(wbPlugged(wbSt(h, C.plug)) ?? (C.plug ? false : m.plugged))) return null;
+  const own = !C.own || wbSt(h, C.own) === "on", kw = w !== undefined ? w / 1000 : m.kw, o = { run, own, dur, kw, go: false, stop: false, text: "", title: de ? "Laden an der Wallbox" : "Charging at the wallbox", icon: "plug" };
+  const p = C.price ? wbPrices(h, C.price) : [];
+  if (run) {
+    const fee = parseFloat(C.fee), til = wbWhen(h, C.until); o.icon = "bolt"; o.kwh = wbVal(h, C.energy);
+    o.end = m.charging && m.chargeEnd && m.chargeEnd < now + 864e5 ? m.chargeEnd : own && til && til > now ? til : undefined;
+    if (fee > 0 && C.time) o.left = fee * 60 - dur; const seen = p.length && dur > 1 ? wbMean(p, Math.max(now - dur * 1000, p[0][0]), now) : undefined; if (o.kwh !== undefined && seen !== undefined) o.cost = (o.kwh * seen) / 100;
+    o.stop = !!C.stop && own;
+    o.title = kw && kw >= 0.1 ? `${de ? "Lädt mit" : "Charging at"} ${vpFmt(kw, 1, L)} kW` : de ? "Lädt" : "Charging";
+    if (!own && o.left !== undefined) { const mm = Math.max(1, Math.round(o.left / 60)); o.text = o.left > 0 ? `${de ? "Von Hand gestartet, Gebühr in" : "Started by hand, fee in"} ${mm < 60 ? `${mm} min` : `${Math.floor(mm / 60)}:${String(mm % 60).padStart(2, "0")} h`}` : de ? "Von Hand gestartet, Blockiergebühr läuft" : "Started by hand, idle fee running"; }
+    else o.text = [o.end ? `${de ? "fertig" : "done"} ${day(o.end)}` : "", o.kwh !== undefined ? `${de ? "bisher" : "so far"} ${vpFmt(o.kwh, 1, L)} kWh` : "", o.cost !== undefined ? `${de ? "ca." : "approx."} ${vpFmt(o.cost, 2, L)} €` : ""].filter(Boolean).join(" · ") || (de ? "Vorgang läuft" : "Session running");
+    const max = wbVal(h, C.max); o.max = max !== undefined ? max * 60 : undefined; o.fee = fee > 0 ? fee * 60 : undefined;
+    return o;
+  }
+  const done = wbSt(h, C.last), skip = wbSt(h, C.skip) === "on", soc = m.soc;
+  if (skip && done) { o.m = "done"; o.icon = "check"; o.title = soc != null && soc >= 97 ? (de ? "Voll geladen" : "Fully charged") : de ? "Laden beendet" : "Charging finished"; o.text = done; return o; }
+  if (soc != null && soc >= 95) { o.m = "full"; o.text = de ? "Angesteckt, Akku voll" : "Plugged in, battery full"; return o; }
+  o.go = !!C.go;
+  const from = wbWhen(h, C.plan), to = wbWhen(h, C.until);
+  if (from && from >= now - 6e5) { o.q = { from, to: to && to > from ? to : from }; if (o.q.to > o.q.from && p.length) { o.q.ct = wbMean(p, from, o.q.to); o.q.nowCt = wbMean(p, now, now + o.q.to - from); const k = parseFloat(String(C.kw ?? "").replace(",", ".")); if (k > 0) { const e = (k * (o.q.to - from)) / 36e5; if (o.q.ct !== undefined) o.q.cost = (o.q.ct * e) / 100; if (o.q.nowCt !== undefined) o.q.nowCost = (o.q.nowCt * e) / 100; } } }
+  if (skip) { o.m = "skip"; o.text = de ? "Angesteckt, heute kein Laden geplant" : "Plugged in, no charging planned today"; }
+  else if (C.auto && wbSt(h, C.auto) !== "on") { o.m = "off"; o.text = de ? "Angesteckt, Automatik ist aus" : "Plugged in, automation is off"; }
+  else if (o.q && o.q.from > now) { o.m = "plan"; o.text = `${de ? "Angesteckt, lädt ab" : "Plugged in, charges from"} ${day(o.q.from)}${o.q.ct !== undefined ? ` · Ø ${vpFmt(o.q.ct, 1, L)} ct` : ""}`; }
+  else if (o.q) { o.m = "soon"; o.text = de ? "Angesteckt, startet gleich" : "Plugged in, starting soon"; }
+  else { o.m = "price"; o.text = de ? "Angesteckt, Laden wird geplant" : "Plugged in, planning charging"; }
+  o.p = p; o.by = (() => { const mm = /^(\d{1,2}):(\d{2})/.exec(wbSt(h, C.by) ?? ""); if (!mm) return wbWhen(h, C.by); const d = new Date(now); d.setHours(+mm[1], +mm[2], 0, 0); if (+d <= now) d.setDate(d.getDate() + 1); return +d; })();
+  return o;
+}
 function buildVehicleModel(hass, g, cfg, lang) {
   const T = I18N[lang];
   const { pick, pickAll, own } = vpCtx(g);
@@ -3699,6 +3752,18 @@ const VP_STYLE = `
 .vmapwrap:not(.big) .vmbody{padding-bottom:28px}
 .vrestc{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.65,0,.35,1),opacity .3s}.vrestc>div{min-height:0;overflow:hidden}
 .vmapwrap.big .vrestc{grid-template-rows:0fr;opacity:0}
+.vwb{--wg:var(--hc-ok);--wb:var(--hc-s2);gap:12px}
+:host([rondo]) .vwb{--wg:#62d18c}
+.wbst{display:flex;align-items:center;gap:10px}.wbsym{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--wg) 22%,transparent);color:var(--wg)}.wbsym.pulse{animation:wbpu 1.1s ease-in-out infinite alternate}@keyframes wbpu{from{opacity:.5}}
+.wbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.wbtx b{font-size:14px}.wbtx small{color:var(--hc-sub,var(--secondary-text-color));font-size:12.5px}
+.wbtwo{display:flex;gap:8px}.wbtwo button{flex:1;min-width:0;height:42px;border:0;border-radius:min(21px,var(--hc-radius,21px));background:var(--wb);color:var(--hc-text);font:inherit;font-weight:620;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.wbtwo .go{background:var(--wg);color:#0a0b0d}.wbtwo .yes{background:#f0665b;color:#0a0b0d}.wbtwo .cog{flex:0 0 50px}.wbtwo .cog.on{box-shadow:inset 0 0 0 1.5px var(--wg)}
+.wbq{display:grid;gap:10px;text-align:center}.wbq>b{font-size:15px}
+.wbcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wbcmp>div{background:var(--wb);border-radius:18px;padding:10px;display:grid;gap:2px}.wbcmp .ok{box-shadow:inset 0 0 0 1.5px var(--wg);background:color-mix(in srgb,var(--wg) 16%,var(--wb))}.wbcmp small{color:var(--hc-sub,var(--secondary-text-color));font-size:12px}.wbcmp b{font-size:18px}
+.wbch svg{display:block;width:100%;height:70px}.wbch rect{fill:color-mix(in srgb,var(--hc-text) 24%,transparent)}.wbch .on{fill:var(--wg)}.wbch>div{display:flex;justify-content:space-between;margin-top:5px;font-size:11.5px;color:var(--hc-sub,var(--secondary-text-color));font-variant-numeric:tabular-nums}
+.wbdays{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.wbdays button{min-height:46px;border:0;border-radius:18px;background:var(--wb);color:var(--hc-text);font:inherit;font-weight:620;font-size:13px;line-height:1.25;padding:4px;cursor:pointer}.wbdays small{display:block;font-weight:450;font-size:11.5px;color:var(--hc-sub,var(--secondary-text-color))}.wbdays [aria-pressed=true]{background:color-mix(in srgb,var(--wg) 30%,var(--wb));box-shadow:inset 0 0 0 1.5px var(--wg)}.wbdays button:disabled{opacity:.4;cursor:default}
+.wbstp{display:flex;align-items:center;gap:8px;min-height:40px}.wbstp span{flex:1}.wbstp b{min-width:58px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}.wbstp .rb{width:38px;height:38px;border-radius:19px;border:0;background:var(--wb);color:var(--hc-text);display:grid;place-items:center;cursor:pointer}
+.wblim{display:grid;gap:7px}.wblim>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wblim small{color:var(--hc-sub,var(--secondary-text-color));font-size:12.5px}.wblim b{font-size:13.5px}.wblim i{height:10px;border-radius:5px;background:color-mix(in srgb,var(--hc-text) 10%,transparent);position:relative;display:block}.wblim u{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--wg);overflow:hidden}.wblim u::after{content:"";position:absolute;inset:0 0 0 -34px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.26) 0 9px,transparent 9px 24px);animation:wbgo 1.5s linear infinite}@keyframes wbgo{to{transform:translateX(26.48px)}}.wblim em{position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:#f0665b}
 @media (prefers-reduced-motion:reduce){.vmk i,.vmk .vglyph{animation:none}.vmapbox,.vmap,.vmk,.vmbody,.vnav,.vroute,.vhome,.vrestc,.vmaph{transition:none!important}}
 
 .camov{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,12,15,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;color:#fff;pointer-events:none}
@@ -3728,7 +3793,7 @@ const RONDO_STYLE = `
 .pill .txt .name{font-weight:620}
 .pill .txt .name,.pill .txt .state{text-overflow:clip!important;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 `;
-const VEH_MODULES = ["banner", "hero", "actions", "location", "service"];
+const VEH_MODULES = ["banner", "hero", "charge", "actions", "location", "service"];
 const PRN_MODULES = ["banner", "hero", "actions", "filament", "camera"];
 
 class HomeConnectCard extends HTMLElement {
@@ -3752,6 +3817,7 @@ class HomeConnectCard extends HTMLElement {
   }
   set hass(hass) {
     this._hass = hass;
+    if (this._wbRc?.isConnected) this._wbRc.hass = hass;
     // Unsichtbar (geschlossenes Pop-up, außerhalb des Bildschirms): nichts rechnen, nur vormerken
     if (this._visible === false) { this._dirty = true; return; }
     this._update();
@@ -3973,7 +4039,7 @@ class HomeConnectCard extends HTMLElement {
     this._m = m;
     if (!this._config.demo && this._hass) {
       const g = this._group();
-      this._watch = g ? [...g.entities.map((e) => e.eid), ...["charge_start", "charge_stop", "charge_plug", "charge_running", "charge_cheap", "charge_planned", "charge_plan"].map((k) => this._config[k]).filter(Boolean)] : [];
+      this._watch = g ? [...g.entities.map((e) => e.eid), ...Object.keys(this._config).filter((k) => k.startsWith("charge_") && typeof this._config[k] === "string" && this._config[k].includes(".")).map((k) => this._config[k])] : [];
       this._watchStates = Object.fromEntries(this._watch.map((id) => [id, this._hass.states[id]]));
       this._watchDev = this._hass.devices; this._watchEnt = this._hass.entities;
     }
@@ -4898,6 +4964,7 @@ class HomeConnectCard extends HTMLElement {
       sel.addEventListener("keydown", (ev) => { if (["Enter", " ", "ArrowDown"].includes(ev.key)) open(ev); });
     });
     R.querySelectorAll("[data-act]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); this._action(el.dataset.act, el); }));
+    R.querySelectorAll(".wbset").forEach((el) => { const C = wbConf(this._config); if (!C || !customElements.get("rondo-charge")) return; const rc = document.createElement("rondo-charge"); rc.config = C; rc.hass = this._hass; el.appendChild(rc); this._wbRc = rc; });
     R.querySelectorAll("[data-expand]").forEach((el) => el.addEventListener("click", () => {
       const t = el.dataset.expand; this._ui.expanded = { ...(this._ui.expanded || {}), [t]: !this._ui.expanded?.[t] };
       if (el.previousElementSibling?.classList.contains("list")) { this._fillList(); this._bindList(); } else { this._sig = ""; this._update(true); }
@@ -6216,6 +6283,44 @@ Object.assign(HomeConnectCard.prototype, {
       <div class="vmapbar">${nav}<span class="vosm">© OpenStreetMap</span><button class="sub small vmapbtn ${big ? "on" : ""}" data-act="vmapx" aria-label="${esc(T.v_map)}"><span class="im">${ic("map", 18, 2)}</span><span class="ix">${ic("close", 18, 2)}</span></button></div>
     </div>${rest ? `<div class="vrestc"><div><div class="box">${rest}</div></div></div>` : ""}</div>`;
   },
+  _vp_charge(m, T) {
+    if (m.profile !== "vehicle" || m.demo || m.drive === "ice") return "";
+    const C = wbConf(this._config); if (!C) return "";
+    const h = this._hass, L = this.lang, de = L === "de", now = Date.now(), E = wbState(h, C, m, now, L); if (!E) return "";
+    const clock = (x) => fmtClock(new Date(x)), day = (x) => `${new Date(x).toDateString() === new Date(now).toDateString() ? "" : `${new Date(x).toLocaleDateString(de ? "de-DE" : "en-US", { weekday: "short" })} `}${clock(x)}`;
+    const went = this._ui.wbWent && now - this._ui.wbWent.at < 45000 && (this._ui.wbWent.k === "go" ? !E.run : E.run) ? this._ui.wbWent : null;
+    const act = E.run ? (E.stop ? "end" : null) : E.go ? "go" : null, ask = this._ui.wbAsk && this._ui.wbAsk === act ? act : null;
+    const q = E.q, hm = (x) => `${Math.floor(x / 3600)}:${String(Math.floor((x % 3600) / 60)).padStart(2, "0")}`;
+    if (ask) {
+      const cmp = ask === "go" && q?.ct !== undefined && q.nowCt !== undefined && q.from > now ? `<div class="wbcmp"><div><small>${de ? "Jetzt" : "Now"}</small><b>${vpFmt(q.nowCt, 1, L)} ct</b>${q.nowCost !== undefined ? `<small>${de ? "ca." : "approx."} ${vpFmt(q.nowCost, 2, L)} €</small>` : ""}</div><div class="ok"><small>${de ? "Ab" : "From"} ${day(q.from)}</small><b>${vpFmt(q.ct, 1, L)} ct</b>${q.cost !== undefined ? `<small>${de ? "ca." : "approx."} ${vpFmt(q.cost, 2, L)} €</small>` : ""}</div></div>` : "";
+      return `<div class="box vwb"><div class="wbq" role="alertdialog"><b>${ask === "go" ? (de ? "Jetzt sofort laden?" : "Charge right now?") : de ? "Laden beenden?" : "Stop charging?"}</b>${cmp}
+        <div class="wbtwo"><button data-act="wbno">${ask === "end" ? (de ? "Weiter laden" : "Keep charging") : q ? (de ? "Beim Plan bleiben" : "Keep the plan") : de ? "Zurück" : "Back"}</button><button class="${ask === "go" ? "go" : "yes"}" data-act="wbyes">${ask === "go" ? ic("bolt", 18, 2.2) : ""}${ask === "go" ? (de ? "Jetzt laden" : "Charge now") : de ? "Ja, beenden" : "Yes, stop"}</button></div></div></div>`;
+    }
+    const title = went ? (went.k === "go" ? (de ? "Startet …" : "Starting …") : went.k === "end" ? (de ? "Wird beendet …" : "Stopping …") : de ? "Wird geplant …" : "Planning …") : E.title;
+    const text = went ? (went.k === "go" ? (de ? "Die Wallbox wird eingeschaltet" : "Switching on the wallbox") : went.k === "end" ? (de ? "Die Wallbox wird ausgeschaltet" : "Switching off the wallbox") : de ? "Günstige Stunden werden gesucht" : "Looking for cheap hours") : E.text;
+    const head = `<div class="wbst"><span class="wbsym ${went ? "pulse" : ""}">${ic(went ? (went.k === "end" ? "stop" : "bolt") : E.icon, 20, 2.2)}</span><div class="wbtx"><b>${esc(title)}</b><small>${esc(text)}</small></div></div>`;
+    let body = "";
+    if (E.run && C.time && (E.max || E.fee)) { const top = Math.max(E.max || 0, E.fee || 0); body += `<div class="wblim"><div><small>${de ? "Dauer" : "Duration"}</small><b>${hm(E.dur)}${E.own && E.max ? ` ${de ? "von höchstens" : "of at most"} ${hm(E.max)}` : ""} ${de ? "Std." : "h"}</b></div><i><u style="width:${Math.min(100, (E.dur / top) * 100)}%"></u>${E.fee ? `<em style="left:calc(${(E.fee / top) * 100}% - 3px)"></em>` : ""}</i>${E.fee ? `<small style="text-align:right">${de ? "Blockiergebühr ab" : "Idle fee from"} ${hm(E.fee)}</small>` : ""}</div>`; }
+    if (!E.run && ["plan", "soon", "price"].includes(E.m) && E.p?.length) {
+      const p = E.p, g = wbGrid(p), end = E.by ?? now + 432e5, l = p.filter(([a], i) => (p[i + 1]?.[0] ?? a + g) > now && a < end).slice(0, 240);
+      if (l.length >= 4) { const W = 336, B = 70, lo = Math.min(0, ...l.map((x) => x[1])), hi = Math.max(1, ...l.map((x) => x[1])), y = (v) => B - ((v - lo) / (hi - lo)) * B, w = W / l.length, far = end - now > 864e5, at = (x) => `${far ? `${new Date(x).toLocaleDateString(de ? "de-DE" : "en-US", { weekday: "short" })} ` : ""}${clock(x)}`;
+        body += `<div class="wbch"><svg viewBox="0 0 ${W} ${B}" preserveAspectRatio="none" aria-hidden="true">${l.map(([a, v], i) => `<rect x="${(i * w + 0.5).toFixed(1)}" y="${Math.min(y(v), y(0)).toFixed(1)}" width="${Math.max(0.6, w - 1).toFixed(1)}" height="${Math.max(1, Math.abs(y(v) - y(0))).toFixed(1)}" rx="1.4" class="${q && a >= q.from - 1 && a < q.to ? "on" : ""}"/>`).join("")}</svg><div><span>${at(l[0][0])}</span><span>${at(l[l.length >> 1][0])}</span><span>${at(Math.min(end, l[l.length - 1][0] + g))}</span></div></div>`; }
+    }
+    if (!E.run && E.by && C.by && E.m !== "skip") {
+      const x = new Date(E.by), dated = (C.by.split(".")[0] === "datetime") || !!h.states[C.by]?.attributes?.has_date;
+      if (dated) body += `<div class="wbdays">${[[de ? "Heute" : "Today", 0], [de ? "Morgen" : "Tomorrow", 1], [de ? "Übermorgen" : "Day after", 2]].map(([n, k]) => { const yd = new Date(now); yd.setDate(yd.getDate() + k); yd.setHours(x.getHours(), x.getMinutes(), 0, 0); const on = yd.toDateString() === x.toDateString(); return `<button aria-pressed="${on}" data-act="wbday" data-d="${k}" ${+yd <= now && !on ? "disabled" : ""}>${esc(n)}<small>${yd.toLocaleDateString(de ? "de-DE" : "en-US", { weekday: "short", day: "2-digit", month: "2-digit" })}</small></button>`; }).join("")}</div>`;
+      body += `<div class="wbstp"><span>${de ? "Fertig bis" : "Ready by"}</span><button class="rb" data-act="wbby" data-step="-1" aria-label="−">${ic("minus", 16, 2.2)}</button><b>${clock(E.by)}</b><button class="rb" data-act="wbby" data-step="1" aria-label="+">${ic("plus", 16, 2.2)}</button></div>`;
+    }
+    const skip = C.skip && !E.run && ["plan", "soon", "price", "skip"].includes(E.m);
+    const cheap = !skip && C.cheap && !E.run && !q;
+    const btn = [];
+    if (act) btn.push(`<button class="${act === "go" ? "go" : ""}" data-act="wbact">${ic(act === "go" ? "bolt" : "stop", 18, 2.2)}${act === "go" ? (de ? "Jetzt laden" : "Charge now") : de ? "Laden beenden" : "Stop charging"}</button>`);
+    if (skip) btn.push(`<button data-act="wbskip">${E.m === "skip" ? (de ? "Doch planen" : "Plan anyway") : de ? "Heute nicht" : "Not today"}</button>`);
+    if (cheap) btn.push(`<button data-act="wbcheap">${ic("leaf", 18, 2)}${de ? "Wenn günstig" : "When cheap"}</button>`);
+    const set = [C.auto, C.max, C.log].some(Boolean) && customElements.get("rondo-charge");
+    if (set) btn.push(`<button class="cog ${this._ui.wbSet ? "on" : ""}" data-act="wbset" aria-label="${de ? "Einstellungen" : "Settings"}">${ic("tune", 18, 2)}</button>`);
+    return `<div class="box vwb">${head}${body}${btn.length ? `<div class="wbtwo">${btn.join("")}</div>` : ""}${set && this._ui.wbSet ? `<div class="wbset"></div>` : ""}</div>`;
+  },
   _vp_actions(m, T) {
     const b = [];
     if (m.profile === "printer") {
@@ -6228,7 +6333,7 @@ Object.assign(HomeConnectCard.prototype, {
     }
     if (m.lock?.entity && m.lock.ctl) b.push(`<button class="abtn" data-act="vlock">${ic(m.lock.state === "locked" ? "unlock" : "lock", 18, 2)}${esc(m.lock.state === "locked" ? T.v_unlock : T.v_lock)}</button>`);
     if (m.climate?.avail) b.push(`<button class="abtn ${m.climateOn ? "pri" : ""}" data-act="vclimate">${ic("fan", 18, 2)}${esc(T.v_climate)}</button>`);
-    if (m.wallbox) {
+    if (m.wallbox && !wbConf(this._config)) {
       const w = m.wallbox, on = w.cheap?.on, time = (x) => { const d = new Date(x), o = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return `${o ? `${d.toLocaleDateString(this.lang === "de" ? "de-DE" : "en-US", { weekday: "short" })} ` : ""}${fmtClock(d)}`; };
       if (w.cheap) b.unshift(`<button class="abtn ${on ? "pri" : ""}" data-act="vcheap" aria-pressed="${on}">${ic(on ? "check" : "leaf", 18, 2)}${esc(w.cheap.at ? T.v_wb_from.replace("{t}", time(w.cheap.at)) : T.v_wb_cheap)}</button>`);
       if (w.act) b.unshift(`<button class="abtn ${on ? "" : "pri"}" data-act="vwallbox">${ic(w.act === "stop" ? "stop" : "bolt", 18, 2)}${esc(w.act === "stop" ? T.v_wb_stop : T.v_wb_start)}</button>`);
@@ -6282,6 +6387,28 @@ Object.assign(HomeConnectCard.prototype, {
         // Ein Türschloss fragt immer erst nach
         if (!el?.dataset?.sure && !(this._lockAsk > Date.now())) { this._lockAsk = Date.now() + 6000; this._toast(this.lang === "de" ? "Zum Bestätigen noch einmal drücken" : "Press again to confirm"); return true; }
         this._lockAsk = 0; if (m.demo) return demo(); if (m.lock?.entity) this._call("lock", m.lock.state === "locked" ? "unlock" : "lock", { entity_id: m.lock.entity }); return true;
+      case "wbact": {
+        const C = wbConf(this._config), E = C && wbState(this._hass, C, m, Date.now(), this.lang); if (!E) return true;
+        this._ui.wbAsk = E.run ? "end" : "go"; clearTimeout(this._wbT); this._wbT = setTimeout(() => { this._ui.wbAsk = null; this._sig = ""; this._update(true); }, 30000); this._sig = ""; this._update(true); return true;
+      }
+      case "wbno": this._ui.wbAsk = null; clearTimeout(this._wbT); this._sig = ""; this._update(true); return true;
+      case "wbyes": {
+        const C = wbConf(this._config), k = this._ui.wbAsk, id = k === "go" ? C?.go : C?.stop; this._ui.wbAsk = null; clearTimeout(this._wbT); if (!id) return true;
+        const d = id.split(".")[0]; this._call(d, /button$/.test(d) ? "press" : k === "end" && /^(switch|input_boolean)$/.test(d) ? "turn_off" : "turn_on", { entity_id: id });
+        this._ui.wbWent = { k, at: Date.now() }; navigator.vibrate?.(15); setTimeout(() => { this._sig = ""; this._update(true); }, 46000); this._sig = ""; this._update(true); return true;
+      }
+      case "wbskip": { const C = wbConf(this._config); if (C?.skip) this._call("homeassistant", this._hass.states[C.skip]?.state === "on" ? "turn_off" : "turn_on", { entity_id: C.skip }); return true; }
+      case "wbcheap": { const C = wbConf(this._config), id = C?.cheap, d = id?.split(".")[0]; if (!id) return true; this._call(d, /button$/.test(d) ? "press" : "turn_on", { entity_id: id }); this._ui.wbWent = { k: "plan", at: Date.now() }; this._sig = ""; this._update(true); return true; }
+      case "wbset": this._ui.wbSet = !this._ui.wbSet; this._sig = ""; this._update(true); return true;
+      case "wbby": case "wbday": {
+        const C = wbConf(this._config), h = this._hass, id = C?.by; if (!id) return true; const E = wbState(h, C, m, Date.now(), this.lang); if (!E?.by) return true;
+        const x = new Date(E.by);
+        if (act === "wbby") { const st = Number(el.dataset.step) || 0; const mins = ((Math.round((x.getHours() * 60 + x.getMinutes()) / 30) * 30 + st * 30) % 1440 + 1440) % 1440; x.setHours(0, mins, 0, 0); }
+        else { const y = new Date(); y.setDate(y.getDate() + Number(el.dataset.d)); y.setHours(x.getHours(), x.getMinutes(), 0, 0); x.setTime(+y); }
+        const z = (n) => String(n).padStart(2, "0"), time = `${z(x.getHours())}:${z(x.getMinutes())}:00`, dd = `${x.getFullYear()}-${z(x.getMonth() + 1)}-${z(x.getDate())}`, d = id.split(".")[0], dated = d === "datetime" || !!h.states[id]?.attributes?.has_date;
+        this._call(d, d === "input_datetime" ? "set_datetime" : "set_value", { entity_id: id, ...(d === "datetime" ? { datetime: x.toISOString() } : d === "input_datetime" && dated ? { datetime: `${dd} ${time}` } : { time }) });
+        return true;
+      }
       case "vclimate": {
         if (m.demo) return demo();
         const c = m.climate; if (!c) return true;
