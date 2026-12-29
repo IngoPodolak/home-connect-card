@@ -1,8 +1,10 @@
-## 1.32.0
+## 1.33.0
 
-### Car pop-up
-- Messages are clearer: anything open or unlocked appears as a red field with icon, rounded like the rest of the card (follows Rondo's corner setting). When everything is fine, a single green line says so.
-- Value tiles (outside temperature, consumption …) sit in two columns, so labels and units are no longer cut off.
+### All vehicle data in the car pop-up
+- New section "All vehicle data" with groups to expand: Trips (last trip, today, month, long term – distance, duration, average speed, fuel and power use), Energy, Technical, Doors, windows & locks and Other.
+- Every value the car's integrations provide is shown; duplicates from a second integration appear only once. Tapping a row opens the entity.
 
-### Large map
-- Zoom with + / − (or the mouse wheel) and drag the map around. The pin button brings the car back to the centre.
+### Messages
+- The car's own messages join the red fields: check control, 12 V battery needs recharging or is low, parking lights on, problem sensors.
+- Things that are running but are not a problem (e.g. window heating) show as blue fields.
+- The message box now sits at the bottom of the pop-up.
