@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.33.0";
+const HC_VERSION = "1.33.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -6367,6 +6367,7 @@ Object.assign(HomeConnectCard.prototype, {
     }
     const acc = m.drive === "ice" ? `--hc-accent:${this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL}` : "";
     this._mapVs = vs;
+    const de = L === "de";
     // Große Karte frei bedienen: zoomen und verschieben (eigene Mitte, Kacheln in passender Stufe)
     const N = big ? this._ui.mapNav : null;
     let mapIn = vpMapTiles(loc.lat, loc.lon, 15, this._hass, 76), over = "";
