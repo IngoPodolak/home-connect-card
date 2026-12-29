@@ -4,10 +4,12 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.35.0";
+const HC_VERSION = "1.35.1";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
+// Neue Adresse, damit ein früher gemerktes „fehlt“ aus Browser- oder Proxy-Speicher nicht mehr greift
+const PHOTO_V = "?p=2";
 let _photoBase = null;
 function photoBase() {
   if (_photoBase) return _photoBase;
@@ -15,7 +17,7 @@ function photoBase() {
   const web = "https://cdn.jsdelivr.net/gh/IngoPodolak/home-connect-card@main/dist/images";
   _photoBase = sc ? sc.replace(/[?#].*$/, "").replace(/\/[^/]*$/, "") + "/images" : web;
   // Manche Installationen legen nur die Kartendatei ab. Fehlen die Bilder daneben, kommen sie aus dem Repository.
-  if (sc) { const im = new Image(); im.onerror = () => { _photoBase = web; window.dispatchEvent(new Event("ha-design-store")); }; im.src = `${_photoBase}/espresso.jpg`; }
+  if (sc) { const im = new Image(); im.onerror = () => { _photoBase = web; window.dispatchEvent(new Event("ha-design-store")); }; im.src = `${_photoBase}/espresso.jpg${PHOTO_V}`; }
   return _photoBase;
 }
 setTimeout(photoBase, 0); // früh prüfen, damit das Designmenü beim ersten Öffnen schon die richtigen Bilder kennt
@@ -2347,7 +2349,7 @@ const DishPack = {
   },
   url(p) {
     let k = dishSlug(p); if (!k) return null;
-    if (DISH_PHOTO_BASE[k]) return PHOTO_KEYS.has(DISH_PHOTO_BASE[k]) ? `${photoBase()}/${DISH_PHOTO_BASE[k]}.jpg` : null;
+    if (DISH_PHOTO_BASE[k]) return PHOTO_KEYS.has(DISH_PHOTO_BASE[k]) ? `${photoBase()}/${DISH_PHOTO_BASE[k]}.jpg${PHOTO_V}` : null;
     k = DISH_PHOTO_ALIAS[k] || k;
     return DISH_PHOTO_KEYS.has(k) ? this.urls[k] || null : null;
   },
@@ -4560,7 +4562,7 @@ class HomeConnectCard extends HTMLElement {
     if (p.cat === "dish" && DishPack.on(c)) { const u = DishPack.url(p); if (u) return u; }
     if (src === "photo") {
       const mk = motifKey(this._m, p);
-      return mk && PHOTO_KEYS.has(mk) ? `${photoBase()}/${mk}.jpg` : null;
+      return mk && PHOTO_KEYS.has(mk) ? `${photoBase()}/${mk}.jpg${PHOTO_V}` : null;
     }
     if (src !== "custom" || !c.program_image_path) return null;
     const mk = motifKey(this._m, p);
@@ -5788,7 +5790,7 @@ const HC_BG_BUILTIN = [
   { id: "b:bg-house-night", name: "Haus" }, { id: "b:bg-forest-night", name: "Nachtwald" },
   { id: "b:bg-aurora", name: "Polarlicht" }, { id: "b:bg-silk", name: "Seide" },
 ];
-function hcBgUrl(id) { return `${photoBase().replace(/\/images$/, "")}/backgrounds/${id.slice(2)}.jpg`; }
+function hcBgUrl(id) { return `${photoBase().replace(/\/images$/, "")}/backgrounds/${id.slice(2)}.jpg${PHOTO_V}`; }
 // Bilder und Verläufe des Umschalters gelten auch dort, wo nur Rondo auf dem Dashboard liegt
 HA_DESIGN.picture = (b) => { const g = HC_GRADIENTS.find((x) => x.id === b); return g ? `${g.css} fixed` : String(b).startsWith("b:") ? `center / cover no-repeat fixed url('${hcBgUrl(b)}')` : undefined; };
 const HC_BLACK = (style) => style === "oled" || style === "mirror";
