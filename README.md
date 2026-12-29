@@ -165,6 +165,7 @@ style: frosted        # default for users who have not chosen yet: none, dark, l
 transparency: 60
 blur: 20
 ```
+- On dashboards with [Rondo](https://github.com/IngoPodolak/Rondo-Card), the menu also hides the Home Assistant header (on phones or everywhere) and opens the Rondo settings.
 
 ## Notifications
 

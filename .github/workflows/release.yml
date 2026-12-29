@@ -32,4 +32,4 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ${{ steps.v.outputs.tag }}
           body_path: .github/release-notes.md
-          files: dist/home-connect-card.js
+          # No attached files on purpose: with an attached card file, the store installs only that file and leaves out images/ and backgrounds/

@@ -1,4 +1,4 @@
-## 1.34.0
+## 1.35.0
 
-- Service items (oil change, inspection, MOT …) now look like the message fields: red when due, amber when due soon, green otherwise.
-- The groups under "All vehicle data" use one colour for all icons and the same rounded symbol style as Rondo (Material Design icons in Home Assistant).
+- Appearance switcher: on dashboards with Rondo, the menu now also offers to hide the Home Assistant header (on phones or everywhere) and opens all Rondo settings.
+- Background and drink/dish pictures are shown again. The last releases installed only the card file without its pictures.

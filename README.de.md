@@ -142,6 +142,7 @@ show: active        # oder: all
 
 `custom:hc-style-card` ist ein kleiner runder Knopf für den Kopfbereich des Dashboards. Er öffnet ein Fenster für das Design (Standard, Dunkel, Hell, OLED, Smart Mirror, Frosted Glass, Frosted Hell, Liquid Glass, Window Glow), Transparenz, Unschärfe und Hintergrund (eingebaute Bilder, Verläufe, eigene Uploads).
 
+- Auf Dashboards mit [Rondo](https://github.com/IngoPodolak/Rondo-Card) blendet das Menü auch die Kopfzeile von Home Assistant aus (am Handy oder immer) und öffnet die Rondo-Einstellungen.
 - Die Auswahl wird **pro Nutzer und pro Dashboard** in den Home-Assistant-Benutzerdaten gespeichert (`frontend/set_user_data`). Andere Nutzer behalten ihre eigene Darstellung.
 - **Die Dashboard-Konfiguration wird nie verändert.** Home-Connect-Karten und andere Standardkarten übernehmen den Stil sofort.
 - **Eine einzelne Karte** kann ein eigenes Design haben: `design: mirror` (`dark`, `light`, `oled`, `mirror`, `frosted`, `frosted_light`, `liquid`, `glow`) oder im Karten-Editor.

@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.34.0";
+const HC_VERSION = "1.35.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -12,10 +12,13 @@ let _photoBase = null;
 function photoBase() {
   if (_photoBase) return _photoBase;
   const sc = [...document.querySelectorAll("script[src]")].map((e) => e.src).find((u) => /home-connect-card\.js/.test(u));
-  _photoBase = sc ? sc.replace(/[?#].*$/, "").replace(/\/[^/]*$/, "") + "/images"
-    : `https://cdn.jsdelivr.net/gh/IngoPodolak/home-connect-card@main/dist/images`;
+  const web = "https://cdn.jsdelivr.net/gh/IngoPodolak/home-connect-card@main/dist/images";
+  _photoBase = sc ? sc.replace(/[?#].*$/, "").replace(/\/[^/]*$/, "") + "/images" : web;
+  // Manche Installationen legen nur die Kartendatei ab. Fehlen die Bilder daneben, kommen sie aus dem Repository.
+  if (sc) { const im = new Image(); im.onerror = () => { _photoBase = web; window.dispatchEvent(new Event("ha-design-store")); }; im.src = `${_photoBase}/espresso.jpg`; }
   return _photoBase;
 }
+setTimeout(photoBase, 0); // früh prüfen, damit das Designmenü beim ersten Öffnen schon die richtigen Bilder kennt
 
 /* ------------------------------------------------------------------ */
 /* Quellen                                                             */
@@ -6030,10 +6033,13 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
       .urlrow button{height:40px;padding:0 14px}
       .act .pri{background:#f0a35e;color:#141414}
       .val{font-size:13px;font-weight:600}
+      .hdr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:24px;background:rgba(255,255,255,.06)}.hdr button{height:40px;border:0;border-radius:20px;background:none;color:#f2f3f5;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.hdr button[aria-pressed=true]{background:#f0a35e;color:#141414}
+      .rset{width:100%;height:46px;margin-top:10px;border-radius:23px;border:0;background:rgba(255,255,255,.08);color:#f2f3f5;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
     </style>
     <div class="sheet" role="dialog" aria-label="${L.title}">
       <div class="row"><h3>${L.title}</h3><span class="lbl">v${HC_VERSION}</span></div>
       <div><div class="lbl" style="margin-bottom:8px">${L.style}</div><div class="styles">${styles.map((k) => `<button class="st ${c.style === k ? "on" : ""}" data-st="${k}"><span class="sw" style="${prev[k]}"></span>${L[k]}</button>`).join("")}</div></div>
+      ${this._rondoPart()}
       <div class="gl ${HA_DESIGN.glass(c.style) ? "" : "no"}"><div class="row"><span class="lbl">${L.transp}</span><span class="val" data-v="transparency">${c.transparency}%</span></div><input type="range" min="0" max="95" step="5" value="${c.transparency}" data-r="transparency"></div>
       <div class="gl ${HA_DESIGN.glass(c.style) ? "" : "no"}"><div class="row"><span class="lbl">${L.blur}</span><span class="val" data-v="blur">${c.blur}px</span></div><input type="range" min="0" max="40" step="1" value="${c.blur}" data-r="blur"></div>
       <div class="lbl blk ${HC_BLACK(c.style) ? "" : "no"}">${L.black}</div>
@@ -6055,6 +6061,8 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
     const preview = () => this._activate({ ...this._draft, kiosk: this._config.kiosk });
     ov.addEventListener("click", (e) => {
       if (e.target === ov) return this._close(ov, false);
+      const hd = e.target.closest("[data-hd]"); if (hd) { window.__rondoSettings.set(this._hass, "user", "header", hd.dataset.hd)?.catch?.((err) => this._toast(HC_STY[this.lang].err + (err.message || err))); ov.querySelectorAll("[data-hd]").forEach((b) => b.setAttribute("aria-pressed", b === hd)); return; }
+      if (e.target.closest(".rset")) { this._close(ov, false); return this._rondoOpen(); }
       const st = e.target.closest("[data-st]"); if (st) { this._draft.style = st.dataset.st; ov.querySelectorAll(".st").forEach((b) => b.classList.toggle("on", b === st)); ov.querySelectorAll(".gl").forEach((b) => b.classList.toggle("no", !HA_DESIGN.glass(st.dataset.st))); q(".blk").classList.toggle("no", !HC_BLACK(st.dataset.st)); q(".bgw").classList.toggle("no", HC_BLACK(st.dataset.st)); preview(); }
       const bg = e.target.closest("[data-bg]"); if (bg) { this._draft.background = bg.dataset.bg || ""; ov.querySelectorAll(".bg").forEach((b) => b.classList.toggle("on", b === bg)); preview(); }
       if (e.target.closest("[data-upload]")) q("input[type=file]").click();
@@ -6076,6 +6084,15 @@ ${tiles}{background-color:rgba(15,15,15,.2) !important;border-color:transparent 
         this._addImage(ov, `/api/image/serve/${j.id}/original`);
       } catch (err) { this._toast(HC_STY[this.lang].err + (err.message || err)); }
     });
+  }
+  /** Auf Dashboards mit Rondo: Kopfzeile von Home Assistant ausblenden (wirkt sofort) und Zugang zu den Rondo-Einstellungen. */
+  _rondoPart() {
+    const v = window.__rondoSettings?.all?.header, de = this.lang === "de"; if (!v || !window.__rondoBoard?.has || !customElements.get("rondo-settings-card")) return "";
+    const o = de ? [["show", "Zeigen"], ["phone", "Am Handy aus"], ["hide", "Immer aus"]] : [["show", "Show"], ["phone", "Hide on phone"], ["hide", "Always hide"]];
+    return `<div><div class="lbl" style="margin-bottom:8px">${de ? "Kopfzeile von Home Assistant" : "Home Assistant header"}</div><div class="hdr" role="group">${o.map(([k, n]) => `<button data-hd="${k}" aria-pressed="${v === k}">${n}</button>`).join("")}</div><div class="lbl" style="margin-top:8px">${de ? "Wirkt sofort. Der kleine Griff ganz oben holt Menü, Ansichten und Bearbeiten zurück." : "Applies at once. The small handle at the very top brings back menu, views and editing."}</div><button class="rset">${de ? "Alle Rondo-Einstellungen" : "All Rondo settings"}</button></div>`;
+  }
+  _rondoOpen() {
+    const e = document.createElement("rondo-settings-card"); e.style.display = "none"; e.setConfig({}); this.shadowRoot.appendChild(e); e.hass = this._hass; e.shadowRoot.querySelector("button").click(); e.remove();
   }
   _addImage(ov, url) {
     this._draft.images = [...new Set([...(this._draft.images || []), url])];
