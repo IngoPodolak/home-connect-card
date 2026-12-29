@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.33.1";
+const HC_VERSION = "1.34.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3829,13 +3829,14 @@ const VP_STYLE = `
 .vdata{gap:8px}.vdhead{display:flex;align-items:baseline;gap:8px;padding:0 2px 2px}.vdhead b{font-size:15px}.vdhead small{margin-left:auto;color:var(--hc-sub,var(--secondary-text-color));font-size:12.5px}
 .vdg{background:var(--hc-s1);border-radius:calc(var(--hc-radius,28px) * .64);overflow:hidden}
 .vdgh{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}
-.vdgh .ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.vdgh .ico{--c:var(--hc-accent);width:38px;height:38px;border-radius:min(19px,calc(var(--hc-radius,28px) * .68));display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 22%,var(--hc-s2,transparent));color:var(--c);--mdc-icon-size:22px}:host([rondo]) .vdgh .ico{--c:#62d18c}
 .vdgh .t{flex:1;min-width:0;display:flex;flex-direction:column}.vdgh b{font-size:14px;color:var(--hc-text)}.vdgh small{color:var(--hc-sub,var(--secondary-text-color));font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vdgh .chev{color:var(--hc-sub,var(--secondary-text-color));transition:transform .25s;transform:rotate(-90deg)}.vdg.open .chev{transform:none}
 .vdgb{padding:0 12px 12px;display:grid;gap:10px}.vdgb .vtile{background:color-mix(in srgb,var(--hc-text) 6%,transparent)}
 .vdrows{display:grid}.vdr{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--hc-text) 9%,transparent);font-size:13px;cursor:pointer}.vdr:last-child{border:0}.vdr span{color:var(--hc-sub,var(--secondary-text-color));min-width:0}.vdr b{font-weight:600;text-align:right;color:var(--hc-text)}.vdr.na b{opacity:.5;font-weight:500}
 .vdseg{display:flex;background:color-mix(in srgb,var(--hc-text) 7%,transparent);border-radius:16px;padding:3px;gap:3px}.vdseg button{all:unset;flex:1;text-align:center;font-size:12.5px;font-weight:600;padding:7px 0;border-radius:13px;color:var(--hc-sub,var(--secondary-text-color));cursor:pointer}.vdseg .on{background:color-mix(in srgb,var(--hc-text) 14%,transparent);color:var(--hc-text)}
 .vdtrip{display:flex;align-items:center;gap:12px}.vdtrip .km{font-size:26px;font-weight:700;white-space:nowrap}.vdtrip .sub{color:var(--hc-sub,var(--secondary-text-color));font-size:12.5px}
+.val.soon{background:color-mix(in srgb,#ffb347 15%,var(--hc-card,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#ffb347 60%,transparent)}.val.soon .i{background:#ffb347;color:#1f1203}
 .val.info{background:color-mix(in srgb,#5aa9ff 14%,var(--hc-card,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#5aa9ff 55%,transparent)}.val.info .i{background:#5aa9ff;color:#04101f}
 .valerts{display:grid;gap:8px}.vabox{display:grid;gap:10px}.vabox .val{display:flex;flex-direction:row;text-align:left;width:100%;box-sizing:border-box;min-width:0}.vabox .val small{white-space:normal}
 .val{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:calc(var(--hc-radius,28px) * .72);background:color-mix(in srgb,var(--hc-bad,#f0665b) 18%,var(--hc-card,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hc-bad,#f0665b) 70%,transparent)}
@@ -6451,7 +6452,8 @@ Object.assign(HomeConnectCard.prototype, {
   _vp_data(m, T) {
     if (m.profile !== "vehicle" || m.demo) return "";
     const L = this.lang, de = L === "de", open = this._ui.vgrp || {}, D = m.data || {}, trips = m.trips || [];
-    const grp = (id, color, icon, title, sum, body) => `<div class="vdg ${open[id] ? "open" : ""}"><button class="vdgh" data-act="vgrp" data-g="${id}" aria-expanded="${!!open[id]}" style="--c:${color}"><span class="ico">${ic(icon, 17, 2.2)}</span><span class="t"><b>${esc(title)}</b><small>${esc(sum)}</small></span><span class="chev">${ic("chev", 18, 2.2)}</span></button>${open[id] ? `<div class="vdgb">${body}</div>` : ""}</div>`;
+    const MDI = { route: "mdi:map-marker-path", fuel: "mdi:gas-station", gear: "mdi:cog", vdoor: "mdi:car-door", info: "mdi:information-outline" };
+    const grp = (id, color, icon, title, sum, body) => `<div class="vdg ${open[id] ? "open" : ""}"><button class="vdgh" data-act="vgrp" data-g="${id}" aria-expanded="${!!open[id]}"><span class="ico">${customElements.get("ha-icon") ? `<ha-icon icon="${MDI[icon]}"></ha-icon>` : ic(icon, 18, 2.2)}</span><span class="t"><b>${esc(title)}</b><small>${esc(sum)}</small></span><span class="chev">${ic("chev", 18, 2.2)}</span></button>${open[id] ? `<div class="vdgb">${body}</div>` : ""}</div>`;
     const tile = (l, v, u) => `<div class="vtile"><span class="lbl">${esc(l)}</span><span class="v">${esc(v)}${u ? ` <small>${esc(u)}</small>` : ""}</span></div>`;
     const rows = (list) => `<div class="vdrows">${list.map((r) => `<div class="vdr ${r.avail ? "" : "na"}" data-act="vdmore" data-e="${esc(r.eid)}"><span>${esc(r.label)}</span><b>${esc(r.value)}</b></div>`).join("")}</div>`;
     const split = (list) => { const n = list.filter((r) => r.num).slice(0, 6), rest = list.filter((r) => !n.includes(r)); return `${n.length ? `<div class="vgrid vg2">${n.map((r) => tile(r.label, r.value.replace(new RegExp(`\\s*${r.unit.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}$`), ""), r.unit)).join("")}</div>` : ""}${rest.length ? rows(rest) : ""}`; };
@@ -6508,9 +6510,9 @@ Object.assign(HomeConnectCard.prototype, {
       const when = d == null ? "" : d === 0 ? T.v_today : d > 0 ? T.v_due_in.replace("{d}", vpFmt(d, 0, L)) : T.v_due_over.replace("{d}", vpFmt(-d, 0, L));
       const date = s.date ? new Date(s.date).toLocaleDateString(L === "de" ? "de-DE" : "en-GB") : "";
       const sub = [when, s.km ? T.v_due_km.replace("{k}", vpFmt(s.km, 0, L)) : "", d != null && d > 0 ? date : ""].filter(Boolean).join(" · ");
-      return `<div class="vrow"><span style="color:${s.due ? "var(--hc-warn)" : "var(--hc-muted)"}">${ic(s.kind === "oil" ? "wrench" : "service", 18, 2)}</span><div class="t"><b>${esc(s.label)}</b><span class="lbl">${esc(sub)}</span></div>${s.due ? `<span class="vchip warn">${esc(T.v_overdue)}</span>` : ""}</div>`;
+      return `<div class="val ${s.due ? "bad" : s.soon ? "soon" : "good"}"><span class="i">${ic(s.kind === "oil" ? "wrench" : "service", 18, 2.2)}</span><div class="t"><b>${esc(s.label)}</b><small>${esc(sub)}</small></div></div>`;
     }).join("");
-    return `<div class="box" style="gap:10px"><span class="lbl">${esc(T.v_service)}</span>${rows}</div>`;
+    return `<div class="box vabox"><span class="lbl">${esc(T.v_service)}</span><div class="valerts">${rows}</div></div>`;
   },
   _vp_filament(m, T) {
     const groups = (m.filament || []).filter((gr) => gr.slots.some((s) => s.color));
