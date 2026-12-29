@@ -1,7 +1,8 @@
-## 1.31.0
+## 1.32.0
 
-### Charging at the wallbox, Rondo style
-- The car pop-up gets its own charging tile that looks and works like the one in Rondo: state in one line, electricity prices with the planned window, "Ready by" with day and time, "Charge now" and "Not today".
-- Before starting, the tile asks right in place and compares the price now with the planned window. No more pop-up dialog or floating message: the line itself shows "Starting …" or "Stopping …".
-- While charging: power, finish time, energy and cost so far, plus a duration bar with the idle-fee mark.
-- Uses the same `charge_` options as the Rondo card; the older `charge_start` / `charge_running` keep working.
+### Car pop-up
+- Messages are clearer: anything open or unlocked appears as a red field with icon, rounded like the rest of the card (follows Rondo's corner setting). When everything is fine, a single green line says so.
+- Value tiles (outside temperature, consumption …) sit in two columns, so labels and units are no longer cut off.
+
+### Large map
+- Zoom with + / − (or the mouse wheel) and drag the map around. The pin button brings the car back to the centre.

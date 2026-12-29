@@ -4,7 +4,7 @@
  * und Home Connect Oven Private. Lokale Daten haben Vorrang.
  * https://github.com/IngoPodolak/home-connect-card
  */
-const HC_VERSION = "1.31.0";
+const HC_VERSION = "1.32.0";
 
 // Eingebautes Foto-Bildpaket (KI-generiert mit Google Gemini): liegt neben der Karte in images/
 const PHOTO_KEYS = new Set("espresso ristretto doppio espressomacchiato caffecrema caffexl cappuccino lattemacchiato milkcoffee flatwhite milkfroth warmmilk hotwater coldbrew chocolate caffegrande caffelatte americano blackeye cafeaulait cafeconleche cafecortado coldbrewmacchiato cortado deadeye galao garoto grosserbrauner kaapi kleinerbrauner koffieverkeerd redeye slowbrew verlaengerter verlaengerterbraun wienermelange meat poultry_whole poultry_pieces ham meatballs skewers stew fish bread breadrolls pretzel puffpastry stollen cake muffins fruittart quiche pizza filledpastry scones cookies meringue souffle crumble gratin potatoes sweetpotatoes fries hashbrowns rice couscous grains polenta vegetables cheese reheat cup popcorn odourfilter".split(" "));
@@ -3212,6 +3212,15 @@ const VP_CAR_W = "M19.6 10.6 22.1 7.6Q22.8 6.8 24 6.8H27.6V10.6ZM29.2 6.8H31Q32.
 function vpCarGlyph(size, col = "currentColor") {
   return `<svg class="vglyph" width="${size}" height="${Math.round(size / 2)}" viewBox="2 2 44 22" aria-hidden="true"><path d="${VP_CAR_D}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/><path d="${VP_CAR_W}" fill="${col}" fill-opacity=".55"/><circle class="vwh" cx="11" cy="17.5" r="3.1" fill="none" stroke="${col}" stroke-width="1.8"/><circle class="vwh" cx="37" cy="17.5" r="3.1" fill="none" stroke="${col}" stroke-width="1.8"/></svg>`;
 }
+function vpMapTilesAt(X, Y, z, hass) {
+  const n = 2 ** z, tx = Math.floor(X / 256), ty = Math.floor(Y / 256), out = [];
+  for (let dx = -3; dx <= 3; dx++) for (let dy = -2; dy <= 2; dy++) {
+    const x = (((tx + dx) % n) + n) % n, y = ty + dy; if (y < 0 || y >= n) continue;
+    const url = vpTileUrl(hass, z, x, y); if (!url) continue;
+    out.push(`<img alt="" draggable="false" loading="lazy" onerror="this.remove()" referrerpolicy="strict-origin-when-cross-origin" src="${esc(url)}" style="left:calc(50% + ${Math.round((tx + dx) * 256 - X)}px);top:calc(50% + ${Math.round((ty + dy) * 256 - Y)}px)">`);
+  }
+  return out.join("");
+}
 function vpMapTiles(lat, lon, z, hass, cx) {
   const n = 2 ** z, X = ((lon + 180) / 360) * n * 256, lr = (lat * Math.PI) / 180, Y = ((1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2) * n * 256;
   const tx = Math.floor(X / 256), ty = Math.floor(Y / 256), out = [];
@@ -3752,6 +3761,23 @@ const VP_STYLE = `
 .vmapwrap:not(.big) .vmbody{padding-bottom:28px}
 .vrestc{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.65,0,.35,1),opacity .3s}.vrestc>div{min-height:0;overflow:hidden}
 .vmapwrap.big .vrestc{grid-template-rows:0fr;opacity:0}
+.vmapwrap.nav .vmap{transform:none!important;transition:none;transform-origin:50% 50%}.vmapwrap.nav .vmko,.vmapwrap.nav .vroute,.vmapwrap.nav>.vmapbox>.vhome{display:none}
+.vtl{position:absolute;inset:0;transform-origin:50% 50%}.vol{position:absolute;inset:0;pointer-events:none;z-index:1}
+.vol .vmkn{transition:none}.vrn{position:absolute;left:50%;top:50%;overflow:visible}.vrn line{stroke:var(--hc-accent);stroke-width:2.6;stroke-dasharray:.1 8;stroke-linecap:round;opacity:.85}
+.vol .vhn{opacity:1;transform:none;transition:none}
+.vmapwrap.nav .vmapbox{cursor:grab;touch-action:none}.vmapwrap.nav .vmapbox:active{cursor:grabbing}
+.vzoom{position:absolute;right:12px;top:50%;z-index:2;display:flex;flex-direction:column;gap:6px;transform:translate(14px,-50%);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.65,0,.35,1)}
+.vmapwrap.big .vzoom{opacity:1;transform:translate(0,-50%);pointer-events:auto;transition-delay:.22s}
+.vzoom button{width:38px;height:38px;border-radius:19px;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(30,31,34,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--hc-text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.vmapbox.bright~* .vzoom button,.vmapbox.bright .vzoom button{background:rgba(255,255,255,.88)}
+.valerts{display:grid;gap:8px}
+.val{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:calc(var(--hc-radius,28px) * .72);background:color-mix(in srgb,var(--hc-bad,#f0665b) 18%,var(--hc-card,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hc-bad,#f0665b) 70%,transparent)}
+.val .i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--hc-bad,#f0665b);color:#170303}
+.val .t{display:flex;flex-direction:column;gap:1px;min-width:0}.val b{font-size:14px;color:var(--hc-text)}.val small{color:var(--hc-sub,var(--secondary-text-color));font-size:12.5px}
+.val.good{background:color-mix(in srgb,var(--hc-ok) 14%,var(--hc-card,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hc-ok) 55%,transparent)}.val.good .i{background:var(--hc-ok);color:#04140a}
+:host([rondo]) .val.bad,:host([rondo]) .val.bad .i{--hc-bad:#f0665b}:host([rondo]) .val.good{--hc-ok:#62d18c}
+.vokline{font-size:12.5px;color:var(--hc-sub,var(--secondary-text-color));text-align:center}
+.vg2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vwb{--wg:var(--hc-ok);--wb:var(--hc-s2);gap:12px}
 :host([rondo]) .vwb{--wg:#62d18c}
 .wbst{display:flex;align-items:center;gap:10px}.wbsym{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--wg) 22%,transparent);color:var(--wg)}.wbsym.pulse{animation:wbpu 1.1s ease-in-out infinite alternate}@keyframes wbpu{from{opacity:.5}}
@@ -4964,6 +4990,20 @@ class HomeConnectCard extends HTMLElement {
       sel.addEventListener("keydown", (ev) => { if (["Enter", " ", "ArrowDown"].includes(ev.key)) open(ev); });
     });
     R.querySelectorAll("[data-act]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); this._action(el.dataset.act, el); }));
+    // Große Karte: mit dem Finger verschieben, mit dem Mausrad zoomen
+    R.querySelectorAll(".vmapwrap.big .vmapbox").forEach((box) => {
+      box.addEventListener("wheel", (ev) => { ev.preventDefault(); this._action("vmz", { dataset: { d: ev.deltaY < 0 ? "0.5" : "-0.5" } }); }, { passive: false });
+      box.addEventListener("pointerdown", (ev) => {
+        if (ev.button > 0 || ev.target.closest("button,a")) return;
+        const m = this._m, loc = m?.loc; if (!loc) return;
+        if (!this._ui.mapNav) { const [x, y] = vpPx(loc.lat, loc.lon, 15); this._ui.mapNav = { z: 15, s: this._mapVs || 1.22, x, y }; this._sig = ""; this._update(true); }
+        const x0 = ev.clientX, y0 = ev.clientY; let dx = 0, dy = 0;
+        const R2 = this.shadowRoot || this, tl = R2.querySelector(".vmapwrap.nav .vtl"), ol = R2.querySelector(".vmapwrap.nav .vol"), N = this._ui.mapNav;
+        const mv = (e) => { dx = e.clientX - x0; dy = e.clientY - y0; if (tl) tl.style.transform = `translate(${dx}px,${dy}px) scale(${N.s})`; if (ol) ol.style.transform = `translate(${dx}px,${dy}px)`; };
+        const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); if (Math.abs(dx) + Math.abs(dy) < 3) return; this._ui.mapNav = { ...N, x: N.x - dx / N.s, y: N.y - dy / N.s }; this._sig = ""; this._update(true); };
+        window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+      });
+    });
     R.querySelectorAll(".wbset").forEach((el) => { const C = wbConf(this._config); if (!C || !customElements.get("rondo-charge")) return; const rc = document.createElement("rondo-charge"); rc.config = C; rc.hass = this._hass; el.appendChild(rc); this._wbRc = rc; });
     R.querySelectorAll("[data-expand]").forEach((el) => el.addEventListener("click", () => {
       const t = el.dataset.expand; this._ui.expanded = { ...(this._ui.expanded || {}), [t]: !this._ui.expanded?.[t] };
@@ -6232,25 +6272,26 @@ Object.assign(HomeConnectCard.prototype, {
       else info.push(`<div><div class="lbl">${esc(T.v_battery)}</div><div class="${m.range == null ? "big" : "mid"}">${m.soc != null ? `${Math.round(m.soc)} %` : "–"}</div></div>`);
       if (m.odo != null) info.push(`<div><div class="lbl">${esc(T.v_odo)}</div><div class="mid">${km(m.odo)}</div></div>`);
     }
-    // Status-Chips
-    const chips = [];
-    const ch = (ok, icon, txtOk, txtBad) => chips.push(`<span class="vchip ${ok ? "" : "warn"}">${ic(icon, 14, 2)}${esc(ok ? txtOk : txtBad)}</span>`);
-    if (m.lock?.state) ch(m.lock.state === "locked", m.lock.state === "locked" ? "lock" : "unlock", T.v_locked, T.v_unlocked);
+    // Meldungen: rote Felder für alles, was offen ist, sonst eine grüne Zeile
+    const de = L === "de", warns = [], okParts = [];
+    const field = (cls, icon, title, sub) => `<div class="val ${cls}"><span class="i">${ic(icon, 18, 2.2)}</span><div class="t"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div></div>`;
+    if (m.lock?.state) { if (m.lock.state === "locked") okParts.push(T.v_locked); else warns.push(field("bad", "unlock", T.v_unlocked, m.loc?.homeKm != null && m.loc.homeKm >= 0.2 ? (de ? "Auto steht nicht zuhause" : "Car is away from home") : "")); }
     const grp = (parts) => m.opens.filter((o) => parts.includes(o.part));
     const pn = (o) => (o.part === "door" && o.pos ? T[`v_p_${o.pos}`] : T[`v_p_${o.part}`]);
+    const closed = [];
     [["door", "vdoor", T.v_doors_closed], ["window", "vwin", T.v_windows_closed], ["trunk", "vtrunk", T.v_trunk_closed], ["hood", "vtrunk", T.v_hood_closed], ["roof", "vwin", T.v_roof_closed]].forEach(([p, icn, okT]) => {
       const list = grp([p]); if (!list.length) return;
       const op = list.filter((o) => o.open);
-      ch(!op.length, icn, okT, op.length === 1 ? T.v_open.replace("{p}", pn(op[0])) : T.v_open.replace("{p}", `${op.length}× ${T[`v_p_${p}`]}`));
+      if (!op.length) { closed.push(p); return; }
+      warns.push(field("bad", icn, op.length === 1 ? T.v_open.replace("{p}", pn(op[0])) : T.v_open.replace("{p}", `${op.length}× ${T[`v_p_${p}`]}`), op.length > 1 ? op.map(pn).join(", ") : ""));
     });
-    if (m.charging) chips.push(`<span class="vchip neu">${ic("bolt", 14, 2)}${esc(T.v_charging)}</span>`);
-    else if (m.plugged && !ice) chips.push(`<span class="vchip neu">${ic("plug", 14, 2)}${esc(T.v_plugged)}</span>`);
-    if (m.climateOn) chips.push(`<span class="vchip neu">${ic("fan", 14, 2)}${esc(T.v_climate_on)}</span>`);
-    const anyOpen = m.opens.some((o) => o.open);
-    const top = anyOpen ? `<div class="vrow" style="align-items:center">${vpTopView(m.opens, color)}<div class="vchips" style="flex:1">${chips.join("")}</div></div>` : chips.length ? `<div class="vchips">${chips.join("")}</div>` : "";
+    if (closed.length) { const names = { door: de ? "Türen" : "doors", window: de ? "Fenster" : "windows", trunk: de ? "Kofferraum" : "trunk", hood: de ? "Motorhaube" : "hood", roof: de ? "Dach" : "roof" }, n = closed.map((k) => names[k]); okParts.push(`${n.length > 1 ? `${n.slice(0, -1).join(", ")} ${de ? "und" : "and"} ${n[n.length - 1]}` : n[0]} ${de ? "zu" : "closed"}`); }
+    if (m.charging) okParts.push(T.v_charging); else if (m.plugged && !ice) okParts.push(T.v_plugged);
+    if (m.climateOn) okParts.push(T.v_climate_on);
+    const top = warns.length ? `<div class="valerts">${warns.join("")}</div>${okParts.length ? `<div class="vokline">${esc(okParts.join(" · "))}</div>` : ""}` : okParts.length ? `<div class="valerts">${field("good", "check", de ? "Alles in Ordnung" : "All good", okParts.join(" · "))}</div>` : "";
     const tiles = (m.tiles || []).map((t) => tile(t.label, esc(t.value), t.unit)).join("");
     const heroHtml = `<div class="hero"><div class="ring">${ring}<div class="inner" style="display:grid;place-items:center">${inner}</div></div><div class="info">${info.join("")}</div></div>`;
-    const rest = `${top}${tiles ? `<div class="vgrid">${tiles}</div>` : ""}`;
+    const rest = `${top}${tiles ? `<div class="vgrid vg2">${tiles}</div>` : ""}`;
     const loc = m.loc;
     if (!loc || loc.lat == null || this._config.map === false) return `<div class="box">${heroHtml}${rest}</div>`;
     const body = heroHtml;
@@ -6275,9 +6316,21 @@ Object.assign(HomeConnectCard.prototype, {
       route = `<span class="vroute" style="width:${Math.round(cl)}px;transform:rotate(${ang.toFixed(1)}deg)"></span>${len < 900 ? `<span class="vhome" style="left:calc(50% + ${Math.round(dx)}px);top:calc(50% + ${Math.round(dy)}px)">${ic("home", 14, 2.2)}</span>` : ""}`;
     }
     const acc = m.drive === "ice" ? `--hc-accent:${this._rondoMode() ? RONDO_COLORS.fuel : VP_FUEL}` : "";
-    return `<div class="vmapwrap ms${ms} ${big ? "big" : ""}" style="--vs:${vs.toFixed(3)};${acc}"><div class="box vmapbox ${black ? "black" : ""} ${bright ? "bright" : ""}">
-      <div class="vmapw" aria-hidden="true"><div class="vmaph"><div class="vmap">${vpMapTiles(loc.lat, loc.lon, 15, this._hass, 76)}</div><div class="vtint"></div></div></div>
-      ${route}<span class="vmk" aria-hidden="true"><i></i><b>${vpCarGlyph(26)}</b></span>
+    this._mapVs = vs;
+    // Große Karte frei bedienen: zoomen und verschieben (eigene Mitte, Kacheln in passender Stufe)
+    const N = big ? this._ui.mapNav : null;
+    let mapIn = vpMapTiles(loc.lat, loc.lon, 15, this._hass, 76), over = "";
+    if (N) {
+      const [ax, ay] = vpPx(loc.lat, loc.lon, N.z), P = (wx, wy) => [Math.round((wx - N.x) * N.s), Math.round((wy - N.y) * N.s)], [cx2, cy2] = P(ax, ay);
+      mapIn = `<div class="vtl" style="transform:scale(${N.s.toFixed(4)})">${vpMapTilesAt(N.x, N.y, N.z, this._hass)}</div>`;
+      let r = "";
+      if (loc.home && loc.homeKm >= 0.2) { const [hx, hy] = vpPx(loc.home.lat, loc.home.lon, N.z), [h2, v2] = P(hx, hy); r = `<svg class="vrn" width="2" height="2" aria-hidden="true"><line x1="${h2}" y1="${v2}" x2="${cx2}" y2="${cy2}"/></svg><span class="vhome vhn" style="left:calc(50% + ${h2}px);top:calc(50% + ${v2}px)">${ic("home", 14, 2.2)}</span>`; }
+      over = `<div class="vol">${r}<span class="vmk vmkn" style="left:calc(50% + ${cx2}px);top:calc(50% + ${cy2}px)" aria-hidden="true"><i></i><b>${vpCarGlyph(26)}</b></span></div>`;
+    }
+    const zoom = `<div class="vzoom"><button data-act="vmz" data-d="1" aria-label="${de ? "Vergrößern" : "Zoom in"}">${ic("plus", 18, 2.2)}</button><button data-act="vmz" data-d="-1" aria-label="${de ? "Verkleinern" : "Zoom out"}">${ic("minus", 18, 2.2)}</button><button data-act="vmc" aria-label="${de ? "Auto in die Mitte" : "Centre on car"}">${ic("pin", 17, 2.2)}</button></div>`;
+    return `<div class="vmapwrap ms${ms} ${big ? "big" : ""} ${N ? "nav" : ""}" style="--vs:${vs.toFixed(3)};${acc}"><div class="box vmapbox ${black ? "black" : ""} ${bright ? "bright" : ""}">
+      <div class="vmapw" aria-hidden="true"><div class="vmaph"><div class="vmap">${mapIn}</div><div class="vtint"></div></div></div>
+      ${over}${route}<span class="vmk vmko" aria-hidden="true"><i></i><b>${vpCarGlyph(26)}</b></span>${zoom}
       <div class="vaddr"><b>${esc(loc.name || T.v_location)}</b>${addr || dkm ? `<span class="lbl">${esc(addr || "")}${dkm ? `<span class="vbigonly">${addr ? " · " : ""}${esc(dkm)}</span>` : ""}</span>` : ""}</div>
       <div class="vmbody">${body}</div>
       <div class="vmapbar">${nav}<span class="vosm">© OpenStreetMap</span><button class="sub small vmapbtn ${big ? "on" : ""}" data-act="vmapx" aria-label="${esc(T.v_map)}"><span class="im">${ic("map", 18, 2)}</span><span class="ix">${ic("close", 18, 2)}</span></button></div>
@@ -6437,7 +6490,18 @@ Object.assign(HomeConnectCard.prototype, {
         this._call("number", "set_value", { entity_id: c.entity, value: v }); return true;
       }
       case "vbtn": if (m.demo) return demo(); { const b = m.buttons?.[+el.dataset.i]; if (b) this._call("button", "press", { entity_id: b.entity }); } return true;
-      case "vmapx": { this._ui.mapBig = !this._ui.mapBig; const w = el?.closest?.(".vmapwrap"); if (w) { w.classList.toggle("big", this._ui.mapBig); el.classList.toggle("on", this._ui.mapBig); const n = w.querySelector(".vnav"); if (n) n.tabIndex = this._ui.mapBig ? 0 : -1; } else { this._sig = ""; this._update(true); } return true; }
+      case "vmz": case "vmc": {
+        const loc = m.loc; if (!loc) return true;
+        let N = this._ui.mapNav; const vs = this._mapVs || 1.22;
+        if (!N || act === "vmc") { const [x, y] = vpPx(loc.lat, loc.lon, 15); N = { z: 15, s: vs, x, y }; }
+        if (act === "vmz") { N.s *= 2 ** (Number(el.dataset.d) || 0); }
+        while (N.s > 1.45 && N.z < 19) { N.z++; N.s /= 2; N.x *= 2; N.y *= 2; }
+        while (N.s < 0.72 && N.z > 3) { N.z--; N.s *= 2; N.x /= 2; N.y /= 2; }
+        N.s = Math.min(1.45, Math.max(0.72, N.s));
+        this._ui.mapNav = { ...N }; this._sig = ""; this._update(true); return true;
+      }
+      case "vmapx": {
+        if (this._ui.mapBig && this._ui.mapNav) { this._ui.mapNav = null; this._sig = ""; this._update(true); el = this.shadowRoot?.querySelector('[data-act="vmapx"]') || el; el?.closest?.(".vmapwrap")?.offsetWidth; } this._ui.mapBig = !this._ui.mapBig; const w = el?.closest?.(".vmapwrap"); if (w) { w.classList.toggle("big", this._ui.mapBig); el.classList.toggle("on", this._ui.mapBig); const n = w.querySelector(".vnav"); if (n) n.tabIndex = this._ui.mapBig ? 0 : -1; } else { this._sig = ""; this._update(true); } return true; }
       case "vmap": if (m.demo) return demo(); if (m.loc?.entity) this._moreInfo(m.loc.entity); return true;
       case "pstop": {
         if (m.demo) return demo();
